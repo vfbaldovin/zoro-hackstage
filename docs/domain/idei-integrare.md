@@ -167,3 +167,17 @@ Plus, explicit în pitch, **ce refuzăm**: G4 (găsit prietenii prin față) și
 1. „Aplicația Beach, Please! știe deja pe cine ai pus cu stea, când ai intrat și pe ce scenă ai stat; noi adăugăm singurul lucru care lipsea: te vedem în imagini și facem din asta un clip pe piesa artistului.”
 2. „Cu un singur buton în tabloul labelului — «bis în 2 minute, filmați acum» — o mie de telefoane devin o echipă de filmare, iar Global Records vede în timp real câte clipuri primește fiecare piesă.”
 3. „Nu construim încă o aplicație de festival: ne lipim de cea pe care fanii o au deja instalată, transformăm favoritele, check-in-ul și premiile în amintiri, iar amintirile în stream-uri și bilete pentru anul viitor.”
+
+---
+
+## 4. Idei secundare: camere la bar și colțul foto (adăugat 12 dec., Virgil)
+
+Material filmat de aproape, cu lumină bună, exact ce ne lipsește în mulțime.
+
+| Idee | Ce vede fanul | Verdict |
+|---|---|---|
+| **Camere purtate de barmani** | Clipuri cu el la bar | **Nu așa.** Filmează continuu pe toți clienții, fără acord (regula 10.2 și GDPR), iar „ce ai băut” legat de față e exact profilarea pe care o refuzăm. |
+| **„Cheers Cam” la bar** | O cameră fixă deasupra barului. Fanul scanează QR-ul sau atinge brățara, are 10 secunde de „noroc!” cu prietenii, iar momentul intră în aftermovie. | **Da, secundar.** Pornește doar la cererea fanului, deci acordul e clar. Poate fi sponsorizată de brandul de băutură, care apare în cadru și în raportul de sponsori. Fără date despre ce a cumpărat. |
+| **Colțul foto (Fan Cam)** | Un loc amenajat cu lumină și cameră 4K. Intri, faci 20 de secunde de show, ieși. | **Da, secundar.** Cel mai bun material pentru recunoaștere. La festival: 4–6 colțuri. La demo: colțul nostru din sală. |
+
+Ce câștigă festivalul: material garantat pentru fiecare aftermovie, chiar și când fondul comun e subțire, plus două locuri noi de vândut sponsorilor.
