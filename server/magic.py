@@ -104,15 +104,27 @@ def vfx_moment(m: dict, prompt: str, cache: Path) -> dict:
             stale = out.with_suffix(out.suffix + ".runway.json")
             stale.unlink(missing_ok=True)
             edit_afterclip.edit(shot, prompt, out)
-    sx, sy = 1280 / m["w"], 720 / m["h"]
-    s = min(sx, sy)
+    # bbox: din sursă → în cadrul 1280×720 trimis → în ce a întors Aleph (alte dimensiuni posibile)
+    s = min(1280 / m["w"], 720 / m["h"])
     px, py = (1280 - m["w"] * s) / 2, (720 - m["h"] * s) / 2
     x1, y1, x2, y2 = m["bbox"]
     box = [x1 * s + px, y1 * s + py, x2 * s + px, y2 * s + py]
+    ow, oh, odur = _probe(out)
+    k = min(ow / 1280, oh / 720)
+    qx, qy = (ow - 1280 * k) / 2, (oh - 720 * k) / 2
+    box = [box[0] * k + qx, box[1] * k + qy, box[2] * k + qx, box[3] * k + qy]
     n = dict(m)
-    n.update(path=str(out), kind="video", t=m["t"] - start, w=1280, h=720, bbox=box, duration=4.0,
-             track=[{"t": 0.2, "bbox": box}, {"t": 3.8, "bbox": box}], generated=True)
+    n.update(path=str(out), kind="video", t=min(m["t"] - start, max(0.5, odur - 0.5)), w=ow, h=oh, bbox=box,
+             duration=odur, track=[{"t": 0.2, "bbox": box}, {"t": max(0.3, odur - 0.2), "bbox": box}], generated=True)
     return n
+
+
+def _probe(path: Path) -> tuple[int, int, float]:
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                        "stream=width,height:format=duration", "-of", "default=nw=1", str(path)],
+                       capture_output=True, text=True).stdout
+    vals = dict(line.split("=", 1) for line in r.splitlines() if "=" in line)
+    return int(vals.get("width", 1280)), int(vals.get("height", 720)), float(vals.get("duration", 4.0))
 
 
 def with_photos(picked: list[dict], pool: list[dict], n: int = 2) -> list[dict]:
