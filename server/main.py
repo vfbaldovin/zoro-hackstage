@@ -759,6 +759,10 @@ def bakeoff_json():
     return JSONResponse(json.loads(p.read_text()) if p.exists() else {"pairs": []})
 
 
+# tabloul de brand (backoffice sponsori), cu date demo: peach-please.ro/brand, linkat din stânga primei pagini
+if (REPO / "brand" / "index.html").exists():
+    app.mount("/brand", StaticFiles(directory=REPO / "brand", html=True), name="brand")
+
 SITE = REPO / "site" / "dist"
 # Aplicația unificată: pagina DropKit (cu modulul aftermovie) la rădăcină, pagina de prezentare la /despre.
 # Fără folderul DropKit revine pagina de prezentare la rădăcină.
@@ -770,7 +774,7 @@ if (DROPKIT_WEB / "index.html").exists():
     @app.get("/", include_in_schema=False)
     @app.get("/index.html", include_in_schema=False)
     def dropkit_home():
-        # prima pagină, cu linkul spre prezentare în stânga (deck_link.py); restul fișierelor le servește mount-ul
+        # prima pagină, cu linkurile spre prezentare și tabloul de brand în stânga (deck_link.py); restul fișierelor le servește mount-ul
         return HTMLResponse(deck_link.page(DROPKIT_WEB / "index.html"), headers={"cache-control": "no-cache"})
 
     app.mount("/", StaticFiles(directory=DROPKIT_WEB, html=True), name="dropkit")
