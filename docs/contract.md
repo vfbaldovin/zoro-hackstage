@@ -84,7 +84,7 @@ La demo, lineup-ul e programul hackathonului. Fișierul stă în `server/lineup.
 { "song": "auto", "vertical": true, "from": "2026-12-12T18:00:00+02:00", "to": "2026-12-12T20:00:00+02:00", "exclude_faces": [] }
 ```
 
-`song: "auto"` = piesa slotului cu cele mai multe momente. `from`/`to` lipsă = toată ziua. Răspuns: `{ "job_id": "j_7" }`
+`song`: numele unui folder din `server/songs/` (de ex. `melodic-trap`, `hip-hop`) sau `"auto"` = piesa implicită. Opțional `duration` (secunde, 15–30) și `seed` (alt montaj din aceleași momente). `from`/`to` lipsă = toată ziua. Răspuns: `{ "job_id": "j_7" }`
 
 `GET /api/clips/{job_id}` (front-end-ul întreabă la 2 s)
 
