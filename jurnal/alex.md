@@ -1,6 +1,16 @@
 # Jurnal · Alex (aplicația: acord, selfie, încărcare, rezultat)
 
-## 23:20 (ciornă, încă fără commit)
+## 00:15 (13 dec.) · deploy: logo-urile sponsorilor
+- **Deploy acum, cu repornirea serverului** (se schimbă `server/`). Câteva secunde site-ul nu răspunde, iar indexarea se reia singură. Nu rula niciun job când am verificat.
+- Am pus în `data/logos/` pe server cele 5 logo-uri inventate din tabloul de brand (Fizzlo, Hopsa, Novix, Kiwo, Plecăm), desenate cu simbolul și culoarea din tablou, plus numele. Le găsiți și în afara repo-ului, în `hackstage/logo-uri-sponsori/` (PNG-urile nu intră în repo). Pentru E6, tipăriți exact fișierele astea, nu doar pătratul din tablou.
+- Test pe server înainte, cu cele 5 logo-uri, pe 23 de clipuri și 60 de poze reale din fond (~3.490 de cadre): **0 detecții false**. Viteza a fost de ~250 ms pe cadru pe un fir și 10,7 cadre/s pe 8 fire.
+- Schimbări în `server/main.py`:
+  - Scanarea fondului are 8 fire (`LOGO_WORKERS`). Tot fondul se citește o dată în ~75 de minute, pe CPU, nu pe GPU.
+  - Fișierele urcate acum au firul lor separat (`logo_new_pool`). Un clip filmat la demo cu logo-ul tipărit nu mai stă la coadă după tot fondul.
+- `server/logos.py`: referințele se citesc cu `imdecode`, ca numele cu diacritice („Plecăm.png”) să meargă și pe Windows.
+- `/brand/` arată în continuare datele demo. Nu citește singur `/api/stats`. Cifrele reale se văd în `/api/stats` → `sponsors` sau lipite în pagină.
+
+## 23:20 (urcat pe main la 23:36, 78e7e5a)
 - Făcut: **câmpuri noi în `docs/contract.md` §8 pentru tabloul de sponsori**, doar propuse. Serverul nu le calculează încă.
   - La rădăcina `/api/stats`: filtrele `?day=` și `?stage=` (repetate în `filter`) și lista `drops`, adică drop-urile live găsite din sunetul clipurilor.
   - În fiecare rând `sponsors`:
@@ -18,7 +28,7 @@
 - Mock-ul tabloului de sponsori (date inventate, în stilul Peach Please) e în afara repo-ului și citește exact forma asta.
 - Pentru Virgil: drop-urile din sunet și modelul telefonului (EXIF `Model`, `com.apple.quicktime.model`) sunt munca nouă de pe server. Restul se calculează din ce scoate deja `logos.py`.
 
-## 17:42 (ciornă, încă fără commit)
+## 17:42 (urcat pe main la 23:36, f4ea345, live de la 23:40)
 - Făcut: **detectorul de logo-uri (E6) pe server**, ca propunere. E în folderul lui Virgil, deci nu fac commit până nu ziceți voi doi.
   - `server/logos.py` (nou): OpenCV ORB + omografie RANSAC, plus o comparație cu logo-ul de referință, ca să nu confunde două logo-uri cu același font sau chenar. Referințele stau în `data/logos/<Nume>.png`. Fără ele nu face nimic.
   - `main.py`: după indexarea fețelor, fișierul intră într-o coadă separată (`logo_pool`, 1 fir), ca fețele să nu aștepte. Rescan-ul pentru un om nou nu reia logo-urile. `/api/stats` calculează `sponsors` din fond și din aftermovie-uri, plus două rute admin (`/api/admin/logos`, `/api/admin/logos/rescan`).
