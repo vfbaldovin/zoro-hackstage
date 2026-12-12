@@ -435,6 +435,7 @@ def _moments_for(uid: str, t_from: datetime | None, t_to: datetime | None, exclu
             if (t_from and at and at < t_from) or (t_to and at and at > t_to):
                 continue
             cands.append({"face_id": fid, "media": m, "t": best["t"], "bbox": best["bbox"], "at": at,
+                          "sim": best["sim"], "track": g,
                           "score": best["sim"] * (best["size"] ** 0.5) * (1.2 if len(g) > 2 else 1.0)})
     # Cheers Cam: momentul de „noroc” al omului, chiar fără potrivire de față
     for c in S["cheers"]:
@@ -447,20 +448,27 @@ def _moments_for(uid: str, t_from: datetime | None, t_to: datetime | None, exclu
             a = parse_dt(m["taken_at"])
             if a and a <= ct <= a + timedelta(seconds=m["duration"]):
                 off = (ct - a).total_seconds() + 3
-                cands.append({"face_id": f"c_{m['media_id']}_{int(off)}", "media": m, "t": off,
+                cands.append({"face_id": f"c_{m['media_id']}_{int(off)}", "media": m, "t": off, "sim": 0.6, "track": [],
                               "bbox": [m["w"] * 0.4, m["h"] * 0.3, m["w"] * 0.6, m["h"] * 0.5], "at": ct, "score": 99})
-    # cele mai bune, cel mult 2 pe fișier, apoi în ordinea orelor
+    # un bazin de candidați buni (cel mult 4 pe fișier); montajul alege din ei după calitate și ritm
     cands.sort(key=lambda c: -c["score"])
     per, chosen = Counter(), []
     for c in cands:
-        if per[c["media"]["media_id"]] >= 2:
+        if per[c["media"]["media_id"]] >= 4:
             continue
         per[c["media"]["media_id"]] += 1
         chosen.append(c)
-        if len(chosen) >= int(os.environ.get("MAX_MOMENTS", "9")):
+        if len(chosen) >= int(os.environ.get("MOMENT_POOL", "48")):
             break
     chosen.sort(key=lambda c: c["at"] or now())
     return chosen
+
+
+def _render_input(c: dict) -> dict:
+    m = c["media"]
+    return {"path": m["path"], "kind": m["kind"], "t": c["t"], "bbox": c["bbox"], "w": m["w"], "h": m["h"],
+            "duration": m.get("duration"), "sim": c.get("sim", 0.5), "track": c.get("track") or [],
+            "at_s": c["at"].timestamp() if c["at"] else None, "label": _label(c), "face_id": c["face_id"]}
 
 
 def _label(c: dict) -> str:
@@ -482,6 +490,15 @@ def _personality(n: int, by_others: int) -> str:
     return "Apariție de neuitat"
 
 
+def _song_dir(name: str | None) -> Path:
+    """`song` = numele unui folder din data/songs/ (ex. „disco-funk”); altfel piesa implicită din data/song/."""
+    if name and name not in ("auto", "demo") and "/" not in name and ".." not in name:
+        d = DATA / "songs" / name
+        if (d / "song.json").exists():
+            return d
+    return DATA / "song"
+
+
 def run_job(jid: str):
     job = S["jobs"][jid]
     uid = job["user"]
@@ -496,7 +513,13 @@ def run_job(jid: str):
             if not pending:
                 break
             time.sleep(1)
-        chosen = _moments_for(uid, parse_dt(job.get("from")), parse_dt(job.get("to")), set(job.get("exclude_faces", [])))
+        song_dir = _song_dir(job.get("song"))
+        pool = _moments_for(uid, parse_dt(job.get("from")), parse_dt(job.get("to")), set(job.get("exclude_faces", [])))
+        target = float(job.get("duration") or os.environ.get("CLIP_SECONDS", "20"))
+        picked = montage.choose([_render_input(c) for c in pool],
+                                montage.count_slots(song_dir, target), job.get("seed")) if pool else []
+        by_fid = {c["face_id"]: c for c in pool}
+        chosen = [by_fid[p["face_id"]] for p in picked]
         if not chosen:
             job["status"] = "no_match"
             save()
@@ -521,8 +544,6 @@ def run_job(jid: str):
         job["song"] = job.get("song") if job.get("song") not in (None, "auto") else "demo"
         name = f"j_{jid[2:]}_{rnd(4)}"
         out, poster = DATA / "files" / f"{name}.mp4", DATA / "files" / f"{name}.jpg"
-        render_in = [{"path": c["media"]["path"], "kind": c["media"]["kind"], "t": c["t"], "bbox": c["bbox"],
-                      "w": c["media"]["w"], "h": c["media"]["h"], "label": _label(c)} for c in chosen]
         end_lines = [label.upper(), f"{user['name']} · Fan #{user['fan_number']:04d}",
                      f"{len(moments)} momente · {by_others} filmate de alții"]
         if slots:
@@ -531,7 +552,9 @@ def run_job(jid: str):
         def prog(p):
             job["progress"] = round(p, 2)
 
-        montage.render(render_in, DATA / "song", out, poster, end_lines, progress=prog)
+        res = montage.render(picked, song_dir, out, poster, end_lines, progress=prog, target=target,
+                             seed=job.get("seed"))
+        job["render"] = {"duration": res["duration"], "timings": res["timings"], "segments": res["segments"]}
         job.update(status="done", video_url=f"/files/{out.name}", poster_url=f"/files/{poster.name}", progress=1.0,
                    finished=iso(now()))
         S.setdefault("stats", {}).setdefault("clips_created", 0)
@@ -551,6 +574,10 @@ async def create_clip(req: Request, user: dict = Depends(user_of)):
     job = {"job_id": jid, "user": user["user_id"], "status": "queued", "progress": 0.0, "pending_media": 0,
            "song": body.get("song", "auto"), "from": body.get("from"), "to": body.get("to"),
            "exclude_faces": body.get("exclude_faces") or [], "moments": [], "created": iso(now()), "shared": False}
+    if isinstance(body.get("duration"), (int, float)):  # opțional, pentru demo: 15–25 s
+        job["duration"] = float(body["duration"])
+    if isinstance(body.get("seed"), int):  # opțional: altă alegere de momente
+        job["seed"] = body["seed"]
     with lock:
         S["jobs"][jid] = job
         save()

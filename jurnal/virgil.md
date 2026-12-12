@@ -1,5 +1,11 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
+## 14:47
+- Făcut: **montajul v2 (fără AI generativ) arată ca un videoclip**: tăieturi pe bătăile piesei; arc deschidere calmă → acumulare → drop cu zoom-punch și bliț alb → tăieturi rapide → reluare lentă 0,5× → final calm → cartonaș final pe fundalul ultimului cadru, estompat. Încadrarea 9:16 urmărește fața (pista din indexare, netezită) și o ține în același loc între bucăți (match cut), cu o apropiere lentă. Whip-pan cu blur unde camera se mișcă tare, fondu la poze (paralaxa lui `parallax.py`, altfel Ken Burns). Aceeași corecție de culoare peste tot, vinietă, granulație, loudnorm -14 LUFS, sunetul original sub piesă la 15%. Cartonașele cu ora apar animat, mici, jos-stânga.
+- Făcut: `POST /api/clips` primește acum, opțional, `song` = un folder din `data/songs/` (ex. `hip-hop`), `duration` (15–25 s) și `seed`. Randarea durează ~33 s pe server (înainte de NVDEC/procese era 70 s).
+- Urmează: mostrele în `research_notes/aftermovie-alex-v2*.mp4`; dacă e timp, scad trecerea finală (~13 s).
+- Blocat: nimic.
+
 ## 14:19
 - Făcut: în `docs/domain/recompense.md` am adăugat **skinurile Bronze / Silver / Gold**: merch în ediție limitată cu emblema festivalului pentru cei care au ajutat cei mai mulți oameni să își găsească fața în ce au urcat. Gold (locurile 1–3): maiou, șapcă, shorts și adidași aurii. Silver (4–20): maiou, șapcă, shorts. Bronze (21–100): maiou și șapcă. Minorii nu intră în clasament. Câmpul `rank` e propus în `GET /api/me/rewards`.
 - Urmează: nimic pe recompense până nu decidem ce intră în demo.
