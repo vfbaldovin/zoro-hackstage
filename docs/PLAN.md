@@ -2,6 +2,34 @@
 
 Suntem la 12:20 și nimeni n-a scris cod încă. Avem cam 9 ore și jumătate. Planul e făcut ca să nu ne așteptăm unii pe alții: fiecare are folderul lui, contractul (`docs/contract.md` v2) e granița, iar până la integrare fiecare lucrează pe răspunsuri false.
 
+## 0. Uneltele alese (12:30, din `docs/domain/stack-final.md` și `docs/domain/ux.md`)
+
+**Virgil · server**
+- Python 3.12, FastAPI, ffmpeg nativ arm64 (din `/opt/homebrew`, nu cel Intel din `/usr/local`).
+- **Fețe:** YuNet + SFace (`cv2.FaceDetectorYN`, `cv2.FaceRecognizerSF`), prag 0,363. Între 12:45 și 13:15 faci un test A/B cu InsightFace `buffalo_l` pe pozele zilei; dacă găsește clar mai mulți oameni, îl folosim la demo, declarat ca necomercial în README.
+- **Amprente doar pentru cei cu selfie.** Din pozele altora păstrezi doar dreptunghiurile fețelor; când cineva își face selfie, treci din nou prin fond (ideea lui Alex).
+- **Încărcare:** `tuspyserver` pentru clipuri mari, `pillow-heif` pentru HEIC, ora din EXIF / `com.apple.quicktime.creationdate`.
+- **Montaj:** ffmpeg cu `h264_videotoolbox`, `crop` + `sendcmd` pe centrul feței netezit, tăieturi pe ritm cu `beat_this` (rulat o dată pe piesă), drop-ul scris de mână în `server/song.json`, accelerare pe drop, cartonașe animate, culoare cu `eq`/`curves`. Ieșire H.264/AAC cu `faststart` și răspuns la `Range`.
+- **Texte:** Claude (`claude-opus-5-5`, efort mic), doar din date fără imagini.
+
+**Alex · modulul fanului**
+- Vite + React 19 + Tailwind 4 + `motion` + `canvas-confetti`, fonturi Anton + Inter găzduite local.
+- **Selfie:** MediaPipe Face Landmarker **1.2.3**, găzduit local (nu 1.4.0, abia apărut), inel de progres, centru → stânga → dreapta.
+- **Urcare:** `accept="image/jpeg,image/png,video/mp4,video/quicktime"`, ora citită cu `exifr` înainte de micșorare, clipurile prin `tus-js-client`, Wake Lock cât urcă.
+- **Rezultat:** miniaturile „te-am găsit aici” cât lucrează serverul, apoi video `playsinline muted autoplay`, descărcarea fișierului înainte de apăsarea pe distribuire, `navigator.share` cu fișierul MP4.
+- **În Instagram/TikTok** (browserul din aplicație): detectezi și arăți „Deschide în browser”.
+
+**Robert · Peach Please, tablou, ecran live, zona de filmare**
+- Același stack ca Alex, ca să puteți împărți componente.
+- **Peach Please:** tab-ul Aftermovie deschide `/app` pe tot ecranul (nu iframe); dacă rămâne iframe, cu `allow="camera; microphone; web-share; fullscreen"`.
+- **Ecranul live:** Web Audio pentru nivelul microfonului, `DeviceMotionEvent` cu permisiune cerută dintr-o atingere (iPhone).
+- **Muzica pentru demo:** un imn „Peach Please” generat în Suno (cam 10 $), marcat ca AI, fără nume de artiști în prompt. Rezervă: o piesă de pe Pixabay. Îl dai lui Virgil până la 14:00, cu momentul drop-ului notat.
+- **Zona de filmare:** telefon pe trepied, lumină, afiș cu acord, QR spre `/app` și QR pentru Cheers Cam.
+
+**Teste de 2 minute, primul care are telefonul la îndemână** (lista completă în `docs/domain/ux.md`): GPS-ul din pozele urcate (așteptăm să lipsească, deci locul îl scoatem din oră + lineup), ora la clipuri, HEIC, camera în pagina deschisă din Instagram, distribuirea video pe iPhone.
+
+**Bani:** Suno cam 10 $, Claude sub 1 $, domeniu pentru tunel dacă nu avem. Total cam 10–25 $.
+
 ## 1. Cine pe ce, fără suprapuneri
 
 | | Virgil | Alex | Robert |

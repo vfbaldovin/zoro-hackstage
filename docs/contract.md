@@ -1,4 +1,6 @@
-# Contractul dintre front-end-uri și server · v2
+# Contractul dintre front-end-uri și server · v2.1
+
+**v2.1, 12 dec., 12:30:** încărcare cu reluare (tus), clipuri până la 500 MB, miniaturi în timp ce lucrează jobul, poster pentru clip (din `docs/domain/ux.md`).
 
 **v2, 12 dec., 12:20.** Strânge ce am acceptat în jurnal: răspunsurile din `docs/domain/functii.md` §6, propunerea `from`/`to` a lui Alex, lineup, live, selfie din mai multe unghiuri, Cheers Cam. Orice schimbare de aici încolo se anunță în jurnal, înainte de commit.
 
@@ -39,12 +41,14 @@ Răspuns: `{ "accepted": true, "angles_done": ["center", "left"], "complete": fa
 
 | Câmp | Tip | Note |
 |---|---|---|
-| `file` | `image/jpeg`, `video/mp4`, `video/quicktime` | pozele JPEG (maxim 1920 px); clipurile așa cum sunt, maxim 60 s și 200 MB |
-| `taken_at` | ISO 8601, opțional | lipsă → serverul îl ia din EXIF / ffprobe / ora primirii |
+| `file` | `image/jpeg`, `image/png`, `image/heic`, `video/mp4`, `video/quicktime` | pozele JPEG (maxim 1920 px) când se poate; HEIC îl convertește serverul (`pillow-heif`); clipurile așa cum sunt, HEVC inclus, maxim 60 s și 500 MB |
+| `taken_at` | ISO 8601, opțional | la poze, `DateTimeOriginal` citit cu `exifr` înainte de micșorare; lipsă → serverul ia EXIF, apoi `com.apple.quicktime.creationdate` / `creation_time` din ffprobe, apoi ora primirii. Nu folosim `lastModified`. |
 | `lat`, `lon` | număr, opțional | |
 | `source` | `fan` \| `photo_corner` \| `cheers_cam` | implicit `fan` |
 
 Răspuns: `{ "media_id": "m_91", "status": "queued" }`
+
+**Clipurile mari** merg prin tus (încărcare cu reluare): `POST /api/upload/` (protocol tus 1.0, `tus-js-client` în pagină, `tuspyserver` pe server). Metadatele tus: `filename`, `taken_at`, `source`, `token`. La final serverul creează același `media_id`. Pozele pot merge direct pe `/api/media`.
 
 `GET /api/media/{media_id}` → `{ "status": "queued | indexed | error", "faces": 3, "taken_at": "…", "time_source": "phone | file | upload" }`
 
@@ -92,14 +96,15 @@ La demo, lineup-ul e programul hackathonului. Fișierul stă în `server/lineup.
   "song": "demo",
   "from": "…", "to": "…",
   "video_url": "/files/j_7_k3f9x2.mp4",
+  "poster_url": "/files/j_7_k3f9x2.jpg",
   "end_card": { "label": "Motorul ringului", "fan_number": 42, "stats": ["7 momente", "3 filmate de alții"] },
   "moments": [
-    { "media_id": "m_91", "taken_at": "…", "time_source": "phone", "slot": "Trecerea juriului", "stage": "Masa Zoro", "by_me": false, "source": "fan", "angles": [] }
+    { "media_id": "m_91", "taken_at": "…", "time_source": "phone", "slot": "Trecerea juriului", "stage": "Masa Zoro", "by_me": false, "source": "fan", "angles": [], "thumb_url": "/files/t_m91_a8.jpg" }
   ]
 }
 ```
 
-`video_url` se descarcă fără token, are nume greu de ghicit și dispare la `DELETE /api/me`. Clipul poartă eticheta „Montaj realizat automat cu AI din imagini reale”.
+`moments[]` cu `thumb_url` apar deja cât `status` e `working`, ca pagina să arate „te-am găsit aici” înainte să fie gata clipul. `video_url` e MP4 H.264/AAC, cu `faststart`, cam 20 MB, iar serverul răspunde la cereri `Range` (redare pe iPhone). Se descarcă fără token, are nume greu de ghicit și dispare la `DELETE /api/me`. Clipul poartă eticheta „Montaj realizat automat cu AI din imagini reale”.
 
 `GET /api/clips/{job_id}/faces` → `[ { "face_id": "f_12", "url": "/files/f_12_x9.jpg" } ]` · pentru „Ești tu?”; fețele respinse merg în `exclude_faces` la o cerere nouă.
 
