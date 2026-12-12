@@ -100,6 +100,9 @@ def vfx_moment(m: dict, prompt: str, cache: Path) -> dict:
                             "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2",
                             "-r", "24", "-an", "-c:v", "libx264", "-crf", "26", "-preset", "veryfast", "-pix_fmt", "yuv420p", str(shot)],
                            check=True)
+            # o încercare eșuată lasă în urmă fișierul de job Runway; cu el, edit() refuză orice reluare
+            stale = out.with_suffix(out.suffix + ".runway.json")
+            stale.unlink(missing_ok=True)
             edit_afterclip.edit(shot, prompt, out)
     sx, sy = 1280 / m["w"], 720 / m["h"]
     s = min(sx, sy)
@@ -112,10 +115,26 @@ def vfx_moment(m: dict, prompt: str, cache: Path) -> dict:
     return n
 
 
-def apply(picked: list[dict], job: dict, data_dir: Path, progress=lambda p: None) -> list[dict]:
+def with_photos(picked: list[dict], pool: list[dict], n: int = 2) -> list[dict]:
+    """În modul Magic, pozele omului intră sigur în montaj: înlocuim momentele video cele mai slabe din mijloc."""
+    have = {m["path"] for m in picked}
+    photos = [c for c in pool if c["kind"] == "photo" and c["path"] not in have][: max(0, n - sum(m["kind"] == "photo" for m in picked))]
+    if not photos or len(picked) < 4:
+        return picked
+    middle = sorted(range(1, len(picked) - 1), key=lambda i: picked[i].get("quality", 0))
+    out = list(picked)
+    for i, ph in zip(middle, photos):
+        out[i] = ph
+    out.sort(key=lambda c: (c.get("at_s") or 0.0, c["t"]))
+    return out
+
+
+def apply(picked: list[dict], job: dict, data_dir: Path, progress=lambda p: None, pool: list[dict] | None = None) -> list[dict]:
     """Aplică modul Magic pe lista de momente alese de montage.choose(). Eșecurile cad pe originalul real."""
     cache = data_dir / "magic"
     cache.mkdir(parents=True, exist_ok=True)
+    if job.get("mode") == "magic" and pool:
+        picked = with_photos(picked, pool)
     out = list(picked)
     tasks = []
     if job.get("mode") == "magic" and bridges.has_key("fal_kling3"):

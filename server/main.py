@@ -566,7 +566,7 @@ def run_job(jid: str):
 
         if job.get("mode") == "magic" or job.get("vfx_prompt"):
             # modul Magic (fluxul lui Robert): poze vii cu Kling, efect Aleph pe un moment; eșecurile rămân reale
-            picked = magic.apply(picked, job, DATA, progress=prog)
+            picked = magic.apply(picked, job, DATA, progress=prog, pool=[_render_input(c) for c in pool])
         res = montage.render(picked, song_dir, out, poster, end_lines, progress=prog, target=target,
                              seed=job.get("seed"))
         job["render"] = {"duration": res["duration"], "timings": res["timings"], "segments": res["segments"]}
