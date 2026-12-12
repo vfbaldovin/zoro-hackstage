@@ -46,8 +46,11 @@ app.include_router(dropkit_proxy.router)  # /api/kit, /api/gen… merg la server
 
 index_pool = ThreadPoolExecutor(max_workers=int(os.environ.get("INDEX_WORKERS", "2")))
 render_pool = ThreadPoolExecutor(max_workers=int(os.environ.get("RENDER_WORKERS", "2")))
-# logo-urile sponsorilor: coadă separată, ca fețele (de care depinde aftermovie-ul) să nu aștepte după ele
-logo_pool = ThreadPoolExecutor(max_workers=int(os.environ.get("LOGO_WORKERS", "1")))
+# logo-urile sponsorilor: coadă separată, ca fețele (de care depinde aftermovie-ul) să nu aștepte după ele.
+# 8 fire: pe RunPod tot fondul (~6 h de video) se scanează în ~75 min, față de ~3 h pe un fir.
+logo_pool = ThreadPoolExecutor(max_workers=int(os.environ.get("LOGO_WORKERS", "8")))
+# fișierele urcate acum au firul lor: nu stau la coadă după rescanarea întregului fond (ore, la un logo nou)
+logo_new_pool = ThreadPoolExecutor(max_workers=1)
 LOGO_DIR = DATA / "logos"
 lock = threading.RLock()
 
@@ -225,7 +228,7 @@ def index_media(mid: str, people: dict | None = None):
             m["error"] = str(e)[:300]
             save()
     if people is EMB and m.get("status") == "indexed":  # doar la prima indexare, nu la rescan-ul pentru un om nou
-        logo_pool.submit(scan_logos, mid)
+        logo_new_pool.submit(scan_logos, mid)
 
 
 # ------------------------------------------------------------------ logo-urile sponsorilor (E6)

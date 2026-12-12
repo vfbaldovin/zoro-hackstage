@@ -70,7 +70,10 @@ def _files(folder: Path) -> list[Path]:
 
 
 def _make_ref(path: Path) -> Ref | None:
-    img = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    try:  # imdecode, nu imread: numele cu diacritice („Plecăm.png”) nu se deschid cu imread pe Windows
+        img = cv2.imdecode(np.fromfile(str(path), np.uint8), cv2.IMREAD_UNCHANGED)
+    except OSError:
+        img = None
     if img is None:
         return None
     if img.ndim == 3 and img.shape[2] == 4:  # transparența devine alb, ca pe hârtie
