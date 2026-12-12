@@ -1,0 +1,8 @@
+[
+  { "slot": "Deschiderea", "stage": "Scena mare", "start": "2026-12-12T09:00:00+02:00", "end": "2026-12-12T10:30:00+02:00", "song": "demo" },
+  { "slot": "Construim", "stage": "Masa Zoro", "start": "2026-12-12T10:30:00+02:00", "end": "2026-12-12T13:00:00+02:00", "song": "demo" },
+  { "slot": "Prânzul", "stage": "Bar", "start": "2026-12-12T13:00:00+02:00", "end": "2026-12-12T14:00:00+02:00", "song": "demo" },
+  { "slot": "Trecerea juriului", "stage": "Masa Zoro", "start": "2026-12-12T14:00:00+02:00", "end": "2026-12-12T18:00:00+02:00", "song": "demo" },
+  { "slot": "Seara", "stage": "Scena mare", "start": "2026-12-12T18:00:00+02:00", "end": "2026-12-12T22:00:00+02:00", "song": "demo" },
+  { "slot": "Demo-urile", "stage": "Scena mare", "start": "2026-12-13T09:00:00+02:00", "end": "2026-12-13T13:00:00+02:00", "song": "demo" }
+]

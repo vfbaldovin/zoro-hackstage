@@ -1,0 +1,643 @@
+"""Serverul Peach Please / aftermovie personal. Contractul: docs/contract.md (v2.1).
+
+Pornire:  uvicorn main:app --host 0.0.0.0 --port 8000
+"""
+from __future__ import annotations
+
+import json
+import os
+import secrets
+import subprocess
+import threading
+import time
+import uuid
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import cv2
+import numpy as np
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+
+import faces
+import montage
+
+ROOT = Path(__file__).resolve().parent
+REPO = ROOT.parent
+DATA = Path(os.environ.get("DATA_DIR", ROOT / "data"))
+for d in ("media", "people", "files", "song"):
+    (DATA / d).mkdir(parents=True, exist_ok=True)
+EVENT = os.environ.get("EVENT", "hackstage")
+TZ = timezone(timedelta(hours=2))
+MAX_UPLOAD = 500 * 1024 * 1024
+
+app = FastAPI(title="Peach Please · aftermovie")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+index_pool = ThreadPoolExecutor(max_workers=int(os.environ.get("INDEX_WORKERS", "2")))
+render_pool = ThreadPoolExecutor(max_workers=int(os.environ.get("RENDER_WORKERS", "2")))
+lock = threading.RLock()
+
+# ------------------------------------------------------------------ stare
+
+STATE_FILE = DATA / "state.json"
+S: dict = {"users": {}, "tokens": {}, "media": {}, "jobs": {}, "sensors": [], "cheers": [],
+           "push": None, "fan_counter": 0}
+EMB: dict[str, list[np.ndarray]] = {}  # amprente doar pentru oamenii cu selfie
+
+
+def save():
+    with lock:
+        tmp = STATE_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(S, default=str))
+        tmp.replace(STATE_FILE)
+
+
+def load():
+    global S
+    if STATE_FILE.exists():
+        S = json.loads(STATE_FILE.read_text())
+    for f in (DATA / "people").glob("*.npy"):
+        EMB[f.stem] = list(np.load(f))
+
+
+load()
+
+
+class ApiError(HTTPException):
+    def __init__(self, status: int, code: str, message: str):
+        super().__init__(status_code=status, detail={"error": code, "message": message})
+
+
+@app.exception_handler(HTTPException)
+async def http_error(_req: Request, exc: HTTPException):
+    if isinstance(exc.detail, dict):
+        return JSONResponse(exc.detail, status_code=exc.status_code)
+    return JSONResponse({"error": "error", "message": str(exc.detail)}, status_code=exc.status_code)
+
+
+@app.exception_handler(Exception)
+async def any_error(_req: Request, exc: Exception):
+    return JSONResponse({"error": "server_error", "message": "Ceva n-a mers pe server. Încearcă din nou."},
+                        status_code=500)
+
+
+def now() -> datetime:
+    return datetime.now(TZ)
+
+
+def iso(dt: datetime) -> str:
+    return dt.astimezone(TZ).isoformat(timespec="seconds")
+
+
+def parse_dt(s: str | None) -> datetime | None:
+    if not s:
+        return None
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        return dt if dt.tzinfo else dt.replace(tzinfo=TZ)
+    except ValueError:
+        return None
+
+
+def user_of(authorization: str | None = Header(default=None)) -> dict:
+    token = (authorization or "").removeprefix("Bearer ").strip()
+    uid = S["tokens"].get(token)
+    if not uid or uid not in S["users"]:
+        raise ApiError(401, "bad_token", "Sesiunea a expirat. Deschide din nou linkul.")
+    return S["users"][uid]
+
+
+def rnd(n=6) -> str:
+    return secrets.token_hex(n)[:n * 2]
+
+
+# ------------------------------------------------------------------ lineup
+
+def lineup() -> list[dict]:
+    p = ROOT / "lineup.json"
+    return json.loads(p.read_text()) if p.exists() else []
+
+
+def slot_at(dt: datetime | None) -> dict | None:
+    if not dt:
+        return None
+    for s in lineup():
+        a, b = parse_dt(s.get("start")), parse_dt(s.get("end"))
+        if a and b and a <= dt < b:
+            return s
+    return None
+
+
+# ------------------------------------------------------------------ fișiere
+
+def probe(path: Path) -> dict:
+    out = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams",
+                          str(path)], capture_output=True, text=True).stdout
+    try:
+        return json.loads(out)
+    except json.JSONDecodeError:
+        return {}
+
+
+def capture_time(path: Path, kind: str, info: dict) -> tuple[datetime | None, str]:
+    if kind == "photo":
+        try:
+            from PIL import Image
+
+            exif = Image.open(path).getexif()
+            raw = exif.get_ifd(0x8769).get(36867) or exif.get(306)
+            if raw:
+                return datetime.strptime(raw, "%Y:%m:%d %H:%M:%S").replace(tzinfo=TZ), "file"
+        except Exception:
+            pass
+        return None, "upload"
+    tags = (info.get("format") or {}).get("tags") or {}
+    for k in ("com.apple.quicktime.creationdate", "creation_time"):
+        v = tags.get(k)
+        if v:
+            dt = parse_dt(v)
+            if dt:
+                return dt, "file"
+    return None, "upload"
+
+
+def to_jpeg_if_needed(path: Path) -> Path:
+    if path.suffix.lower() in (".heic", ".heif"):
+        from PIL import Image
+        import pillow_heif
+
+        pillow_heif.register_heif_opener()
+        out = path.with_suffix(".jpg")
+        img = Image.open(path)
+        exif = img.info.get("exif")
+        img.convert("RGB").save(out, quality=92, **({"exif": exif} if exif else {}))
+        path.unlink(missing_ok=True)
+        return out
+    return path
+
+
+# ------------------------------------------------------------------ indexare
+
+def index_media(mid: str, people: dict | None = None):
+    """Caută oamenii înscriși în fișier. Fără `people` = toți cei înscriși."""
+    m = S["media"].get(mid)
+    if not m:
+        return
+    people = EMB if people is None else people
+    try:
+        res = faces.scan_media(m["kind"], m["path"], {k: v for k, v in people.items() if v})
+        with lock:
+            m["faces"] = res["faces"]
+            keep = [h for h in m.get("hits", []) if h["person"] not in people]
+            m["hits"] = keep + res["hits"]
+            m["status"] = "indexed"
+            save()
+    except Exception as e:  # noqa: BLE001
+        with lock:
+            m["status"] = "error"
+            m["error"] = str(e)[:300]
+            save()
+
+
+def rescan_for(uid: str):
+    """Omul nou înscris e căutat în tot ce s-a urcat deja."""
+    one = {uid: EMB.get(uid, [])}
+    for mid, m in list(S["media"].items()):
+        if m.get("status") == "indexed":
+            index_pool.submit(index_media, mid, one)
+
+
+# ------------------------------------------------------------------ 1. înscriere
+
+def _read_image(data: bytes):
+    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    if img is None:
+        raise ApiError(415, "bad_type", "Poza nu a putut fi citită. Încearcă din nou.")
+    return img
+
+
+def _add_embedding(uid: str, img) -> None:
+    emb, why = faces.enroll_embedding(img)
+    if emb is None:
+        msg = {"no_face": "Nu ți-am văzut fața. Apropie telefonul și caută lumină.",
+               "many_faces": "Sunt mai multe fețe în cadru. Fă selfie-ul singur."}[why]
+        raise ApiError(422, why, msg)
+    EMB.setdefault(uid, []).append(emb)
+    np.save(DATA / "people" / f"{uid}.npy", np.stack(EMB[uid]))
+
+
+@app.post("/api/join")
+async def join(event: str = Form(EVENT), name: str = Form(...), age_band: str = Form("18+"),
+               consent: str = Form("false"), selfie: UploadFile | None = File(None)):
+    if selfie is not None and consent != "true":
+        raise ApiError(403, "no_consent", "Avem nevoie de acordul tău ca să te căutăm în poze.")
+    if age_band == "14-15" and selfie is not None:
+        raise ApiError(403, "no_consent", "Sub 16 ani, căutarea pornește doar după acordul unui părinte.")
+    uid = "u_" + rnd(3)
+    token = secrets.token_urlsafe(24)
+    with lock:
+        S["fan_counter"] += 1
+        user = {"user_id": uid, "name": name.strip()[:40], "age_band": age_band, "event": event,
+                "fan_number": S["fan_counter"], "can_search": False, "angles": [],
+                "created": iso(now()), "consent_at": iso(now()) if consent == "true" else None}
+        S["users"][uid] = user
+        S["tokens"][token] = uid
+    if selfie is not None:
+        try:
+            _add_embedding(uid, _read_image(await selfie.read()))
+        except ApiError:
+            with lock:
+                S["users"].pop(uid, None)
+                S["tokens"].pop(token, None)
+            raise
+        user["can_search"] = True
+        user["angles"] = ["center"]
+        threading.Thread(target=rescan_for, args=(uid,), daemon=True).start()
+    save()
+    return {"user_id": uid, "token": token, "fan_number": user["fan_number"], "can_search": user["can_search"]}
+
+
+@app.post("/api/join/frame")
+async def join_frame(frame: UploadFile = File(...), angle: str = Form("center"), user: dict = Depends(user_of)):
+    if not user.get("consent_at"):
+        raise ApiError(403, "no_consent", "Avem nevoie de acordul tău ca să te căutăm în poze.")
+    _add_embedding(user["user_id"], _read_image(await frame.read()))
+    with lock:
+        if angle not in user["angles"]:
+            user["angles"].append(angle)
+        first = not user["can_search"]
+        user["can_search"] = True
+        save()
+    complete = {"center", "left", "right"} <= set(user["angles"])
+    if complete or first:
+        threading.Thread(target=rescan_for, args=(user["user_id"],), daemon=True).start()
+    return {"accepted": True, "angles_done": user["angles"], "complete": complete}
+
+
+# ------------------------------------------------------------------ 2. încărcare
+
+ALLOWED = {".jpg": "photo", ".jpeg": "photo", ".png": "photo", ".heic": "photo", ".heif": "photo",
+           ".mp4": "video", ".mov": "video", ".m4v": "video"}
+
+
+def register_media(path: Path, owner: str | None, taken_at: str | None, lat, lon, source: str) -> dict:
+    kind = ALLOWED.get(path.suffix.lower())
+    if kind == "photo":
+        path = to_jpeg_if_needed(path)
+    info = probe(path)
+    vs = next((s for s in info.get("streams", []) if s.get("codec_type") == "video"), {})
+    w, h = int(vs.get("width") or 0), int(vs.get("height") or 0)
+    rot = 0
+    for sd in vs.get("side_data_list", []) or []:
+        rot = int(sd.get("rotation", 0) or 0)
+    if abs(rot) == 90:
+        w, h = h, w
+    dur = float((info.get("format") or {}).get("duration") or 0) if kind == "video" else 0
+    dt = parse_dt(taken_at)
+    src = "phone" if dt else None
+    if not dt:
+        dt, src = capture_time(path, kind, info)
+    if not dt:
+        dt, src = now(), "upload"
+    mid = "m_" + rnd(4)
+    m = {"media_id": mid, "owner": owner, "kind": kind, "path": str(path), "w": w, "h": h, "duration": dur,
+         "taken_at": iso(dt), "time_source": src, "lat": lat, "lon": lon, "source": source,
+         "status": "queued", "faces": 0, "hits": [], "created": iso(now())}
+    with lock:
+        S["media"][mid] = m
+        save()
+    index_pool.submit(index_media, mid)
+    return m
+
+
+@app.post("/api/media")
+async def upload_media(file: UploadFile = File(...), taken_at: str | None = Form(None), lat: float | None = Form(None),
+                       lon: float | None = Form(None), source: str = Form("fan"), user: dict = Depends(user_of)):
+    ext = Path(file.filename or "").suffix.lower() or ".jpg"
+    if ext not in ALLOWED:
+        raise ApiError(415, "bad_type", "Putem primi doar poze (JPEG, PNG, HEIC) și clipuri (MP4, MOV).")
+    dest = DATA / "media" / f"up_{rnd(5)}{ext}"
+    size = 0
+    with dest.open("wb") as f:
+        while chunk := await file.read(1 << 20):
+            size += len(chunk)
+            if size > MAX_UPLOAD:
+                f.close()
+                dest.unlink(missing_ok=True)
+                raise ApiError(413, "too_large", "Fișierul e prea mare (maxim 500 MB).")
+            f.write(chunk)
+    m = register_media(dest, user["user_id"], taken_at, lat, lon, source)
+    return {"media_id": m["media_id"], "status": m["status"]}
+
+
+@app.get("/api/media/{mid}")
+def media_status(mid: str):
+    m = S["media"].get(mid)
+    if not m:
+        raise ApiError(404, "not_found", "Fișierul nu există.")
+    return {k: m.get(k) for k in ("status", "faces", "taken_at", "time_source", "error")}
+
+
+# ------------------------------------------------------------------ 3. Cheers Cam
+
+@app.post("/api/cheers")
+def cheers(user: dict = Depends(user_of)):
+    t = now()
+    with lock:
+        S["cheers"].append({"user": user["user_id"], "t": iso(t)})
+        save()
+    return {"ok": True, "window": {"from": iso(t), "to": iso(t + timedelta(seconds=10))}}
+
+
+# ------------------------------------------------------------------ 4. senzori, live, push
+
+@app.post("/api/sensors")
+async def sensors(req: Request, user: dict = Depends(user_of)):
+    body = await req.json()
+    with lock:
+        for s in (body.get("samples") or [])[:200]:
+            S["sensors"].append({"user": user["user_id"], **{k: s.get(k) for k in ("t", "level", "motion", "lat", "lon")}})
+        S["sensors"] = S["sensors"][-20000:]
+    return {"ok": True}
+
+
+@app.get("/api/live")
+def live():
+    cutoff = now() - timedelta(seconds=10)
+    recent = [s for s in S["sensors"] if (parse_dt(s.get("t")) or cutoff) >= cutoff]
+    phones = len({s["user"] for s in recent})
+    energy = 0.0
+    if recent:
+        energy = min(1.0, float(np.mean([0.7 * (s.get("level") or 0) + 0.3 * min(1.0, (s.get("motion") or 0) / 3)
+                                         for s in recent])))
+    peak = S.get("energy_peak")
+    if energy > (peak or {}).get("energy", 0):
+        sl = slot_at(now())
+        S["energy_peak"] = peak = {"t": iso(now()), "slot": sl["slot"] if sl else None, "energy": round(energy, 2)}
+    return {"energy": round(energy, 2), "phones": phones, "peak": peak, "push": S.get("push")}
+
+
+@app.post("/api/push")
+async def push(req: Request):
+    body = await req.json()
+    with lock:
+        S["push"] = {"text": str(body.get("text", ""))[:140], "t": iso(now())}
+        save()
+    return Response(status_code=204)
+
+
+@app.get("/api/lineup")
+def get_lineup():
+    return lineup()
+
+
+# ------------------------------------------------------------------ 6. aftermovie
+
+def _moments_for(uid: str, t_from: datetime | None, t_to: datetime | None, exclude: set[str]) -> list[dict]:
+    cands = []
+    for mid, m in S["media"].items():
+        hits = [h for h in m.get("hits", []) if h["person"] == uid]
+        base = parse_dt(m["taken_at"])
+        if m["kind"] == "photo":
+            groups = [hits] if hits else []
+        else:  # clipurile: aparițiile apropiate (sub 2 s) devin un singur moment
+            groups, cur = [], []
+            for h in sorted(hits, key=lambda h: h["t"]):
+                if cur and h["t"] - cur[-1]["t"] > 2.0:
+                    groups.append(cur)
+                    cur = []
+                cur.append(h)
+            if cur:
+                groups.append(cur)
+        for g in groups:
+            best = max(g, key=lambda h: h["sim"] * (h["size"] ** 0.5))
+            fid = f"f_{mid}_{int(best['t'] * 10)}"
+            if fid in exclude:
+                continue
+            at = base + timedelta(seconds=best["t"]) if base else None
+            if (t_from and at and at < t_from) or (t_to and at and at > t_to):
+                continue
+            cands.append({"face_id": fid, "media": m, "t": best["t"], "bbox": best["bbox"], "at": at,
+                          "score": best["sim"] * (best["size"] ** 0.5) * (1.2 if len(g) > 2 else 1.0)})
+    # Cheers Cam: momentul de „noroc” al omului, chiar fără potrivire de față
+    for c in S["cheers"]:
+        if c["user"] != uid:
+            continue
+        ct = parse_dt(c["t"])
+        for m in S["media"].values():
+            if m["source"] != "cheers_cam" or m["kind"] != "video":
+                continue
+            a = parse_dt(m["taken_at"])
+            if a and a <= ct <= a + timedelta(seconds=m["duration"]):
+                off = (ct - a).total_seconds() + 3
+                cands.append({"face_id": f"c_{m['media_id']}_{int(off)}", "media": m, "t": off,
+                              "bbox": [m["w"] * 0.4, m["h"] * 0.3, m["w"] * 0.6, m["h"] * 0.5], "at": ct, "score": 99})
+    # cele mai bune, cel mult 2 pe fișier, apoi în ordinea orelor
+    cands.sort(key=lambda c: -c["score"])
+    per, chosen = Counter(), []
+    for c in cands:
+        if per[c["media"]["media_id"]] >= 2:
+            continue
+        per[c["media"]["media_id"]] += 1
+        chosen.append(c)
+        if len(chosen) >= int(os.environ.get("MAX_MOMENTS", "9")):
+            break
+    chosen.sort(key=lambda c: c["at"] or now())
+    return chosen
+
+
+def _label(c: dict) -> str:
+    at = c["at"]
+    sl = slot_at(at)
+    parts = [at.astimezone(TZ).strftime("%H:%M")] if at else []
+    if sl:
+        parts.append(sl.get("stage") or sl.get("slot"))
+    return " · ".join(p for p in parts if p)
+
+
+def _personality(n: int, by_others: int) -> str:
+    if by_others >= max(2, n // 2):
+        return "Vedeta mulțimii"
+    if n >= 7:
+        return "Motorul ringului"
+    if n >= 4:
+        return "Mereu în cadru"
+    return "Apariție de neuitat"
+
+
+def run_job(jid: str):
+    job = S["jobs"][jid]
+    uid = job["user"]
+    user = S["users"][uid]
+    try:
+        job["status"] = "working"
+        # așteaptă fișierele omului încă în lucru (cel mult 60 s)
+        deadline = time.time() + 60
+        while time.time() < deadline:
+            pending = [m for m in S["media"].values() if m["owner"] == uid and m["status"] == "queued"]
+            job["pending_media"] = len(pending)
+            if not pending:
+                break
+            time.sleep(1)
+        chosen = _moments_for(uid, parse_dt(job.get("from")), parse_dt(job.get("to")), set(job.get("exclude_faces", [])))
+        if not chosen:
+            job["status"] = "no_match"
+            save()
+            return
+        moments = []
+        for c in chosen:
+            m = c["media"]
+            thumb = DATA / "files" / f"t_{c['face_id']}_{rnd(3)}.jpg"
+            montage.face_thumb(m["path"], m["kind"], c["t"], c["bbox"], thumb)
+            sl = slot_at(c["at"])
+            moments.append({"media_id": m["media_id"], "face_id": c["face_id"], "taken_at": iso(c["at"]) if c["at"] else None,
+                            "time_source": m["time_source"], "slot": sl.get("slot") if sl else None,
+                            "stage": sl.get("stage") if sl else None, "by_me": m["owner"] == uid,
+                            "source": m["source"], "angles": [], "thumb_url": f"/files/{thumb.name}"})
+            job["moments"] = moments
+            job["progress"] = round(0.1 * len(moments) / len(chosen), 2)
+        by_others = sum(1 for x in moments if not x["by_me"])
+        label = _personality(len(moments), by_others)
+        job["end_card"] = {"label": label, "fan_number": user["fan_number"],
+                           "stats": [f"{len(moments)} momente", f"{by_others} filmate de alții"]}
+        slots = Counter(x["slot"] for x in moments if x["slot"])
+        job["song"] = job.get("song") if job.get("song") not in (None, "auto") else "demo"
+        name = f"j_{jid[2:]}_{rnd(4)}"
+        out, poster = DATA / "files" / f"{name}.mp4", DATA / "files" / f"{name}.jpg"
+        render_in = [{"path": c["media"]["path"], "kind": c["media"]["kind"], "t": c["t"], "bbox": c["bbox"],
+                      "w": c["media"]["w"], "h": c["media"]["h"], "label": _label(c)} for c in chosen]
+        end_lines = [label.upper(), f"{user['name']} · Fan #{user['fan_number']:04d}",
+                     f"{len(moments)} momente · {by_others} filmate de alții"]
+        if slots:
+            end_lines.append(slots.most_common(1)[0][0])
+
+        def prog(p):
+            job["progress"] = round(p, 2)
+
+        montage.render(render_in, DATA / "song", out, poster, end_lines, progress=prog)
+        job.update(status="done", video_url=f"/files/{out.name}", poster_url=f"/files/{poster.name}", progress=1.0,
+                   finished=iso(now()))
+        S.setdefault("stats", {}).setdefault("clips_created", 0)
+        S["stats"]["clips_created"] += 1
+    except Exception as e:  # noqa: BLE001
+        job["status"] = "error"
+        job["error"] = str(e)[:500]
+    save()
+
+
+@app.post("/api/clips")
+async def create_clip(req: Request, user: dict = Depends(user_of)):
+    if not user.get("can_search"):
+        raise ApiError(403, "no_consent", "Fă-ți întâi selfie-ul ca să te putem găsi.")
+    body = await req.json() if (await req.body()) else {}
+    jid = "j_" + rnd(3)
+    job = {"job_id": jid, "user": user["user_id"], "status": "queued", "progress": 0.0, "pending_media": 0,
+           "song": body.get("song", "auto"), "from": body.get("from"), "to": body.get("to"),
+           "exclude_faces": body.get("exclude_faces") or [], "moments": [], "created": iso(now()), "shared": False}
+    with lock:
+        S["jobs"][jid] = job
+        save()
+    render_pool.submit(run_job, jid)
+    return {"job_id": jid}
+
+
+def _job_for(jid: str, user: dict) -> dict:
+    job = S["jobs"].get(jid)
+    if not job or job["user"] != user["user_id"]:
+        raise ApiError(404, "not_found", "Aftermovie-ul nu există.")
+    return job
+
+
+@app.get("/api/clips/{jid}")
+def clip_status(jid: str, user: dict = Depends(user_of)):
+    job = _job_for(jid, user)
+    keys = ("status", "progress", "pending_media", "song", "from", "to", "video_url", "poster_url", "end_card",
+            "moments", "error")
+    return {k: job.get(k) for k in keys}
+
+
+@app.get("/api/clips/{jid}/faces")
+def clip_faces(jid: str, user: dict = Depends(user_of)):
+    job = _job_for(jid, user)
+    return [{"face_id": m["face_id"], "url": m["thumb_url"]} for m in job.get("moments", [])]
+
+
+@app.post("/api/clips/{jid}/shared")
+def clip_shared(jid: str, user: dict = Depends(user_of)):
+    job = _job_for(jid, user)
+    with lock:
+        job["shared"] = True
+        save()
+    return Response(status_code=204)
+
+
+# ------------------------------------------------------------------ 7. ștergere
+
+@app.delete("/api/me")
+def delete_me(user: dict = Depends(user_of)):
+    uid = user["user_id"]
+    with lock:
+        EMB.pop(uid, None)
+        (DATA / "people" / f"{uid}.npy").unlink(missing_ok=True)
+        for mid in [k for k, m in S["media"].items() if m["owner"] == uid]:
+            Path(S["media"][mid]["path"]).unlink(missing_ok=True)
+            del S["media"][mid]
+        for m in S["media"].values():
+            m["hits"] = [h for h in m.get("hits", []) if h["person"] != uid]
+        for jid in [k for k, j in S["jobs"].items() if j["user"] == uid]:
+            j = S["jobs"].pop(jid)
+            for key in ("video_url", "poster_url"):
+                if j.get(key):
+                    (DATA / "files" / Path(j[key]).name).unlink(missing_ok=True)
+            for mo in j.get("moments", []):
+                (DATA / "files" / Path(mo["thumb_url"]).name).unlink(missing_ok=True)
+        S["sensors"] = [s for s in S["sensors"] if s["user"] != uid]
+        S["cheers"] = [c for c in S["cheers"] if c["user"] != uid]
+        S["tokens"] = {t: u for t, u in S["tokens"].items() if u != uid}
+        S["users"].pop(uid, None)
+        save()
+    return Response(status_code=204)
+
+
+# ------------------------------------------------------------------ 8. tablou
+
+@app.get("/api/stats")
+def stats():
+    jobs = list(S["jobs"].values())
+    done = [j for j in jobs if j["status"] == "done"]
+    by_song = Counter(j.get("song") or "demo" for j in done)
+    shared_song = Counter(j.get("song") or "demo" for j in done if j.get("shared"))
+    by_slot_clips, by_slot_media = Counter(), Counter()
+    for j in done:
+        for s in {m["slot"] for m in j.get("moments", []) if m.get("slot")}:
+            by_slot_clips[s] += 1
+    for m in S["media"].values():
+        sl = slot_at(parse_dt(m["taken_at"]))
+        if sl:
+            by_slot_media[sl["slot"]] += 1
+    slots = sorted(set(by_slot_clips) | set(by_slot_media))
+    return {"event": EVENT, "users": len(S["users"]), "media": len(S["media"]),
+            "clips_created": len(done), "clips_shared": sum(1 for j in done if j.get("shared")),
+            "by_song": [{"song": s, "clips": n, "shared": shared_song[s]} for s, n in by_song.most_common()],
+            "by_slot": [{"slot": s, "clips": by_slot_clips[s], "media": by_slot_media[s]} for s in slots],
+            "sponsors": S.get("sponsors", []), "energy_peak": S.get("energy_peak")}
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True, "media": len(S["media"]), "people": len(EMB),
+            "queued": sum(1 for m in S["media"].values() if m["status"] == "queued")}
+
+
+# ------------------------------------------------------------------ pagini statice
+
+app.mount("/files", StaticFiles(directory=DATA / "files"), name="files")
+for route, folder in (("app", "app"), ("host", "host"), ("dashboard", "dashboard"), ("screen", "screen")):
+    dist = REPO / folder / "dist"
+    if dist.exists():
+        app.mount(f"/{route}", StaticFiles(directory=dist, html=True), name=route)
