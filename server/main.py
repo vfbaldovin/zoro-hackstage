@@ -244,7 +244,7 @@ def _add_embedding(uid: str, img) -> None:
 
 
 @app.post("/api/join")
-async def join(event: str = Form(EVENT), name: str = Form(...), age_band: str = Form("18+"),
+async def join(event: str = Form(EVENT), name: str = Form(""), age_band: str = Form("18+"),
                consent: str = Form("false"), selfie: UploadFile | None = File(None)):
     if selfie is not None and consent != "true":
         raise ApiError(403, "no_consent", "Avem nevoie de acordul tău ca să te căutăm în poze.")
@@ -272,6 +272,17 @@ async def join(event: str = Form(EVENT), name: str = Form(...), age_band: str = 
         threading.Thread(target=rescan_for, args=(uid,), daemon=True).start()
     save()
     return {"user_id": uid, "token": token, "fan_number": user["fan_number"], "can_search": user["can_search"]}
+
+
+@app.post("/api/me/match")
+def me_match(photo: UploadFile = File(...), user: dict = Depends(user_of)):
+    """Ești în poza asta? Telefonul trimite o miniatură din galerie; nu o păstrăm nicăieri."""
+    embs = EMB.get(user["user_id"])
+    if not embs:
+        raise ApiError(403, "no_consent", "Fă-ți întâi selfie-ul, ca să știm pe cine căutăm.")
+    found = faces.detect(_read_image(photo.file.read()))
+    score = max((float(np.max(np.stack(embs) @ f.emb)) for f in found if f.emb is not None), default=0.0)
+    return {"me": score >= faces.THRESHOLD, "score": round(score, 3), "faces": len(found)}
 
 
 @app.post("/api/join/frame")

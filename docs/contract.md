@@ -35,6 +35,14 @@ Răspuns: `{ "user_id": "u_ab12", "token": "…", "fan_number": 42, "can_search"
 
 Răspuns: `{ "accepted": true, "angles_done": ["center", "left"], "complete": false }`. La `complete: true` (centru + stânga + dreapta) omul e gata de căutat. Selfie-ul simplu din `/api/join` contează ca `center`.
 
+`POST /api/me/match` (multipart, cu token) · „ești în poza asta?” pentru galeria din aplicație
+
+| Câmp | Tip | Note |
+|---|---|---|
+| `photo` | JPEG | miniatură, maxim 800 px; pentru clipuri, un cadru |
+
+Răspuns: `{ "me": true, "score": 0.52, "faces": 3 }`. Poza nu se păstrează. 403 `no_consent` dacă omul n-are selfie. La `/api/join`, `name` e opțional.
+
 ## 2. Încărcare în fondul comun
 
 `POST /api/media` (multipart, un fișier pe cerere, cu token)
