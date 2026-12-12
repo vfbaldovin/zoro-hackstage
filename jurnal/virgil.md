@@ -1,5 +1,11 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
+## 13:50
+- Făcut: **recunoașterea merge pe filmarea de nuntă.** Cu un singur selfie al lui Alex, pe primele 20 de minute din film (2.401 cadre la 2/s, 107 s pe GPU): găsit de cam 1.500 de ori, cele mai sigure potriviri la 0,77, toate corecte; la 0,40–0,45 tot el, din profil sau cu capul aplecat; sub 0,35 apar și cadre îndoielnice. Pragul rămâne 0,40, plus „Ești tu?” în aplicație.
+- Reparat: selfie-urile se detectează la 640 (la 1280 fața care umple cadrul era ratată).
+- Domeniul `peach-please.ro`: înregistrarea e în IONOS, nginx e pregătit pe serverul zorocut; certificatul și trimiterea spre RunPod pornesc singure când IONOS publică DNS-ul.
+- Urmează: filmul întreg indexat prin API, primul aftermovie cap-coadă, apoi AdaFace ca al doilea model.
+
 ## 13:20
 - Făcut: **serverul e live** pe un GPU RunPod (L40, 48 GB, UE): https://p91v0q251aw77z-8000.proxy.runpod.net. `/api/health` și `/api/lineup` merg. Codul e în `server/` (`main.py` după contractul v2.1, `faces.py` cu InsightFace `buffalo_l` pe GPU, `montage.py` cu ffmpeg + NVENC). Acces și deploy: `docs/SERVER.md`.
 - Urmează: test de recunoaștere pe filmarea de nuntă (Alina și Alex, cu acordul lor), apoi AdaFace IR-101 ca al doilea model peste ArcFace, ca să prindem și fețele mici sau neclare.
