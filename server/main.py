@@ -68,6 +68,18 @@ def load():
 load()
 
 
+@app.on_event("startup")
+def _resume_queue():
+    """După o repornire, fișierele rămase neindexate și clipurile neterminate se reiau singure."""
+    for mid, m in list(S["media"].items()):
+        if m.get("status") == "queued":
+            index_pool.submit(index_media, mid)
+    for jid, j in list(S["jobs"].items()):
+        if j.get("status") in ("queued", "working"):
+            j["status"] = "queued"
+            render_pool.submit(run_job, jid)
+
+
 class ApiError(HTTPException):
     def __init__(self, status: int, code: str, message: str):
         super().__init__(status_code=status, detail={"error": code, "message": message})
