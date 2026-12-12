@@ -1,4 +1,4 @@
-"""Run an Aleph effect on one short shot and save the rendered clip."""
+"""Edit one short shot with Aleph, with a Kling fallback for exhausted Runway credits."""
 
 import argparse
 import base64
@@ -8,10 +8,74 @@ import json
 import os
 from pathlib import Path
 import time
+from urllib.parse import urlparse
 
 import requests
 
 API = "https://api.dev.runwayml.com/v1"
+FAL_EDIT = "https://queue.fal.run/fal-ai/kling-video/o3/standard/video-to-video/edit"
+
+
+def fal_queue_url(url: str) -> str:
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or parsed.netloc != "queue.fal.run":
+        raise ValueError("Unexpected fal queue URL.")
+    return url
+
+
+def no_runway_credits(response: requests.Response) -> bool:
+    if response.status_code == 402:
+        return True
+    if response.status_code != 400:
+        return False
+    return "not have enough credits" in response.text.lower()
+
+
+def submit(session: requests.Session, video: str, prompt: str) -> dict:
+    response = session.post(f"{API}/video_to_video", json={
+        "model": "aleph2", "videoUri": video, "promptText": prompt,
+    }, timeout=60)
+    fal_key = os.getenv("FAL_KEY")
+    if no_runway_credits(response) and fal_key:
+        fallback = requests.post(
+            FAL_EDIT,
+            headers={"Authorization": f"Key {fal_key}"},
+            json={"video_url": video, "prompt": f"edit @Video1. {prompt}", "keep_audio": False},
+            timeout=60,
+        )
+        fallback.raise_for_status()
+        ticket = fallback.json()
+        return {"provider": "fal", "status_url": ticket["status_url"], "response_url": ticket["response_url"]}
+    response.raise_for_status()
+    return {"provider": "runway", "id": response.json()["id"]}
+
+
+def wait_for_asset(session: requests.Session, job: dict) -> str:
+    deadline = time.monotonic() + 720
+    fal_job = job.get("provider") == "fal"
+    if fal_job:
+        fal_key = os.environ.get("FAL_KEY")
+        if not fal_key:
+            raise ValueError("FAL_KEY is unavailable for the pending Kling job.")
+        headers = {"Authorization": f"Key {fal_key}"}
+    while time.monotonic() < deadline:
+        if fal_job:
+            response = requests.get(fal_queue_url(job["status_url"]), headers=headers, timeout=30)
+        else:
+            response = session.get(f"{API}/tasks/{job['id']}", timeout=30)
+        response.raise_for_status()
+        task = response.json()
+        state = task["status"]
+        if fal_job and state == "COMPLETED":
+            result = requests.get(fal_queue_url(job["response_url"]), headers=headers, timeout=30)
+            result.raise_for_status()
+            return result.json()["video"]["url"]
+        if not fal_job and state == "SUCCEEDED":
+            return task["output"][0]
+        if state in {"FAILED", "CANCELED", "CANCELLED"}:
+            raise RuntimeError(f"VFX job {state}: {task.get('failureCode', 'unknown')}")
+        time.sleep(6)
+    raise TimeoutError("The provider is still rendering. Run the same command again to resume the existing job.")
 
 
 def edit(source: Path, prompt: str, output: Path) -> None:
@@ -39,31 +103,17 @@ def edit(source: Path, prompt: str, output: Path) -> None:
                 raise ValueError("This output has a different pending Runway job. Choose a new output file.")
         else:
             video_uri = "data:video/mp4;base64," + base64.b64encode(shot).decode("ascii")
-            response = session.post(f"{API}/video_to_video", json={
-                "model": "aleph2", "videoUri": video_uri, "promptText": prompt,
-            }, timeout=60)
-            response.raise_for_status()
-            job = {"id": response.json()["id"], "fingerprint": fingerprint}
+            job = {**submit(session, video_uri, prompt), "fingerprint": fingerprint}
             job_file.write_text(json.dumps(job))
 
-        deadline = time.monotonic() + 720
-        while time.monotonic() < deadline:
-            response = session.get(f"{API}/tasks/{job['id']}", timeout=30)
-            response.raise_for_status()
-            task = response.json()
-            if task["status"] == "SUCCEEDED":
-                part = output.with_suffix(output.suffix + ".part")
-                # Use a separate request so the Runway credentials stay off asset download URLs.
-                with requests.get(task["output"][0], stream=True, timeout=90) as asset, part.open("wb") as file:
-                    asset.raise_for_status()
-                    for chunk in asset.iter_content(64 * 1024):
-                        file.write(chunk)
-                part.rename(output)
-                return
-            if task["status"] in {"FAILED", "CANCELED", "CANCELLED"}:
-                raise RuntimeError(f"Runway job {task['status']}: {task.get('failureCode', 'unknown')}")
-            time.sleep(6)
-        raise TimeoutError("Runway is still rendering. Run the same command again to resume the existing job.")
+        asset_url = wait_for_asset(session, job)
+        part = output.with_suffix(output.suffix + ".part")
+        # Provider credentials stay off asset download URLs.
+        with requests.get(asset_url, stream=True, timeout=90) as asset, part.open("wb") as file:
+            asset.raise_for_status()
+            for chunk in asset.iter_content(64 * 1024):
+                file.write(chunk)
+        part.rename(output)
 
 
 if __name__ == "__main__":

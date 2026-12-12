@@ -268,7 +268,7 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
         <Title size={30}>3 · MOMENTELE SERII</Title>
         <P muted>Ca să alegi poze și clipuri din galerie, avem nevoie de acces la ea. Urcăm doar ce alegi tu.</P>
         <Btn big label="PERMITE GALERIA" onPress={requestPerm} />
-        <Btn variant="ghost" label="SAR PESTE · FĂ-MI CLIPUL" onPress={onMake} />
+        <Btn variant="ghost" label={session.can_search ? 'SAR PESTE · ALEGE EFECTUL' : 'SAR PESTE · FĂ-MI CLIPUL'} onPress={onMake} />
       </View>
     );
   }
@@ -414,7 +414,7 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
         <P muted style={{ marginBottom: 10 }}>
           {done.size > 0 ? `Ai adăugat ${done.size} fișiere. ` : ''}Te căutăm și în ce au filmat ceilalți.
         </P>
-        <Btn big label="FĂ-MI AFTERMOVIE-UL" onPress={onMake} disabled={running} style={{ backgroundColor: C.magenta, shadowColor: C.magenta }} />
+        <Btn big label={session.can_search ? 'ALEGE EFECTUL' : 'FĂ-MI AFTERMOVIE-UL'} onPress={onMake} disabled={running} style={{ backgroundColor: C.magenta, shadowColor: C.magenta }} />
       </View>
     </View>
   );

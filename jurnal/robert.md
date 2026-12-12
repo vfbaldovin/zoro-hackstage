@@ -1,5 +1,10 @@
 # Jurnal · Robert (modul live cu senzori, hartă, tabloul casei de discuri)
 
+## 15:38
+
+- În Aftermovie am adăugat un selector reutilizabil de efecte: decor, scenă, accesorii și transformări. Alege un singur efect per montaj, cu opțiune separată pentru poze vii. Efectul ales folosește contractul Magic deja implementat de Virgil.
+- Dacă Runway refuză explicit o cerere din lipsă de credite, adaptorul încearcă același efect cu Kling O3 prin fal, când cheia există. Jobul se poate relua din fișierul de stare al exportului.
+
 ## 15:22
 
 - În Aftermovie pe iPhone/Android, selfie-ul pentru căutare poate fi ales și din galerie. Aplicația redimensionează fotografia la maximum 1280 px și folosește fluxul de acord și API-ul existente.

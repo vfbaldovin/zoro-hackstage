@@ -23,6 +23,7 @@ server/.venv/bin/python mobile/tools/edit_afterclip.py \
 ```
 
 Adaptorul Aleph primește MP4-uri de până la 3,5 MB înainte de codare. Dacă descărcarea se întrerupe, aceeași comandă recuperează jobul salvat lângă fișierul de ieșire.
+La un refuz explicit din lipsă de credite Runway, același flux poate relua efectul cu Kling O3 prin fal dacă pe server există `FAL_KEY`. Kling acceptă clipuri de 3–15 secunde cu latura scurtă de minimum 720 px.
 
 ## 2. Montează comparația
 

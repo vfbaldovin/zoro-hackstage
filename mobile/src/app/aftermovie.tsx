@@ -4,13 +4,15 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ClipView } from '@/components/aftermovie/ClipView';
 import { AgeBand, Consent } from '@/components/aftermovie/Consent';
+import { Effects } from '@/components/aftermovie/Effects';
 import { Photos } from '@/components/aftermovie/Photos';
 import { Selfie } from '@/components/aftermovie/Selfie';
 import { P, Screen, Title } from '@/components/ui';
 import { api, diag, EVENT, getJobId, getSession, Session, setJobId, setSession } from '@/lib/api';
+import { aftermovieOptions, EffectId } from '@/lib/effects';
 import { C, F } from '@/lib/theme';
 
-type Step = 'consent' | 'selfie' | 'photos' | 'clip';
+type Step = 'consent' | 'selfie' | 'photos' | 'effects' | 'clip';
 
 export default function Aftermovie() {
   const [loading, setLoading] = useState(true);
@@ -18,6 +20,8 @@ export default function Aftermovie() {
   const [step, setStep] = useState<Step>('consent');
   const [who, setWho] = useState<{ name: string; age: AgeBand } | null>(null);
   const [job, setJob] = useState<string | null>(null);
+  const [effect, setEffect] = useState<EffectId | null>(null);
+  const [animatePhotos, setAnimatePhotos] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -71,13 +75,13 @@ export default function Aftermovie() {
   }
 
   async function makeClip() {
-    if (!session) return;
+    if (!session || busy) return;
     setBusy(true);
     setErr(null);
     try {
       const r = await api<{ job_id: string }>(
         '/api/clips',
-        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ song: 'auto', vertical: true }) },
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(aftermovieOptions(effect, animatePhotos)) },
         session.token,
       );
       await setJobId(r.job_id);
@@ -90,7 +94,7 @@ export default function Aftermovie() {
     }
   }
 
-  const stepIdx = { consent: 0, selfie: 1, photos: 2, clip: 3 }[step];
+  const stepIdx = { consent: 0, selfie: 1, photos: 2, effects: 3, clip: 3 }[step];
 
   return (
     <Screen marquee={['MY AFTERMOVIE', 'FIND YOURSELF IN THE CROWD', 'YOUR AFTERMOVIE IS READY', 'SELFIE ▸ POZE ▸ CLIP']}>
@@ -135,17 +139,30 @@ export default function Aftermovie() {
             onSend={(uri) => who && join(who.name, who.age, uri)}
           />
         ) : step === 'photos' && session ? (
-          <Photos session={session} onMake={makeClip} />
+          <Photos session={session} onMake={() => {
+            if (session.can_search) {
+              setErr(null);
+              setStep('effects');
+            } else {
+              makeClip();
+            }
+          }} />
+        ) : step === 'effects' && session?.can_search ? (
+          <Effects
+            effect={effect}
+            animatePhotos={animatePhotos}
+            onSelect={setEffect}
+            onTogglePhotos={() => setAnimatePhotos((enabled) => !enabled)}
+            onMake={makeClip}
+            onBack={() => setStep('photos')}
+            busy={busy}
+          />
         ) : step === 'clip' && session && job ? (
           <ClipView
             session={session}
             jobId={job}
             onBack={() => setStep('photos')}
-            onAgain={async () => {
-              await setJobId(null);
-              setJob(null);
-              makeClip();
-            }}
+            onAgain={() => setStep(session.can_search ? 'effects' : 'photos')}
           />
         ) : null}
 
