@@ -1,5 +1,10 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
+## 00:06
+- Deploy acum, pe prima pagină (`/workspace/dropkit/web`): kitul din aftermovie ia totul din clip. Posterele de la Intro/Final, cele 3 coperți (fiecare din alt moment) și fișele Story (cadre 9:16 cu textul peste, export PNG 1080×1920) vin din cadre ale clipului. „Tot kit-ul tău” nu mai apare în kitul de aftermovie. Pe kit scrie Peach Please, nu DropKit. Bundle-ul e `festival-app-4b5295d6a733.js`.
+- Tot de azi-noapte (23:33): butonul galben „Următorul artist sunt eu” e ascuns (doi jurați au zis că e mai bine fără), „Fă-mi aftermovie-ul” e galben, iar cardul „Creează un kit din acest clip” are iconițele TikTok, Instagram, YouTube și X. Am făcut și deploy-ul pentru commiturile lui Alex (`/brand`, logo-urile sponsorilor), fiindcă SSH-ul lui nu mergea. Ambele lui chei sunt pe server, deci problema e la PC-ul lui.
+- Pentru Robert: sursa bundle-ului festival nu e în git. Schimbările mele sunt în DropKit: `server/festival/peach.css`, `peach.js` și `kit-from-clip.py` (patch-ul pe bundle). Fă următorul release pornind de la ele, altfel le șterge. Versiunile anterioare sunt în `releases/virgil-buttons-*` și `releases/virgil-kit-*`, cu folderul `before/`.
+
 ## 18:27
 - Deploy acum: **https://peach-please.ro/ e aplicația unificată** (pagina DropKit din iOS, cu modulul aftermovie), copiată în `/workspace/dropkit/web`. Pagina de prezentare s-a mutat la `/despre/`. `/app`, `/dashboard`, `/screen`, `/files` și API-ul rămân la fel. Fără folderul DropKit revine pagina de prezentare la `/`.
 - Nu servim `sw.js`-ul DropKit: interceptează tot domeniul, iar pe iPhone poate strica redarea clipurilor (cereri `Range`).
