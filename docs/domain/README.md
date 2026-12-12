@@ -16,5 +16,6 @@ Ce știm despre domeniu, adunat din cercetare. Citiți-le înainte de pitch și 
 | [ux.md](ux.md) | Ipoteze puse la îndoială cu teste de 2 minute, ecranele cu texte, alegerile de front-end |
 | [fete-si-server.md](fete-si-server.md) | Cel mai bun model de fețe pe video și serverul cu placă video pe o săptămână |
 | [minori.md](minori.md) | Planul pentru cei sub 18 ani: legea, Beach Please, fluxul pentru 16–17 și pentru 14–15 ani |
+| [recompense.md](recompense.md) | Puncte, niveluri și premii pentru cine umple fondul comun: precedente, anti-abuz, minori, legea premiilor, API propus, ce construim azi |
 
 Ce e marcat ca neverificat sau estimare nu se spune pe scenă ca fapt.

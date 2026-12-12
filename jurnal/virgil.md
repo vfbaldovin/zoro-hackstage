@@ -1,5 +1,12 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
+## 14:12
+- Făcut: **schema de recompense** e în `docs/domain/recompense.md`: punctele mari vin când un moment filmat de tine apare în aftermovie-ul altui fan care confirmă „Ești tu?” (+10), urcarea simplă aduce 1–2 puncte cu plafon; fără puncte pentru selfie sau acord. Niveluri (insigna „Cameraman de primul rând” la 30), scară de premii plătite de sponsor și label, reguli pentru minori, legea premiilor (10% peste 600 lei), API propus (`GET /api/me/rewards`). Contractul nu e schimbat.
+- Urmează: dacă o aprobăm, `GET /api/me/rewards` pe server (S), calculat din ce există deja.
+- Blocat: nimic.
+- Pentru Alex: contorul de puncte și insigna în tab-ul Aftermovie (§8), cu `MOCK` după forma din §7.
+- Pentru Robert: cardul de sponsor „Băutura de la Sponsor A” în Wallet, stil „FREE REWARD” (§8).
+
 ## 14:35
 - Făcut: **primul aftermovie cap-coadă.** Filmul de nuntă (82 min) băgat în fond ca 41 de clipuri de 2 min, indexat pe GPU; Alex înscris cu un selfie; `POST /api/clips` → 15 s vertical, 9 momente cu el în ordinea orelor, ora pe fiecare cartonaș, eticheta AI, cartonaș final „Vedeta mulțimii · Fan #0001”. Încă fără muzică (n-avem piesă), deci tăieturile sunt pe un ritm implicit.
 - Făcut: deploy-ul nu mai repornește serverul decât dacă se schimbă `server/`; paginile se înlocuiesc dintr-o mișcare; lacăt contra deploy-urilor simultane. Pagina de prezentare e la rădăcina https://peach-please.ro, tabloul la `/dashboard/`, ecranul la `/screen/`, modulul lui Alex la `/app/`. Aplicația de telefon Expo e în `mobile/`.
