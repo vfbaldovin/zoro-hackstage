@@ -1,24 +1,53 @@
 #!/usr/bin/env bash
-# Deploy pe serverul RunPod: trage main, construiește paginile, repornește API-ul.
+# Deploy pe serverul RunPod: trage main, construiește paginile, repornește API-ul doar dacă e nevoie.
+#
+# - Un singur deploy o dată (lacăt): dacă rulează deja unul, al doilea așteaptă.
+# - Paginile (app, host, dashboard, screen, site) se construiesc într-un folder nou și se schimbă dintr-o
+#   mișcare cu cel vechi, deci site-ul nu dă erori cât se construiește.
+# - Serverul Python (care indexează și randează) se repornește DOAR dacă s-a schimbat ceva în server/,
+#   a apărut o pagină nouă sau se cere explicit: ./deploy.sh --restart
+#   Repornirea întrerupe pentru câteva secunde site-ul; indexarea și clipurile se reiau singure.
 set -euo pipefail
-cd /workspace/repo
-git pull --ff-only
+exec 9>/workspace/deploy.lock
+flock 9
 
-for d in app host dashboard screen site mobile-web; do
-  if [ -f "$d/package.json" ]; then
-    echo "== build $d"
-    (cd "$d" && (npm ci --silent || npm install --silent) && npm run build --silent)
+cd /workspace/repo
+before=$(git rev-parse HEAD)
+git pull --ff-only -q
+after=$(git rev-parse HEAD)
+
+restart=0
+[ "${1:-}" = "--restart" ] && restart=1
+if [ "$before" != "$after" ] && git diff --name-only "$before" "$after" | grep -q '^server/'; then
+  restart=1
+fi
+
+for d in app host dashboard screen site; do
+  [ -f "$d/package.json" ] || continue
+  changed=1
+  if [ "$before" = "$after" ] || ! git diff --name-only "$before" "$after" | grep -q "^$d/"; then changed=0; fi
+  if [ -d "$d/dist" ] && [ "$changed" = "0" ] && [ "${1:-}" != "--rebuild" ]; then
+    continue  # nimic nou de construit
   fi
+  [ -d "$d/dist" ] || restart=1  # pagină nouă: serverul trebuie s-o monteze
+  echo "== build $d"
+  (cd "$d" && (npm ci --silent || npm install --silent) \
+     && npx vite build --outDir dist.new --emptyOutDir --logLevel error \
+     && rm -rf dist.old && { if [ -d dist ]; then mv dist dist.old; fi; } && mv dist.new dist && rm -rf dist.old)
+  echo "   gata"
 done
 
 cd server
 . .venv/bin/activate
-pip install -q -r requirements.txt
-
-pkill -f "uvicorn main:app" || true
-sleep 1
-export VENC=nvenc FFMPEG_CUDA=1 FACE_VIDEO_FPS=${FACE_VIDEO_FPS:-3}
-[ -f /workspace/admin.env ] && . /workspace/admin.env && export ADMIN_TOKEN
-nohup uvicorn main:app --host 0.0.0.0 --port 8000 --workers 1 > /workspace/server.log 2>&1 &
-sleep 3
-curl -s localhost:8000/api/health && echo " · serverul a pornit"
+if [ "$restart" = "1" ]; then
+  pip install -q -r requirements.txt
+  pkill -f "uvicorn main:app" || true
+  sleep 1
+  export VENC=nvenc FFMPEG_CUDA=1 FACE_VIDEO_FPS=${FACE_VIDEO_FPS:-3}
+  if [ -f /workspace/admin.env ]; then set -a; . /workspace/admin.env; set +a; fi
+  nohup uvicorn main:app --host 0.0.0.0 --port 8000 --workers 1 >> /workspace/server.log 2>&1 &
+  for i in $(seq 1 30); do curl -sf localhost:8000/api/health >/dev/null && break; sleep 1; done
+  echo "serverul a repornit: $(curl -s localhost:8000/api/health)"
+else
+  echo "serverul NU a fost repornit (nimic nou în server/): $(curl -s localhost:8000/api/health)"
+fi
