@@ -34,7 +34,13 @@ import cv2
 import numpy as np
 
 W, H, FPS = 1080, 1920, 30
-AI_LABEL = "Montaj realizat automat cu AI din imagini reale"
+# Eticheta spune exact ce e în clip (AI Act art. 50 + regula 9.2 a hackathonului):
+# - doar tăieturi din filmări reale: nu e conținut generat, deci „montaj automat”
+# - poze animate cu adâncime (parallax): pixeli reali deplasați de un model AI, deci o spunem
+# - tranziții sau remake generate (Runway/fal): „conține secvențe generate cu AI”
+AI_LABEL = "Montaj automat din imagini reale"
+AI_LABEL_PHOTOS = "Montaj automat · poze animate cu AI din imagini reale"
+AI_LABEL_GENERATED = "Conține secvențe generate cu AI"
 ACCENT = "0x39FF14"
 MAX_UPSCALE = 2.7            # cât mărim cel mult sursa (calitate)
 SEG_MIN, SEG_MAX = 1.2, 3.0  # secunde pe bucată
@@ -857,7 +863,12 @@ def render(moments: list[dict], song_dir: Path, out_mp4: Path, poster: Path, end
             kind, xd = trans[i]
             fc.append(f"[{acc}][{blabels[bi]}]xfade=transition={kind}:duration={xd / FPS:.4f}:offset={starts[i] / FPS:.4f}[x{bi}]")
             acc = f"x{bi}"
-        ai = (f"drawtext=fontfile='{fr}':text='{_esc(AI_LABEL)}':fontsize=26:fontcolor=white@0.82:"
+        label = AI_LABEL
+        if any(it.get("generated") for it in items):
+            label = AI_LABEL_GENERATED
+        elif any(it["m"]["kind"] == "photo" for it in items):
+            label = AI_LABEL_PHOTOS
+        ai = (f"drawtext=fontfile='{fr}':text='{_esc(label)}':fontsize=26:fontcolor=white@0.82:"
               f"shadowcolor=black@0.6:shadowy=2:x=(w-text_w)/2:y=84:alpha='min(1,t/0.5)'")
         fc.append(f"[{acc}]noise=c0s=6:c0f=t+u,{ai},format=yuv420p[vout]")
         # sunetul: piesa + sunetul original al bucăților, dedesubt
