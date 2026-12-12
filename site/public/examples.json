@@ -1,0 +1,17 @@
+[
+  {
+    "title": "Aftermovie simplu · HACKSTAGE",
+    "video_url": "/files/exemplu_simplu.mp4",
+    "poster_url": "/files/exemplu_simplu.jpg",
+    "kind": "simplu",
+    "note": "Doar momente reale, tăiate pe beat."
+  },
+  {
+    "title": "Modul Magic · tranziții AI",
+    "video_url": "/files/exemplu_ai.mp4",
+    "poster_url": "/files/exemplu_ai.jpg",
+    "kind": "ai",
+    "provider": "Luma Ray",
+    "note": "Între momente, tranziții generate. Oamenii rămân neatinși."
+  }
+]
