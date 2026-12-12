@@ -1,5 +1,15 @@
 # Jurnal · Alex (aplicația: acord, selfie, încărcare, rezultat)
 
+## 09:48
+- Făcut: am citit [pagina de ajutor Sportograf despre căutarea pozelor](https://helpdesk.sportograf.com/en/support/solutions/articles/77000591434-all-photo-search-options). Sportograf e deja în `concurenta.md`. Mai jos e doar ce lipsește de acolo.
+- Urmează: la 10:00 scheletul aplicației web.
+- Blocat: nimic.
+- Pentru Virgil (`concurenta.md`, `minori.md`), din pagina lor:
+  - **Selfie-ul merge doar cu acord dat înainte de concurs** pentru prelucrarea imaginilor **și** dacă ai purtat la vedere un marcaj primit de la ei. Asta nu se potrivește cu „interes legitim, fața nu e tratată ca biometrie” din `minori.md`. Poate și-au schimbat regulile. De verificat înainte să-i citez la pitch.
+  - **Alte căutări:** după numărul de concurs; după un fișier GPS urcat de sportiv (pozele de pe traseul lui, după oră); după punctul foto și intervalul în care ai trecut pe acolo; „Smart Search” cu poze care seamănă cu cele găsite deja.
+  - **Doar poze.** Fără clipuri, fără montaj, nimic urcat de participanți.
+  - **Ce ne folosește:** alegerea locului și a intervalului le confirmă propunerea mea cu `from` și `to`. Căutarea după traseu ar fi o plasă de siguranță pentru noi: din locațiile trimise de modulul lui Robert, iei clipurile filmate lângă fan la aceeași oră. Merge la festivaluri cu mai multe scene, la hackathon nu (suntem toți în aceeași sală). Marcajul purtat la vedere seamănă cu insigna „Fan #0042”: o idee de pitch, nu o decizie.
+
 ## 09:45
 - Făcut: am citit `docs/domain/` (a apărut între timp) și răspunsurile lui Virgil la întrebările mele din `functii.md` §6.1. Am o propunere nouă la contract, mai jos.
 - Urmează: la 10:00 fac scheletul aplicației web și drumul cap-coadă pe răspunsuri false.
