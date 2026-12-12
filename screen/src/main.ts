@@ -10,13 +10,15 @@ type Live = {
 };
 type Slot = { slot: string; stage: string; start: string; end: string; song: string };
 
-const APP_URL = 'https://peach-please.ro/app';
+// QR-ul duce la pagina de telefon care trimite senzorii; de acolo omul ajunge și la aftermovie.
+const LIVE_URL = new URL('live/', location.href).href;
 const PUSH_VISIBLE_MS = 10 * 60 * 1000; // mesajul de la tablou stă pe ecran 10 minute
 const $ = (id: string) => document.getElementById(id)!;
 const timeFmt = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit' });
 
 // ---------- QR, desenat în pagină
-QRCode.toCanvas($('qr') as HTMLCanvasElement, APP_URL, {
+$('qr-url').textContent = LIVE_URL.replace(/^https?:\/\//, '').replace(/\/$/, '');
+QRCode.toCanvas($('qr') as HTMLCanvasElement, LIVE_URL, {
   width: 640,
   margin: 0,
   errorCorrectionLevel: 'M',

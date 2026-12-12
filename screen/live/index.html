@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Peach, Please! · Live</title>
+    <link rel="stylesheet" href="../src/live.css" />
+  </head>
+  <body>
+    <!-- notificarea de la tablou (bis), ca o notificare iOS -->
+    <div class="notice" id="notice" role="status" aria-live="assertive">
+      <div class="notice-app"><span class="notice-icon"></span>Peach, Please! · acum</div>
+      <div class="notice-text" id="notice-text"></div>
+    </div>
+
+    <!-- 1. Intro: ce măsurăm și de ce -->
+    <section class="view" id="intro">
+      <div class="eyebrow">Live</div>
+      <h1>Aprinde ecranul mare.</h1>
+      <p class="lead">Ține telefonul în mână cât dansezi. Cu cât sala se mișcă și cântă mai tare, cu atât crește energia de pe ecran.</p>
+
+      <ul class="list">
+        <li>
+          <span class="glyph motion" aria-hidden="true"></span>
+          <div><strong>Mișcare</strong><span>Cât de tare se mișcă telefonul. Nu știm unde ești.</span></div>
+        </li>
+        <li>
+          <span class="glyph sound" aria-hidden="true"></span>
+          <div><strong>Zgomotul din jur</strong><span>Doar cât de tare e. Nu înregistrăm și nu trimitem sunet.</span></div>
+        </li>
+        <li>
+          <span class="glyph lock" aria-hidden="true"></span>
+          <div><strong>Două numere la 2 secunde</strong><span>Doar cât ții pagina deschisă. Se opresc la „Oprește” sau când o închizi.</span></div>
+        </li>
+      </ul>
+
+      <div class="bottom">
+        <button class="primary" id="start" type="button">Intră în mulțime</button>
+        <p class="fine" id="intro-error"></p>
+      </div>
+    </section>
+
+    <!-- 2. Live -->
+    <section class="view" id="live" hidden>
+      <header class="live-head">
+        <div>
+          <div class="eyebrow" id="slot-kicker">Acum</div>
+          <h2 id="slot-name">În sală</h2>
+        </div>
+        <div class="pill" id="state"><span class="dot"></span><span id="state-text">Live</span></div>
+      </header>
+
+      <div class="rings">
+        <svg viewBox="0 0 220 220" aria-hidden="true">
+          <circle class="track" cx="110" cy="110" r="96" />
+          <circle class="ring crowd" id="ring-crowd" cx="110" cy="110" r="96" />
+          <circle class="track" cx="110" cy="110" r="72" />
+          <circle class="ring you" id="ring-you" cx="110" cy="110" r="72" />
+        </svg>
+        <div class="rings-center">
+          <div class="big"><span id="you-pct">0</span><small>%</small></div>
+          <div class="caption">energia ta</div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <div><span class="key crowd"></span>Sala <b id="crowd-pct">0%</b></div>
+        <div><span class="key you"></span>Tu <b id="you-pct-2">0%</b></div>
+      </div>
+
+      <div class="group">
+        <div class="row"><span>Telefoane în sală</span><b id="phones">–</b></div>
+        <div class="row"><span>Minute în mișcare</span><b id="active">0</b></div>
+        <div class="row"><span>Vârful tău</span><b id="peak">–</b></div>
+        <div class="row"><span>Sunet</span><b id="mic-state">–</b></div>
+      </div>
+
+      <p class="recap" id="recap"></p>
+
+      <div class="bottom">
+        <a class="secondary" href="/app/?src=live">Fă-ți aftermovie-ul</a>
+        <button class="text" id="stop" type="button">Oprește măsurarea</button>
+        <p class="fine">Nivelurile sunt relative, nu decibeli: microfonul telefonului nu e calibrat.</p>
+      </div>
+    </section>
+
+    <script type="module" src="../src/live.ts"></script>
+  </body>
+</html>

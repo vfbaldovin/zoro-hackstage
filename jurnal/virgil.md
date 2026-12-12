@@ -1,5 +1,12 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
+## 17:30
+- Făcut: **senzorii merg**: pagina de telefon `/screen/live/` („Aprinde ecranul mare”). Telefonul măsoară mișcarea (accelerometru) și cât de tare e în jur (doar volumul, sunetul nu pleacă de pe telefon) și trimite `/api/sensors` la 2 s. Arată două inele (sala și tu), telefoanele din sală, minutele în mișcare, „ai stat X min la <slot>”, bisul ca notificare iOS și butonul spre aftermovie. Folosește tokenul din `/app` dacă omul e înscris, altfel intră fără selfie. QR-ul de pe `/screen/` duce acum aici. Testat cap-coadă pe serverul real (utilizator de test șters).
+- Atenție: testul a lăsat vârful de energie la 80% („Trecerea juriului”, 17:28); îl resetează doar serverul (`S["energy_peak"]`).
+- Atenție: fără microfon, energia unui telefon urcă cel mult la 30% (formula serverului e 0,7 sunet + 0,3 mișcare). La demo cerem și microfonul.
+- Urmează: test pe iPhone real (permisiunea de mișcare din iOS, microfonul, ecranul aprins).
+- Blocat: nimic.
+
 ## 15:20
 - Făcut: **aplicația de telefon ajunge la server**. Pe telefon nu plecase nicio cerere `/api/join` (jurnalul serverului n-o are): eroarea era în rețea, înainte de server; cel mai probabil DNS-ul Digi încă nu știa de peach-please.ro, iar aplicația alegea serverul o singură dată la pornire, nu trecea pe RunPod la eroare și `fetch` ascundea motivul. Acum fiecare cerere încearcă peach-please.ro, apoi RunPod, și eroarea spune motivul (DNS, TLS, timp expirat). În Setări e un rând „Diagnostic” cu ce server răspunde. Galeria: filtre Azi / Ultimele 7 zile / Toate, butonul „Adaugă la momentele serii”, progres pe fișier, rezumat, reîncercare; clipurile peste 95 MB sunt refuzate cu mesaj (Cloudflare taie la 100 MB).
 - Urmează: TestFlight pentru Virgil și Robert.
