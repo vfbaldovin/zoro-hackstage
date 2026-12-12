@@ -33,6 +33,7 @@ export function MyData({ open, onClose, onDeleted }: { open: boolean; onClose: (
         return
       }
     }
+    await Promise.all((session.get()?.previous_tokens || []).map((t) => api.deleteToken(t)))
     uploads.reset()
     session.clear()
     setBusy(false)

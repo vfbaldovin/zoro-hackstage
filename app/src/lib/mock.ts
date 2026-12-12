@@ -191,6 +191,9 @@ export const mockApi: Api = {
     await wait(800)
     angles = []
   },
+  async deleteToken() {
+    await wait(200)
+  },
   async stats() {
     await wait(200)
     return { event: 'hackstage', users: 12, media: 240, clips_created: 9, clips_shared: 4 }

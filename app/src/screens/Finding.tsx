@@ -33,6 +33,9 @@ export function Finding({
   const [reviewOpen, setReviewOpen] = useState(false)
   const [montageSince, setMontageSince] = useState<number | null>(null)
   const [lineIdx, setLineIdx] = useState(0)
+  const [retrying, setRetrying] = useState(false)
+  const retries = useRef(0)
+  const latched = useRef(false)
   const excluded = new Set(s?.excluded || [])
 
   useEffect(() => keepAwake(), [])
@@ -59,6 +62,22 @@ export function Finding({
           try {
             const j = await api.clip(id!)
             if (!alive) return
+            // Abia înscris: serverul încă te caută prin ce s-a urcat deja (rescan în fundal).
+            // Un „no_match” acum e prea devreme, așa că mai întrebăm de câteva ori.
+            if (j.status === 'no_match') {
+              const age = Date.now() - new Date(session.get()?.created || 0).getTime()
+              if (age < 4 * 60_000 && retries.current < 8) {
+                retries.current += 1
+                setRetrying(true)
+                setJob({ ...j, status: 'working', moments: [], progress: 0 })
+                timer = setTimeout(() => {
+                  session.patch({ job_id: undefined })
+                  if (alive) setRestartKey((k) => k + 1)
+                }, 10000)
+                return
+              }
+              setRetrying(false)
+            }
             setJob(j)
             if (j.status === 'done') {
               timer = setTimeout(() => alive && onDone(j), 700)
@@ -89,7 +108,9 @@ export function Finding({
 
   const moments = (job?.moments || []).filter((m) => !excluded.has(m.face_id))
   const status = job?.status
-  const montage = status === 'working' && (job?.progress ?? 0) >= 0.1 && moments.length > 0
+  // odată intrați în montaj nu ne mai întoarcem la grilă, chiar dacă progresul sare
+  if (status === 'working' && (job?.progress ?? 0) >= 0.1 && moments.length > 0) latched.current = true
+  const montage = status === 'working' && latched.current && moments.length > 0
   const finding = !montage && (status === 'queued' || status === 'working' || !job)
 
   useEffect(() => {
@@ -107,6 +128,9 @@ export function Finding({
     })
     setJob(null)
     setMontageSince(null)
+    latched.current = false
+    retries.current = 0
+    setRetrying(false)
     setRestartKey((k) => k + 1)
   }
 
@@ -246,6 +270,11 @@ export function Finding({
                   <h1 className="mt-2 font-display text-[38px] uppercase leading-[1.05]">
                     Căutăm prin {poolSize ? plural(poolSize, 'fișier', 'poze și clipuri') : 'pozele și clipurile'}…
                   </h1>
+                  {retrying && (
+                    <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 text-[14.5px] leading-relaxed text-white/70">
+                      Abia te-ai înscris, așa că te căutăm acum prin tot ce s-a urcat până la tine. Durează puțin.
+                    </motion.p>
+                  )}
                 </motion.div>
               ) : (
                 <motion.div key="found" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>

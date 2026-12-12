@@ -13,6 +13,8 @@ export interface Session {
   job_id?: string
   excluded: string[]
   created: string
+  /** conturi „doar urc poze” de dinainte de selfie: le ștergem și pe ele la „Șterge tot” */
+  previous_tokens?: string[]
 }
 
 const KEY = 'pp.session.v1'

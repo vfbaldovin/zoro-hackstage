@@ -41,6 +41,8 @@ export interface Api {
   clip(id: string): Promise<Job>
   shared(id: string): Promise<void>
   deleteMe(): Promise<void>
+  /** Șterge un cont vechi al aceluiași om (alt token). Un 401 înseamnă că nu mai există. */
+  deleteToken(token: string): Promise<void>
   stats(): Promise<Stats>
   live(): Promise<Live>
   fileUrl(path: string | null | undefined): string
@@ -133,6 +135,13 @@ const real: Api = {
   clip: (id) => call(`/api/clips/${encodeURIComponent(id)}`),
   shared: (id) => call(`/api/clips/${encodeURIComponent(id)}/shared`, { method: 'POST' }),
   deleteMe: () => call('/api/me', { method: 'DELETE' }),
+  async deleteToken(token) {
+    try {
+      await fetch('/api/me', { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
+    } catch {
+      /* fără rețea: rămâne de șters la următoarea încercare */
+    }
+  },
   stats: () => call('/api/stats'),
   live: () => call('/api/live'),
   fileUrl: (p) => (p ? new URL(p, location.origin).toString() : ''),

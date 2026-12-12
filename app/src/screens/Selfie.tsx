@@ -71,6 +71,7 @@ export function Selfie({ pending, onBack, onDone }: { pending: Pending; onBack: 
       const s = session.get()
       if (angle === 'center' && !s?.can_search) {
         const r = await api.join({ name: pending.name, age_band: '18+', consent: pending.consent, selfie: blob })
+        const previous = s ? [...(s.previous_tokens || []), s.token] : []
         session.set({
           token: r.token,
           user_id: r.user_id,
@@ -78,9 +79,10 @@ export function Selfie({ pending, onBack, onDone }: { pending: Pending; onBack: 
           fan_number: r.fan_number,
           can_search: r.can_search,
           angles: ['center'],
-          uploads: 0,
+          uploads: s?.uploads || 0,
           excluded: [],
           created: new Date().toISOString(),
+          previous_tokens: previous,
         })
         return true
       }

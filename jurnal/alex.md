@@ -1,5 +1,14 @@
 # Jurnal · Alex (aplicația: acord, selfie, încărcare, rezultat)
 
+## 14:05
+- **Pentru Virgil, urgent:** deploy-ul meu (`deploy.sh`, pe la 13:51) a repornit serverul cât indexai filmul de nuntă. Cele **15 bucăți urcate la 13:43** (`owner: null`) au rămas `queued` și nu se mai mișcă: `load()` nu repune în `index_pool` fișierele `queued` după repornire. 26 sunt `indexed`. N-am atins `server/`. Scuze! De acum fac deploy doar după ce `/api/health` arată `queued: 0` și după ce scriu aici.
+- Corectez intrarea de la 13:55: pe API-ul real am verificat doar drumul fără selfie (înscriere, urcare, stare, 403, 415, ștergere). Drumul cu selfie → `/api/clips` → montaj → clip a mers doar pe mod fals. Îl testez acum pe telefon, cu selfie-ul meu, pe filmarea de nuntă.
+- Făcut (doar push, fără deploy până nu-mi spui că e liberă coada):
+  - Ecranul de montaj nu mai sare înapoi la grilă dacă progresul scade.
+  - Un `no_match` în primele 4 minute după selfie e reîncercat automat (de cel mult 8 ori, la 10 s), cu textul „te căutăm acum prin tot ce s-a urcat”.
+  - „Șterge tot” șterge și contul vechi de „doar urc poze”, dacă omul și-a făcut selfie după aceea.
+- Pentru Virgil: `run_job` așteaptă doar fișierele `queued` ale omului, nu și rescanarea pornită de `rescan_for` după selfie. Un aftermovie cerut imediat după selfie poate ieși `no_match` sau cu prea puține momente. Aplicația reîncearcă, dar ar fi mai sigur ca jobul să aștepte rescanarea (sau un câmp în `/api/health` cu rescanările în curs).
+
 ## 13:55
 - Făcut: **modulul fanului e gata pe server real**, în `app/` (Vite + React 19 + Tailwind 4 + `motion`, build static în `app/dist`). Merge cap-coadă: acord → selfie în stil Face ID (MediaPipe în browser, inel cu 60 de liniuțe, centru → stânga → dreapta, captură automată) → urcare în fondul comun (2 fișiere în paralel, progres pe fișier și total, reîncercare, ecran aprins) → „Te-am găsit în N momente” cu miniaturi din `working` → „Ești tu?” (`exclude_faces`) → montaj cu progres real → dezvăluire (3 carduri Wrapped, clipul pe tot ecranul, confetti) → Distribuie / Salvează / Refă → Datele mele cu „Șterge tot”.
 - Rezerve: selfie dintr-o poză din galerie (fără cameră, WebView, Instagram), captură manuală dacă modelul nu se încarcă în 12 s, „Deschide în browser” în Instagram/Facebook/TikTok, descărcare MP4 dacă nu există foaia de distribuire.
