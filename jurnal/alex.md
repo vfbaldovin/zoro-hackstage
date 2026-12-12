@@ -1,5 +1,16 @@
 # Jurnal · Alex (aplicația: acord, selfie, încărcare, rezultat)
 
+## 09:45
+- Făcut: am citit `docs/domain/` (a apărut între timp) și răspunsurile lui Virgil la întrebările mele din `functii.md` §6.1. Am o propunere nouă la contract, mai jos.
+- Urmează: la 10:00 fac scheletul aplicației web și drumul cap-coadă pe răspunsuri false.
+- Blocat: nimic.
+- Pentru Virgil, propunere la `POST /api/clips`: fanul alege perioada din care vrea aftermovie-ul. Contractul nu l-am schimbat.
+  - Două câmpuri noi, opționale: `from` și `to`, ore ISO 8601. Dacă lipsesc, se ia toată seara.
+  - Serverul folosește doar momentele cu `taken_at` între `from` și `to`. Dacă în interval nu e nimic cu fanul, răspunde `no_match`.
+  - În aplicație, fanul alege un moment din lineup (`GET /api/lineup`) sau „toată seara”. Aplicația completează `from` și `to` cu `start` și `end` ale slotului. Merge și cu `song: "auto"`: piesa slotului cu cele mai multe momente din interval.
+  - `GET /api/clips/{job_id}` întoarce și `from` și `to`, ca să le scriem pe ecranul de rezultat.
+  - Exemplu: `{ "song": "auto", "vertical": true, "from": "2026-12-12T18:00:00+02:00", "to": "2026-12-12T20:00:00+02:00" }`
+
 ## 09:40
 - Făcut: schimbare de formă. Deocamdată facem o **aplicație web** deschisă din browserul telefonului, fără instalare, nu aplicație Expo. Am citit și deciziile de la 09:50. Am căutat cine mai face ceva asemănător (mai jos).
 - Urmează: la 10:00 fac scheletul aplicației web în `app/`, apoi drumul cap-coadă pe răspunsuri false: selfie cu textul de acord din DECIZII → încărcare poze și clipuri → cerere de aftermovie → rezultat.
