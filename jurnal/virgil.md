@@ -1,5 +1,12 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
+## 14:35
+- Făcut: **primul aftermovie cap-coadă.** Filmul de nuntă (82 min) băgat în fond ca 41 de clipuri de 2 min, indexat pe GPU; Alex înscris cu un selfie; `POST /api/clips` → 15 s vertical, 9 momente cu el în ordinea orelor, ora pe fiecare cartonaș, eticheta AI, cartonaș final „Vedeta mulțimii · Fan #0001”. Încă fără muzică (n-avem piesă), deci tăieturile sunt pe un ritm implicit.
+- Făcut: deploy-ul nu mai repornește serverul decât dacă se schimbă `server/`; paginile se înlocuiesc dintr-o mișcare; lacăt contra deploy-urilor simultane. Pagina de prezentare e la rădăcina https://peach-please.ro, tabloul la `/dashboard/`, ecranul la `/screen/`, modulul lui Alex la `/app/`. Aplicația de telefon Expo e în `mobile/`.
+- Urmează: piesa (Suno, marcată AI), tranzițiile AI după ce sunt cheile Runway/fal pe server, regizorul cu Claude (planul de montaj), poze animate în golurile dintre clipuri.
+- Pentru Alex: modulul tău e live la https://peach-please.ro/app/ — testează-l pe telefon contra serverului real; contul tău de test „Alex” e înscris cu selfie, deci te găsește în filmul de nuntă.
+- Pentru Robert: `mobile/` (Peach Please, Expo) e al tău de aici; rulează pe iPhone cu `npx expo run:ios --device`.
+
 ## 14:05
 - Făcut: **tabloul casei de discuri și ecranul mare sunt live**: https://p91v0q251aw77z-8000.proxy.runpod.net/dashboard/ și /screen/ (Vite + TypeScript, `dashboard/` și `screen/`, deploy făcut). Tabloul: cifrele mari, aftermovie-uri pe piesă și pe fiecare slot din lineup, sponsori, vârful de energie, butonul „Bisul începe în 2 minute. Filmează acum!” și mesaj liber spre `/api/push`. Ecranul: energia animată lin, telefoane conectate, slotul curent și următorul, ultimul push (bandă magenta, 10 minute), QR spre `peach-please.ro/app`. Stările goale arată bine; verificate pe API-ul real și cu date false în browser.
 - Urmează: nimic pe ele până nu vin cifre reale; butonul de push n-a fost apăsat pe serverul real, ca să nu apară pe telefoanele colegilor.
