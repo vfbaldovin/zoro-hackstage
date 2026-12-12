@@ -39,7 +39,7 @@ export default function Wallet() {
   useEffect(() => {
     getSession().then((s) => {
       if (s) {
-        setName(s.name.toUpperCase());
+        setName(s.name ? s.name.toUpperCase() : 'PEACH FAN');
         setFan(s.fan_number);
       }
     });

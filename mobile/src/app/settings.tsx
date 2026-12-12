@@ -71,7 +71,7 @@ export default function Settings() {
         <Title size={48}>SETĂRI</Title>
         <Card style={{ gap: 6 }}>
           <P muted>Cont</P>
-          <Title size={24}>{session ? `${session.name.toUpperCase()} · FAN #${session.fan_number}` : 'NU EȘTI ÎNSCRIS'}</Title>
+          <Title size={24}>{session ? `${session.name ? `${session.name.toUpperCase()} · ` : ''}FAN #${session.fan_number}` : 'NU EȘTI ÎNSCRIS'}</Title>
           {session && <P muted style={{ fontSize: 13 }}>{session.can_search ? 'Te căutăm în pozele evenimentului (ai selfie).' : 'Doar urci poze, fără căutare.'}</P>}
         </Card>
         <Card style={{ gap: 10, borderWidth: 1, borderColor: C.danger }}>

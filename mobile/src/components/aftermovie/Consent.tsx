@@ -17,7 +17,6 @@ export function Consent({
   const [name, setName] = useState('');
   const [age, setAge] = useState<AgeBand>('18+');
   const [ok, setOk] = useState(false);
-  const valid = name.trim().length > 0;
 
   return (
     <View style={{ gap: 16 }}>
@@ -28,7 +27,7 @@ export function Consent({
       </P>
 
       <View>
-        <Text style={s.label}>PRENUMELE TĂU (APARE PE CLIP)</Text>
+        <Text style={s.label}>PRENUMELE TĂU · OPȚIONAL</Text>
         <TextInput
           value={name}
           onChangeText={setName}
@@ -63,11 +62,10 @@ export function Consent({
         </Card>
       </Pressable>
 
-      <Btn big label="ACCEPT · FAC SELFIE" disabled={!ok || !valid || age !== '18+'} onPress={() => onSelfie(name.trim(), age)} />
+      <Btn big label="ACCEPT · FAC SELFIE" disabled={!ok || age !== '18+'} onPress={() => onSelfie(name.trim(), age)} />
       <Btn
         variant="ghost"
         label="DOAR URC POZE, FĂRĂ SELFIE"
-        disabled={!valid}
         loading={busy}
         onPress={() => onNoSelfie(name.trim(), age)}
       />

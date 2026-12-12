@@ -49,7 +49,7 @@ export default function Aftermovie() {
     try {
       const fd = new FormData();
       fd.append('event', EVENT);
-      fd.append('name', name);
+      if (name) fd.append('name', name);
       fd.append('age_band', age);
       if (selfieUri) {
         fd.append('consent', 'true');
@@ -99,7 +99,7 @@ export default function Aftermovie() {
           <View style={{ flex: 1 }}>
             <Title size={46}>MY AFTERMOVIE</Title>
             <Text style={s.sub}>
-              {session ? `SALUT, ${session.name.toUpperCase()} · FAN #${session.fan_number}` : 'TE GĂSIM ÎN MULȚIME'}
+              {session ? `SALUT, ${session.name ? `${session.name.toUpperCase()} · ` : ''}FAN #${session.fan_number}` : 'TE GĂSIM ÎN MULȚIME'}
             </Text>
           </View>
           <Pressable onPress={() => router.navigate('/settings')} hitSlop={10} style={s.gear}>

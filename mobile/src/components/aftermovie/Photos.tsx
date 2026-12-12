@@ -3,10 +3,11 @@ import { Image } from 'expo-image';
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as MediaLibrary from 'expo-media-library/legacy';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import * as VideoThumbnails from 'expo-video-thumbnails';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Btn, Card, Chip, P, Title } from '@/components/ui';
-import { diag, isoLocal, Session, uploadFile } from '@/lib/api';
+import { api, diag, isoLocal, Session, uploadFile } from '@/lib/api';
 import { C, F } from '@/lib/theme';
 
 type Up = { state: 'wait' | 'up' | 'ok' | 'err'; p: number; msg?: string };
@@ -33,6 +34,26 @@ function since(f: Filter) {
   const today = startOfDay(Date.now());
   return f === 'today' ? today : f === 'week' ? today - 6 * DAY : undefined;
 }
+/** Miniatură JPEG (maxim 1024 px) pentru căutarea feței: poza sau un cadru din clip. */
+async function matchThumb(a: MediaLibrary.Asset): Promise<string> {
+  let src = a.uri;
+  if (a.mediaType === 'video') {
+    const info = await MediaLibrary.getAssetInfoAsync(a, { shouldDownloadFromNetwork: false });
+    if (!info.localUri) throw new Error('clip doar în iCloud');
+    const t = Math.min(a.duration / 2, 3) * 1000;
+    src = (await VideoThumbnails.getThumbnailAsync(info.localUri, { time: t, quality: 0.8 })).uri;
+  }
+  const resize = a.width >= a.height ? { width: 1024 } : { height: 1024 };
+  const big = Math.max(a.width, a.height) > 1024;
+  try {
+    return (await manipulateAsync(src, big ? [{ resize }] : [], { compress: 0.7, format: SaveFormat.JPEG })).uri;
+  } catch {
+    const info = await MediaLibrary.getAssetInfoAsync(a, { shouldDownloadFromNetwork: true });
+    if (!info.localUri) throw new Error('poză doar în iCloud');
+    return (await manipulateAsync(info.localUri, big ? [{ resize }] : [], { compress: 0.7, format: SaveFormat.JPEG })).uri;
+  }
+}
+
 function tooLong(a: MediaLibrary.Asset) {
   return a.mediaType === 'video' && a.duration > MAX_VIDEO_S;
 }
@@ -49,9 +70,70 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
   const [done, setDone] = useState<Set<string>>(new Set());
   const [running, setRunning] = useState(false);
   const [summary, setSummary] = useState<{ ok: number; err: number } | null>(null);
+  // „Doar cu mine”: căutăm fața omului în galerie (doar dacă are selfie)
+  const MATCH_KEY = `pp_match_${session.user_id}`;
+  const [onlyMe, setOnlyMe] = useState(session.can_search);
+  const [match, setMatch] = useState<Record<string, boolean>>({});
+  const [scan, setScan] = useState<{ done: number; total: number; err?: string } | null>(null);
+  const matchRef = useRef<Record<string, boolean>>({});
+  const done_ = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    AsyncStorage.getItem(UPLOADED_KEY).then((r) => r && setDone(new Set(JSON.parse(r))));
+    AsyncStorage.getItem(MATCH_KEY).then((r) => {
+      if (r) {
+        matchRef.current = { ...JSON.parse(r), ...matchRef.current };
+        setMatch({ ...matchRef.current });
+      }
+    });
+  }, [MATCH_KEY]);
+
+  useEffect(() => {
+    if (!onlyMe || !session.can_search || !assets) return;
+    let alive = true;
+    const todo = assets.filter((a) => matchRef.current[a.id] === undefined);
+    setScan({ done: 0, total: todo.length });
+    if (!todo.length) return;
+    const queue = [...todo];
+    let done = 0;
+    let netErr = 0;
+    const worker = async () => {
+      while (alive && queue.length && netErr < 3) {
+        const a = queue.shift()!;
+        try {
+          const uri = await matchThumb(a);
+          const fd = new FormData();
+          fd.append('photo', { uri, name: 'thumb.jpg', type: 'image/jpeg' } as any);
+          const r = await api<{ me: boolean }>('/api/me/match', { method: 'POST', body: fd, timeoutMs: 20_000 }, session.token);
+          matchRef.current[a.id] = r.me;
+          if (alive) {
+            setMatch({ ...matchRef.current });
+            if (r.me && !done_.current.has(a.id)) setSel((prev) => new Set(prev).add(a.id));
+          }
+        } catch (e: any) {
+          if (e?.code === 'network') netErr++;
+          diag(`match FAIL ${a.mediaType}: ${e?.message}`);
+          if (alive && e?.code === 'network') setScan((sc) => (sc ? { ...sc, err: e.message } : sc));
+        }
+        done++;
+        if (alive) setScan((sc) => (sc ? { ...sc, done } : sc));
+      }
+    };
+    Promise.all([worker(), worker(), worker()]).then(() => {
+      AsyncStorage.setItem(MATCH_KEY, JSON.stringify(matchRef.current)).catch(() => {});
+    });
+    return () => {
+      alive = false;
+    };
+  }, [assets, onlyMe, session.can_search, session.token, MATCH_KEY]);
+
+
+  useEffect(() => {
+    AsyncStorage.getItem(UPLOADED_KEY).then((r) => {
+      if (r) {
+        done_.current = new Set(JSON.parse(r));
+        setDone(new Set(done_.current));
+      }
+    });
   }, []);
 
   const fetchPage = useCallback(
@@ -72,12 +154,15 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
     setAssets(page.assets);
     setCursor(page.hasNextPage ? page.endCursor : null);
     // „Azi”: propunem direct ce n-a fost urcat încă; la celelalte alege omul
-    if (filter === 'today') {
+    if (filter === 'today' && !onlyMe) {
       const stored = await AsyncStorage.getItem(UPLOADED_KEY);
       const already = new Set<string>(stored ? JSON.parse(stored) : []);
       setSel(new Set(page.assets.filter((a) => !already.has(a.id) && !tooLong(a)).map((a) => a.id)));
+    } else if (onlyMe) {
+      // potrivirile găsite la o căutare anterioară, încă neurcate
+      setSel(new Set(page.assets.filter((a) => matchRef.current[a.id] && !done_.current.has(a.id) && !tooLong(a)).map((a) => a.id)));
     } else setSel(new Set());
-  }, [fetchPage, filter]);
+  }, [fetchPage, filter, onlyMe]);
 
   async function more() {
     if (!cursor) return;
@@ -91,6 +176,11 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
   }, [perm?.granted, load]);
 
   const size = Math.floor((width - 36 - 12) / 4);
+  const shown = useMemo(
+    () => (assets && onlyMe && session.can_search ? assets.filter((a) => match[a.id] === true) : assets),
+    [assets, onlyMe, session.can_search, match],
+  );
+  const scanning = !!scan && scan.done < scan.total && !scan.err;
   const byId = useMemo(() => new Map((assets ?? []).map((a) => [a.id, a])), [assets]);
   const upList = Object.values(ups);
   const okCount = upList.filter((u) => u.state === 'ok').length;
@@ -163,6 +253,7 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
       }
     };
     await Promise.all([worker(), worker()]);
+    done_.current = newDone;
     setDone(newDone);
     setSel(new Set());
     await AsyncStorage.setItem(UPLOADED_KEY, JSON.stringify([...newDone]));
@@ -194,6 +285,33 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
           <Chip key={f} label={l} active={filter === f} onPress={() => !running && setFilter(f)} />
         ))}
       </View>
+      {session.can_search ? (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Chip label="✨ Doar cu mine" active={onlyMe} onPress={() => !running && setOnlyMe(true)} />
+          <Chip label="Toată galeria" active={!onlyMe} onPress={() => !running && setOnlyMe(false)} />
+        </View>
+      ) : (
+        <Text style={s.hint}>Fă-ți selfie ca să-ți arătăm doar pozele în care apari.</Text>
+      )}
+      {onlyMe && session.can_search && scan && assets && assets.length > 0 && (
+        <Card style={{ gap: 8 }}>
+          <Text style={s.count}>
+            {scanning
+              ? `CAUT FAȚA TA… ${scan.done}/${scan.total}`
+              : `TE-AM GĂSIT ÎN ${shown?.length ?? 0} DIN ${assets.length}`}
+          </Text>
+          {scanning && (
+            <View style={s.totalBar}>
+              <View style={[s.barFill, { height: 6, width: `${scan.total ? Math.round((scan.done / scan.total) * 100) : 0}%` }]} />
+            </View>
+          )}
+          {scan.err ? (
+            <Text style={[s.hint, { color: C.danger }]}>{scan.err}</Text>
+          ) : (
+            <Text style={s.hint}>Căutarea rulează pe serverul echipei; miniaturile nu se păstrează.</Text>
+          )}
+        </Card>
+      )}
       {perm.accessPrivileges === 'limited' && (
         <Pressable onPress={() => MediaLibrary.presentPermissionsPickerAsync().then(load)}>
           <Text style={s.limited}>Vezi doar o parte din galerie · ALEGE ALTE POZE ›</Text>
@@ -206,6 +324,11 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
         <Card>
           <P muted>{filter === 'all' ? 'Galeria e goală. 📸' : 'Nimic în galerie în perioada asta. Încearcă „Toate”. 📸'}</P>
         </Card>
+      ) : shown && shown.length === 0 ? (
+        <Card style={{ gap: 10 }}>
+          <P muted>{scanning ? 'Te caut… pozele cu tine apar aici pe măsură ce le găsesc. 🔎' : 'Nu te-am găsit în pozele din perioada asta. Încearcă „Toate” sau „Toată galeria”.'}</P>
+          {cursor && !scanning && <Btn variant="ghost" label="CAUTĂ ȘI ÎN POZELE MAI VECHI" onPress={more} />}
+        </Card>
       ) : (
         <>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -213,12 +336,12 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
             <Pressable
               hitSlop={8}
               disabled={running}
-              onPress={() => setSel(sel.size ? new Set() : new Set(assets.filter((a) => !tooLong(a)).map((a) => a.id)))}>
+              onPress={() => setSel(sel.size ? new Set() : new Set((shown ?? []).filter((a) => !tooLong(a)).map((a) => a.id)))}>
               <Text style={s.link}>{sel.size ? 'NIMIC' : 'TOT'}</Text>
             </Pressable>
           </View>
           <View style={s.grid}>
-            {assets.map((a) => {
+            {(shown ?? []).map((a) => {
               const on = sel.has(a.id);
               const u = ups[a.id];
               const long = tooLong(a);
@@ -300,6 +423,7 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
 const s = StyleSheet.create({
   count: { fontFamily: F.title, color: C.neon, fontSize: 16 },
   link: { fontFamily: F.title, color: C.text, fontSize: 15 },
+  hint: { fontFamily: F.body, color: C.muted, fontSize: 13 },
   limited: { fontFamily: F.semi, color: C.neon, fontSize: 13 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   thumb: { width: '100%', height: '100%', borderRadius: 8, backgroundColor: C.surface },
