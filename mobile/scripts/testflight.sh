@@ -3,6 +3,8 @@
 # Arhivează Release, urcă în App Store Connect cu cheia API a echipei (fișierul .p8 rămâne
 # doar pe Mac-ul lui Virgil, în ~/.appstoreconnect/private_keys/). Grupul intern „Echipa Zoro”
 # primește automat fiecare build: Virgil și Robert îl văd în TestFlight în câteva minute.
+# Semnarea: certificatul „Apple Distribution: Virgil Baldovin” + profilul „Peach Please App Store”
+# (creat prin API, instalat în ~/Library/MobileDevice/Provisioning Profiles).
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -26,7 +28,11 @@ cat > "$OUT/export.plist" <<EOF
   <key>method</key><string>app-store-connect</string>
   <key>destination</key><string>upload</string>
   <key>teamID</key><string>$TEAM</string>
-  <key>signingStyle</key><string>automatic</string>
+  <key>signingStyle</key><string>manual</string>
+  <key>signingCertificate</key><string>Apple Distribution</string>
+  <key>provisioningProfiles</key><dict>
+    <key>ro.zoro.peachplease</key><string>Peach Please App Store</string>
+  </dict>
   <key>manageAppVersionAndBuildNumber</key><false/>
 </dict></plist>
 EOF
