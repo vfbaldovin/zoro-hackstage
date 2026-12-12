@@ -3,424 +3,386 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brand dashboard · Peach Please</title>
-<meta name="claude:search" content="Backoffice de sponsori pentru un festival: arată cât apare logo-ul fiecărui brand în pozele și clipurile fanilor, în aftermovie-uri și pe drop-urile de la concerte. Are filtre pe brand, zi și loc, o hartă schematică a festivalului cu punctele GPS din metadate, o hartă a poziției în cadru, plasamente, share of voice, momente de top în format 9:16 și lista logo-urilor de referință. Seamănă cu un dashboard de marketing sau o consolă de administrare, cu date demo.">
+<title>Brand recognition · backoffice sponsori</title>
+<meta name="claude:search" content="Backoffice de sponsori pentru un festival, în stilul unei aplicații de festival negre cu verde neon și magenta. Arată cât apare logo-ul fiecărui brand în pozele și clipurile fanilor, în aftermovie-uri și pe drop-urile de la concerte. Are 12 metrici sus, filtre pe brand, zi și loc, o hartă schematică cu punctele GPS din metadate, poziția în cadru, plasamente, share of voice, un tabel cu toți sponsorii și momente de top în format 9:16. Seamănă cu un dashboard de marketing sau o consolă de administrare, cu date demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#f4f2ed,#0e1220);--panel:light-dark(#fbfaf7,#161b2e);--panel2:light-dark(#efece4,#1a2036);
---line:light-dark(#ddd9d0,#2b3350);--dia:light-dark(#c9c4b8,#445078);--ink:light-dark(#111318,#f7f8fa);
---text:light-dark(#3a3f4b,#c9cfdd);--muted:light-dark(#676c7a,#8e97b3);--acc:light-dark(#e8620a,#ff7a1a);
---acc-t:light-dark(#b34a00,#ff9a4d);--mark:light-dark(#ff7a1a29,#ff7a1a38);--good:light-dark(#0b8a76,#3fd6bc);
---warn:light-dark(#9a6400,#f5b524);--track:light-dark(#e8e4da,#222944);--dot:light-dark(#11131812,#ffffff0d);
---soft:light-dark(#8e97b3,#5a6488);--sea:light-dark(#d3e2ea,#13233c);--sand:light-dark(#ebe2cd,#1f2337);
---sans:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#000;--s1:#1a1a1a;--s2:#111;--line:#2a2a2a;--neon:#39ff14;--neon-d:#1f8f0b;--mag:#ff1fd1;--peach:#ff8a65;
+--muted:#a0a0a0;--text:#fff;--soft:#3d3d3d;--title:"Anton","Impact","Arial Narrow",sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:22px 22px;color:var(--text);font:16px/1.55 var(--sans);overflow-x:clip}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--body);overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;color:var(--neon);font-size:.92em}html{scroll-padding-top:120px;scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
-h1,h2,h3{color:var(--ink);margin:0;font-weight:700}
-h1{font-size:clamp(28px,3.6vw,44px);line-height:1.08;letter-spacing:-.01em}
-h2{font-size:20px;line-height:1.2}
-h3{font-size:16px}
+h1,h2,h3{margin:0;font-family:var(--title);font-weight:400;text-transform:uppercase;letter-spacing:.02em}
+h1{font-size:clamp(30px,4vw,52px);line-height:1.04}
+h2{font-size:26px;line-height:1.1}
+h3{font-size:19px}
 p{margin:0}
-.sub{color:var(--muted);font-size:15px;margin-top:4px;max-width:70ch}
-.mono{font-family:var(--mono);font-size:13px}
+.sub{color:var(--muted);font-size:15px;margin-top:4px;max-width:72ch}
 button,select,input,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
 
-/* Cadru */
-.shell{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
-.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px;padding:20px 14px;background:var(--panel);border-right:1px solid var(--line)}
-.brand{display:flex;gap:10px;align-items:center;color:var(--ink);text-decoration:none;padding:0 6px}
-.brand svg{width:38px;height:38px;flex:none;background:var(--acc);border-radius:11px;padding:3px}
-.brand b{display:block;font-size:17px;line-height:1.1}.brand span span{color:var(--muted);font-size:13px}
-.nav{display:flex;flex-direction:column;gap:2px}
-.nav a{display:flex;gap:10px;align-items:center;min-height:40px;padding:0 10px;border-radius:10px;color:var(--text);text-decoration:none;font-weight:500;font-size:15px;white-space:nowrap}
-.nav a:hover{background:var(--mark);color:var(--ink)}
-.nav svg{width:16px;height:16px;flex:none;color:var(--muted)}
-.side-out{color:var(--acc-t);font-weight:600;text-decoration:none}.side-out:hover{text-decoration:underline}
-.side-foot{margin-top:auto;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:14px 6px 0;display:grid;gap:6px}
-.live{display:flex;align-items:center;gap:8px}.live i{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 20%,transparent)}
-@media(max-width:900px){
- .shell{grid-template-columns:minmax(0,1fr)}
- .side{height:auto;z-index:20;flex-direction:row;align-items:center;gap:10px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line)}
- .brand span{display:none}.brand svg{width:34px;height:34px}
- .nav{flex-direction:row;overflow-x:auto;scrollbar-width:none}.nav a{flex:none;min-height:44px}.nav svg{display:none}
- .side-foot{display:none}
-}
-main{width:100%;max-width:1280px;padding:22px clamp(14px,3vw,36px) 56px;display:grid;gap:18px}
-
-/* Bara de filtre */
-.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.crumb{color:var(--muted);font-size:14px}.crumb b{color:var(--ink);font-weight:600}
+/* Banda și antetul */
+.ticker{background:var(--neon);color:#000;overflow:hidden;white-space:nowrap;font:18px var(--title);letter-spacing:.06em;padding:6px 0}
+.ticker div{display:inline-block;animation:tk 40s linear infinite}
+@keyframes tk{to{transform:translateX(-50%)}}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;padding:20px clamp(14px,3vw,36px) 10px;max-width:1440px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--text)}
+.logo svg{width:44px;height:44px;flex:none}
+.logo b{font:400 clamp(28px,3.4vw,40px)/1 var(--title);text-transform:uppercase;letter-spacing:.02em}
+.logo b::first-letter{color:var(--neon)}
+.logo span{font:400 20px var(--title);color:var(--mag);text-transform:uppercase;letter-spacing:.08em}
+.status{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:15px}
+.status i{width:11px;height:11px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px var(--neon);animation:pu 2s ease-in-out infinite}
+@keyframes pu{50%{opacity:.4}}
+.status{flex-wrap:wrap}.out{color:var(--neon);font-weight:600;text-decoration:none;margin-left:8px}.out:hover{text-decoration:underline}
+.bar-nav{position:sticky;top:0;z-index:20;background:#000d;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-nav>div{max-width:1440px;margin:0 auto;padding:10px clamp(14px,3vw,36px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:900px){.bar-nav{position:static}html{scroll-padding-top:12px}}
+.pills{display:flex;gap:4px;background:var(--s1);border-radius:999px;padding:4px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.pills a{flex:none;color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;padding:0 14px;min-height:38px;display:flex;align-items:center;border-radius:999px}
+.pills a:hover{color:var(--neon)}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
-.seg button{border:0;background:none;min-height:38px;padding:0 12px;border-radius:9px;cursor:pointer;color:var(--text);font-weight:500;font-size:15px}
-.seg button[aria-checked=true]{background:var(--acc);color:#fff}
-select,.btn,input[type=text]{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:0 12px;font-size:16px}
-select{padding-right:30px;cursor:pointer}
-select:disabled,.seg button:disabled{opacity:.5;cursor:not-allowed}
-.btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:var(--ink)}
-.btn:hover{border-color:var(--acc)}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn:disabled{opacity:.55;cursor:wait}
-.banner{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1px dashed var(--warn);border-radius:12px;color:var(--text);font-size:14px;background:color-mix(in srgb,var(--warn) 8%,transparent)}
-.banner b{color:var(--warn);flex:none}
-#report{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;font:13px/1.6 var(--mono);margin:0}
+select,.btn,input[type=text]{min-height:44px;border:2px solid var(--line);background:#000;border-radius:12px;padding:0 12px;font-size:16px}
+select{cursor:pointer}select:focus,input[type=text]:focus{border-color:var(--neon);outline:none}
+.seg{display:inline-flex;background:var(--s1);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;min-height:38px;padding:0 13px;border-radius:9px;cursor:pointer;color:var(--muted);font:400 17px var(--title);text-transform:uppercase;letter-spacing:.04em}
+.seg button[aria-checked=true]{background:var(--neon);color:#000}
+select:disabled,.seg button:disabled{opacity:.45;cursor:not-allowed}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font:400 18px var(--title);text-transform:uppercase;letter-spacing:.03em;color:var(--neon);border-color:var(--neon);background:transparent}
+.btn.pri{background:var(--neon);color:#000;box-shadow:0 0 22px #39ff1455}
+.btn:disabled{opacity:.5;cursor:wait}
+main{max-width:1440px;margin:0 auto;padding:18px clamp(14px,3vw,36px) 56px;display:grid;gap:16px}
+.banner{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1px dashed var(--mag);border-radius:12px;font-size:14px;color:var(--muted)}
+.banner b{color:var(--mag);flex:none;font-weight:700}
+#report{white-space:pre-wrap;background:var(--s1);border-radius:12px;padding:14px;font:13px/1.6 ui-monospace,Consolas,monospace;margin:0}
 
 /* Carduri */
-.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card{background:var(--s1);border-radius:18px;padding:18px 22px}
 .card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
-.ghost{border:1px solid var(--line);background:none;border-radius:10px;min-height:36px;padding:0 12px;cursor:pointer;color:var(--text);font-size:14px;flex:none}
-.ghost[aria-pressed=true]{border-color:var(--acc);color:var(--acc-t)}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
-.col{display:grid;gap:18px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.ghost{border:2px solid var(--line);background:none;border-radius:10px;min-height:38px;padding:0 12px;cursor:pointer;color:var(--muted);font-size:14px;font-weight:600;flex:none}
+.ghost[aria-pressed=true]{border-color:var(--neon);color:var(--neon)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.col,.rail{display:grid;gap:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media(max-width:1180px){.grid{grid-template-columns:minmax(0,1fr)}.rail{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
-.empty{color:var(--muted);font-size:15px;padding:18px 0}
+.empty{color:var(--muted);font-size:15px;padding:16px 0}
 
 /* Hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:24px;padding:24px;overflow:hidden}
-.hero::before,.hero::after{content:"";position:absolute;width:9px;height:9px;border:1px solid var(--dia);background:var(--panel);transform:rotate(45deg)}
-.hero::before{top:-5px;left:40px}.hero::after{bottom:-5px;right:40px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:26px;padding:24px}
 .who{display:flex;gap:12px;align-items:center;margin-bottom:12px;color:var(--muted);font-size:14px}
-.who svg{width:40px;height:40px;flex:none;border-radius:10px}
-.who b{color:var(--ink);font-size:16px;display:block;line-height:1.2}
-.finding{margin-top:10px;font-size:17px;color:var(--text);max-width:62ch}
-.finding em{font-style:normal;color:var(--acc-t);font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:20px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.kpi{background:var(--panel);padding:14px 16px;display:grid;gap:2px;align-content:start}
-.kpi .kl{color:var(--muted);font-size:14px}
-.kpi b{font-size:28px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15}
-.kpi.hot b{color:var(--acc-t)}
-.kpi .kn{color:var(--muted);font-size:13px}
-.hero-shot{display:grid;gap:8px;align-content:start}
-.hero-shot .th{width:100%;border-radius:18px;border:6px solid #05070e;box-shadow:0 14px 40px #0006;display:block}
+.who svg{width:42px;height:42px;flex:none;border-radius:10px}
+.who b{color:var(--text);font:400 22px/1.1 var(--title);text-transform:uppercase;display:block;letter-spacing:.03em}
+.finding{margin-top:12px;font-size:17px;color:#ddd;max-width:64ch}
+.finding em{font-style:normal;color:var(--neon);font-weight:700}
+.finding strong{color:var(--mag)}
+.hero-shot{margin:0;display:grid;gap:8px;align-content:start}
+.hero-shot .th{width:100%;border-radius:20px;border:6px solid #000;box-shadow:0 0 0 1px var(--line),0 0 40px #39ff1426;display:block}
 .hero-shot p{font-size:13px;color:var(--muted)}
-@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr) 120px;padding:18px;gap:14px}}
-@media(max-width:520px){.hero{grid-template-columns:minmax(0,1fr)}.hero-shot{display:none}.kpi b{font-size:24px}}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr) 120px;padding:18px;gap:14px}}
+@media(max-width:520px){.hero{grid-template-columns:minmax(0,1fr)}.hero-shot{display:none}}
 
-/* Grafic pe ore */
+/* 12 metrici */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.kpi{background:var(--s1);border-radius:16px;padding:14px 16px;border-top:4px solid var(--line);display:grid;gap:2px;align-content:start}
+.kpi.n{border-top-color:var(--neon)}.kpi.m{border-top-color:var(--mag)}
+.kpi .kl{color:var(--muted);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;line-height:1.3}
+.kpi b{font:400 clamp(24px,2.2vw,36px)/1.05 var(--title);white-space:nowrap;font-variant-numeric:tabular-nums;margin-top:4px}
+.kpi.n b{color:var(--neon);text-shadow:0 0 22px #39ff1440}.kpi.m b{color:var(--mag)}
+.kpi .kn{color:var(--muted);font-size:13px;line-height:1.35}
+
+/* Grafice cu bare */
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-bottom:10px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 .tl{display:grid;gap:4px}
 .tl-days,.tl-cols,.tl-lab{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:2px}
-.tl-days span{font-size:13px;color:var(--muted);border-left:1px solid var(--line);padding-left:6px;font-weight:600}
-.tl-cols{height:180px;align-items:end;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0 44px,var(--line) 44px 45px)}
-.tl-cols div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;cursor:default;border-radius:3px 3px 0 0}
-.tl-cols div:hover{background:var(--mark)}
+.tl-days span{font:400 16px var(--title);text-transform:uppercase;color:var(--mag);border-left:1px solid var(--line);padding-left:6px;letter-spacing:.04em}
+.tl-cols{height:190px;align-items:end;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0 46px,#222 46px 47px)}
+.tl-cols div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;border-radius:3px 3px 0 0}
+.tl-cols div:hover{background:#39ff1414}
 .tl-cols i{display:block;background:var(--soft);border-radius:2px 2px 0 0}
-.tl-cols i.dr{background:var(--acc);border-radius:2px}
-.tl-cols .sep{border-left:1px dashed var(--dia)}
-.tl-lab span{font:12px var(--mono);color:var(--muted)}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-bottom:10px}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tl-cols i.dr{background:var(--neon);border-radius:2px;box-shadow:0 0 8px #39ff1466}
+.tl-cols .sep{border-left:1px dashed #444}
+.tl-lab span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;font-size:15px}
-#pl{min-width:560px}
-th{text-align:left;color:var(--muted);font-weight:500;font-size:13px;padding:0 10px 8px 0;white-space:nowrap}
-td{padding:9px 10px 9px 0;border-top:1px solid var(--line);vertical-align:middle}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:0 10px 9px 0;white-space:nowrap}
+td{padding:10px 10px 10px 0;border-top:1px solid var(--line);vertical-align:middle}
+td:first-child{font-weight:600}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-td b{color:var(--ink);font-weight:600}
+tr.on td{color:var(--neon)}
+#pl,#all{min-width:620px}
 
-/* Drop-uri */
-.dsets{display:grid;gap:4px}
-.dset{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 74px;gap:14px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.dset b{color:var(--ink);display:block;line-height:1.2}.dset span{font-size:13px;color:var(--muted)}
-.ticks{position:relative;height:26px;border-radius:6px;background:var(--track)}
-.ticks i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;transform:rotate(45deg);border:1.5px solid var(--soft);background:var(--panel)}
-.ticks i.on{background:var(--acc);border-color:var(--acc)}
-.dset .num{font-weight:700;color:var(--ink);font-size:17px}.dset .num small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.dsets{display:grid}
+.dset{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 78px;gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.dset b{display:block;line-height:1.2}.dset span{font-size:13px;color:var(--muted)}
+.ticks{position:relative;height:28px;border-radius:8px;background:#000}
+.ticks i{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;transform:rotate(45deg);border:1.5px solid #555;background:#000}
+.ticks i.on{background:var(--neon);border-color:var(--neon);box-shadow:0 0 10px var(--neon)}
+.dset .num{font:400 24px/1 var(--title);color:var(--neon)}.dset .num small{display:block;font:400 12px var(--body);color:var(--muted);margin-top:3px}
 @media(max-width:560px){.dset{grid-template-columns:minmax(0,1fr) 64px}.ticks{grid-column:1/-1;grid-row:2}}
-.bars{display:grid;gap:8px}
+.bars{display:grid;gap:9px}
 .bar{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 72px;gap:10px;align-items:center;font-size:14px}
-.bar .tr{height:22px;background:var(--track);border-radius:6px;overflow:hidden}
-.bar .tr i{display:block;height:100%;background:var(--soft);border-radius:6px;transition:width .5s}
-.bar.on .tr i{background:var(--acc)}.bar.on span:first-child{color:var(--ink);font-weight:600}
-.bar .num{font-size:14px;color:var(--ink)}
+.bar .tr{height:24px;background:#000;border-radius:7px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--soft);border-radius:7px;transition:width .6s cubic-bezier(.16,1,.3,1)}
+.bar.on .tr i{background:var(--neon)}.bar.mg .tr i{background:var(--mag)}
+.bar.on>span:first-child{color:var(--neon);font-weight:700}
+.bar .num{font:400 20px var(--title)}
+.bar.on .num{color:var(--neon)}
 
 /* Hartă */
-#map{width:100%;display:block;border-radius:12px;border:1px solid var(--line)}
-.m-land{fill:var(--panel2)}.m-sand{fill:var(--sand)}.m-sea{fill:var(--sea)}
-.m-path{fill:none;stroke:var(--dia);stroke-width:1.5;stroke-dasharray:4 5}
-.m-pl{fill:var(--panel);stroke:var(--dia);stroke-width:1.2}.m-st{fill:var(--panel);stroke:var(--ink);stroke-width:1.6}
-.m-lab{fill:var(--ink);font:600 12px var(--sans)}.m-note{fill:var(--muted);font:12px var(--mono)}
-.m-pt{fill:var(--acc);fill-opacity:.28;stroke:var(--acc);stroke-opacity:.5;stroke-width:.8}
-.m-pt.dr{fill-opacity:.9;stroke:var(--panel);stroke-width:1;stroke-opacity:1}
-.m-dia{fill:var(--panel);stroke:var(--dia)}
-.m-scale{stroke:var(--ink);stroke-width:2}
-.legend .p0{background:color-mix(in srgb,var(--acc) 30%,transparent);border:1px solid var(--acc);border-radius:50%}
-.legend .p1{background:var(--acc);border-radius:50%}
+#map{width:100%;display:block;border-radius:14px}
+.m-land{fill:#0b0b0b}.m-sand{fill:#16140e}.m-sea{fill:#07121e}
+.m-path{fill:none;stroke:#333;stroke-width:1.5;stroke-dasharray:4 5}
+.m-pl{fill:#111;stroke:#3a3a3a;stroke-width:1.2}.m-st{fill:#111;stroke:#fff;stroke-width:1.6}
+.m-lab{fill:#fff;font:600 12px var(--body)}.m-note{fill:var(--muted);font:12px var(--body)}
+.m-pt{fill:var(--neon);fill-opacity:.2;stroke:var(--neon);stroke-opacity:.5;stroke-width:.8}
+.m-pt.dr{fill:var(--mag);fill-opacity:.95;stroke:#000;stroke-width:1;stroke-opacity:1}
+.m-scale{stroke:#fff;stroke-width:2}
+.legend .p0{background:#39ff1433;border:1px solid var(--neon);border-radius:50%}
+.legend .p1{background:var(--mag);border-radius:50%}
 
 /* Încadrare */
-.heat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;aspect-ratio:9/12;max-width:240px;padding:8px;border-radius:16px;border:5px solid #05070e;background:#05070e}
-.heat div{border-radius:8px;display:grid;place-items:center;font:600 14px var(--sans);color:var(--ink)}
+.heat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;aspect-ratio:9/12;max-width:230px;padding:8px;border-radius:18px;background:#000;box-shadow:0 0 0 1px var(--line)}
+.heat div{border-radius:8px;display:grid;place-items:center;font:400 16px var(--title)}
 .frame{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:520px){.frame{grid-template-columns:minmax(0,1fr)}.heat{max-width:200px}}
-.big{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:14px}
-.big div{display:grid}.big b{font-size:28px;color:var(--ink);line-height:1.1}.big span{font-size:13px;color:var(--muted)}
-
-/* Rail */
-.rail{display:grid;gap:18px}
-.tgt{display:grid;gap:14px}
-.tgt .row{display:grid;gap:6px}
-.tgt .top{display:flex;justify-content:space-between;gap:10px;font-size:14px}
-.tgt .top b{color:var(--ink)}
-.tgt .tr{height:10px;border-radius:5px;background:var(--track);overflow:hidden}
-.tgt .tr i{display:block;height:100%;background:var(--acc)}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
-.ok{color:var(--good)}.mid{color:var(--acc-t)}.low{color:var(--warn)}
+.big{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:14px}
+.big div{display:grid}.big b{font:400 34px/1.05 var(--title);color:var(--neon)}.big b.m{color:var(--mag)}.big span{font-size:13px;color:var(--muted)}
 .meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin-bottom:14px}
-.meta div{display:grid}.meta b{font-size:22px;color:var(--ink);line-height:1.15}.meta span{font-size:13px;color:var(--muted)}
+.meta div{display:grid}.meta b{font:400 28px/1.1 var(--title)}.meta span{font-size:13px;color:var(--muted)}
 
-/* Momente */
+.tgt{display:grid;gap:16px}
+.tgt .row{display:grid;gap:6px}
+.tgt .tp{display:flex;justify-content:space-between;gap:10px;font-size:14px;align-items:center}
+.tgt .tp b{font:400 22px var(--title)}
+.tgt .tr{height:10px;border-radius:5px;background:#000;overflow:hidden}
+.tgt .tr i{display:block;height:100%;background:var(--neon)}
+.chip{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.ok{color:var(--neon)}.mid{color:var(--peach)}.low{color:var(--mag)}
+
 .moments{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
-@media(max-width:1100px){.moments{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.moments{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:1100px){.moments{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.moments{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 .mo{display:grid;gap:8px;align-content:start}
-.mo .th{width:100%;border-radius:14px;display:block;border:4px solid #05070e}
-.mo b{color:var(--ink);font-size:15px;line-height:1.25}
+.mo .th{width:100%;border-radius:16px;display:block;border:4px solid #000;box-shadow:0 0 0 1px var(--line)}
+.mo b{font:400 18px/1.15 var(--title);text-transform:uppercase;letter-spacing:.03em}
 .mo span{font-size:13px;color:var(--muted)}
 .tags{display:flex;flex-wrap:wrap;gap:4px}
-.tags .chip{color:var(--muted);font-weight:500}.tags .chip.hot{color:var(--acc-t)}
+.tags .chip{color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0}.tags .chip.n{color:var(--neon)}.tags .chip.m{color:var(--mag)}
 
-/* Logo-uri */
 .logos{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.logos li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
+.logos li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:12px;background:#000}
 .logos li svg,.logos li img{width:44px;height:44px;border-radius:10px;object-fit:cover;display:block}
-.logos b{color:var(--ink);display:block}.logos span{font-size:13px;color:var(--muted)}
+.logos b{display:block}.logos span{font-size:13px;color:var(--muted)}
 .upl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .upl input[type=text]{flex:1 1 180px}
 .filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.prog{height:8px;background:var(--track);border-radius:4px;overflow:hidden;margin-top:12px}.prog i{display:block;height:100%;width:0;background:var(--acc)}
+.prog{height:8px;background:#000;border-radius:4px;overflow:hidden;margin-top:12px}.prog i{display:block;height:100%;width:0;background:var(--neon);box-shadow:0 0 8px var(--neon)}
 #scan-msg{font-size:14px;color:var(--muted);margin-top:8px;min-height:22px}
 
-/* Idei */
 .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;list-style:none;margin:0;padding:0}
-.ideas li{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;align-content:start;background:var(--bg)}
-.ideas b{color:var(--ink);font-size:16px;line-height:1.25}
-.ideas p{font-size:14px}
-.ideas .mono{color:var(--acc-t);font-size:12px}
-details summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center}
-textarea{width:100%;min-height:180px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px;font:13px/1.5 var(--mono)}
-#tip{position:fixed;z-index:50;max-width:280px;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:7px 10px;border-radius:8px;line-height:1.4}
+.ideas li{border-radius:14px;padding:14px;display:grid;gap:6px;align-content:start;background:#000}
+.ideas b{font:400 19px/1.15 var(--title);text-transform:uppercase;letter-spacing:.02em}
+.ideas p{font-size:14px;color:#ccc}
+.ideas span{color:var(--neon);font-size:12px;font-weight:600}
+details summary{cursor:pointer;font:400 22px var(--title);text-transform:uppercase;min-height:44px;display:flex;align-items:center;gap:10px}
+details summary::after{content:"+";color:var(--neon);margin-left:auto;font-size:28px}
+details[open] summary::after{content:"–"}
+textarea{width:100%;min-height:200px;border:2px solid var(--line);border-radius:12px;background:#000;padding:12px;font:12px/1.5 ui-monospace,Consolas,monospace}
+#tip{position:fixed;z-index:50;max-width:300px;pointer-events:none;background:var(--neon);color:#000;font-size:13px;font-weight:600;padding:7px 10px;border-radius:8px;line-height:1.4}
 .foot{color:var(--muted);font-size:13px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="cat" viewBox="0 0 64 64">
-    <path fill="#30333d" stroke="#30333d" stroke-width="1.6" stroke-linejoin="round" d="M32 13.5Q38 13.5 40.8 15.6L50.6 5.6Q52.6 3.8 53.4 6.4L57.4 26.8 62 35 58.4 37.4 61 44.2 55.4 46.4Q50.6 54.6 32 55.4 13.4 54.6 8.6 46.4L3 44.2 5.6 37.4 2 35 6.6 26.8 10.6 6.4Q11.4 3.8 13.4 5.6L23.2 15.6Q26 13.5 32 13.5Z"/>
-    <path fill="#f0937f" d="M14.2 11.6 12.2 23.4 20.8 17.6ZM49.8 11.6 51.8 23.4 43.2 17.6Z"/>
-    <path fill="none" stroke="#eef0f5" stroke-width="2.2" stroke-linecap="round" d="M16.4 33.4Q22 27.8 27.6 33.4"/>
-    <path fill="#f0937f" d="M26.8 21.2Q25.4 31 19 42.4 21.2 31.6 26.8 21.2Z"/>
-    <circle cx="42" cy="32" r="6.2" fill="#46d04a"/><circle cx="42.6" cy="32.6" r="3.4" fill="#0e1220"/><circle cx="40.2" cy="29.9" r="1.6" fill="#fff"/>
-    <path fill="none" stroke="#eef0f5" stroke-width="1.5" stroke-linecap="round" d="M27.8 44.2Q29.9 46.5 32 44.2 34.1 46.5 36.2 44.2"/>
-    <path fill="#f4f5f8" d="M32 49.4 36.4 53.4 35.5 57.2 33.8 56 32 60.8 30.2 56 28.5 57.2 27.6 53.4Z"/>
-  </symbol>
-  <symbol id="i-grid" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1.4"/><rect x="9" y="2" width="5" height="5" rx="1.4"/><rect x="2" y="9" width="5" height="5" rx="1.4"/><rect x="9" y="9" width="5" height="5" rx="1.4"/></g></symbol>
-  <symbol id="i-clock" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.6"/></g></symbol>
-  <symbol id="i-drop" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M8 1.5 13 8 8 14.5 3 8Z"/></symbol>
-  <symbol id="i-globe" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.8 2 1.8 10 0 12M8 2c-1.8 2-1.8 10 0 12"/></g></symbol>
-  <symbol id="i-target" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/></g></symbol>
-  <symbol id="i-layers" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2 14 5.2 8 8.4 2 5.2Z"/><path d="m2 8.2 6 3.2 6-3.2M2 11l6 3.2 6-3.2"/></g></symbol>
-  <symbol id="i-eye" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></g></symbol>
-  <symbol id="i-box" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 1.8 13.8 5v6L8 14.2 2.2 11V5Z"/><path d="M2.4 5.1 8 8.2l5.6-3.1M8 8.2v5.8"/></g></symbol>
-  <symbol id="i-bulb" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5.5 11.5h5M6.5 14h3M8 1.8a4.4 4.4 0 0 0-2.6 8c.4.3.6.8.6 1.2v.5h4V11c0-.4.2-.9.6-1.2A4.4 4.4 0 0 0 8 1.8Z"/></g></symbol>
-</svg>
+<div class="ticker" aria-hidden="true"><div>SPONSORII ÎN AFTERMOVIE-URI ▼ PE FIECARE DROP ▼ DIN CE FILMEAZĂ FANII ▼ FIND YOURSELF IN THE CROWD ▼ SPONSORII ÎN AFTERMOVIE-URI ▼ PE FIECARE DROP ▼ DIN CE FILMEAZĂ FANII ▼ FIND YOURSELF IN THE CROWD ▼ </div></div>
 
-<div class="shell">
-  <aside class="side">
-    <a class="brand" href="#prezentare" aria-label="Zoro · sponsori">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#cat"/></svg>
-      <span><b>Zoro · Sponsori</b><span>Brand recognition</span></span>
-    </a>
-    <nav class="nav" aria-label="Secțiuni">
-      <a href="#prezentare"><svg><use href="#i-grid"/></svg>Prezentare</a>
-      <a href="#ore"><svg><use href="#i-clock"/></svg>Ora cu ora</a>
-      <a href="#drop"><svg><use href="#i-drop"/></svg>Drop-uri</a>
-      <a href="#locatii"><svg><use href="#i-globe"/></svg>Locații</a>
-      <a href="#incadrare"><svg><use href="#i-target"/></svg>Încadrare</a>
-      <a href="#plasamente"><svg><use href="#i-layers"/></svg>Plasamente</a>
-      <a href="#momente"><svg><use href="#i-eye"/></svg>Momente</a>
-      <a href="#logo-uri"><svg><use href="#i-box"/></svg>Logo-uri</a>
-      <a href="#idei"><svg><use href="#i-bulb"/></svg>Idei</a>
+<header class="top">
+  <a class="logo" href="#prezentare" aria-label="Peach, Please! · Sponsori">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 8h40L24 44Z" fill="#39ff14"/><circle cx="24" cy="21" r="9" fill="#ff8a65"/><path d="M24 12c3-4 7-4 9-3-2 3-5 4-9 3Z" fill="#000"/></svg>
+    <span><b>Peach, Please!</b> <span>Sponsori</span></span>
+  </a>
+  <div class="status"><i></i><span id="status">Fond comun · scanare logo-uri 2 cadre/s</span><a class="out" href="/">&larr; peach-please.ro</a><a class="out" href="https://claude.ai/artifact/NSiPG1629E9x7ujtEAhEkv" target="_blank" rel="noopener">Prezentare PPT &nearr;</a></div>
+</header>
+
+<div class="bar-nav">
+  <div>
+    <nav class="pills" aria-label="Secțiuni">
+      <a href="#prezentare">Prezentare</a><a href="#metrici">Metrici</a><a href="#ore">Ora cu ora</a><a href="#drop">Drop-uri</a><a href="#locatii">Locații</a><a href="#incadrare">Încadrare</a><a href="#plasamente">Plasamente</a><a href="#toti">Toți sponsorii</a><a href="#momente">Momente</a><a href="#logo-uri">Logo-uri</a><a href="#idei">Idei</a>
     </nav>
-    <div class="side-foot">
-      <span class="live"><i></i>Fond comun: 18.420 fișiere</span>
-      <span class="mono">scanare ORB · 2 cadre/s</span>
-      <span>Peach, Please! 2026 · demo</span>
-      <a class="side-out" href="/">&larr; peach-please.ro</a>
-      <a class="side-out" href="https://claude.ai/artifact/NSiPG1629E9x7ujtEAhEkv" target="_blank" rel="noopener">Prezentare PPT &nearr;</a>
-    </div>
-  </aside>
-
-  <main>
-    <div class="toolbar">
-      <p class="crumb">Backoffice · <b>Expunerea sponsorilor</b> în pozele, clipurile și aftermovie-urile fanilor</p>
-      <div class="filters">
-        <label><span hidden>Brand</span><select id="f-brand" aria-label="Brand"></select></label>
-        <div class="seg" role="radiogroup" aria-label="Zi" id="f-day">
-          <button type="button" role="radio" data-day="0">Toate</button>
-          <button type="button" role="radio" data-day="1">Vin</button>
-          <button type="button" role="radio" data-day="2">Sâm</button>
-          <button type="button" role="radio" data-day="3">Dum</button>
-        </div>
-        <select id="f-place" aria-label="Loc"></select>
-        <button class="btn pri" type="button" id="copy">Copiază raportul</button>
+    <div class="filters">
+      <select id="f-brand" aria-label="Sponsor"></select>
+      <div class="seg" role="radiogroup" aria-label="Zi" id="f-day">
+        <button type="button" role="radio" data-day="0">Toate</button><button type="button" role="radio" data-day="1">Vin</button><button type="button" role="radio" data-day="2">Sâm</button><button type="button" role="radio" data-day="3">Dum</button>
       </div>
+      <select id="f-place" aria-label="Loc"></select>
+      <button class="btn pri" type="button" id="copy">Copiază raportul</button>
     </div>
-    <pre id="report" hidden></pre>
-
-    <div class="banner" id="banner"><b>Date demo.</b><span id="banner-t">Sponsorii, artiștii și cifrele sunt inventate. Totalurile, încadrarea, locurile, punctele GPS și bucățile din aftermovie urmează rândul <code>sponsors</code> din <code>/api/stats</code> (docs/contract.md). Drop-urile live, ora cu ora, plasamentele, metadatele telefonului și țintele au nevoie de câmpuri noi pe server.</span></div>
-
-    <section class="card hero" id="prezentare" aria-labelledby="h1">
-      <div>
-        <div class="who" id="who"></div>
-        <h1 id="h1">Se încarcă…</h1>
-        <p class="finding" id="finding"></p>
-        <div class="kpis" id="kpis"></div>
-      </div>
-      <figure class="hero-shot" id="hero-shot" style="margin:0"></figure>
-    </section>
-
-    <div class="grid">
-      <div class="col">
-        <section class="card" id="ore" aria-labelledby="h-ore">
-          <header class="card-head">
-            <div><h2 id="h-ore">Ora cu ora</h2><p class="sub">Secunde filmate cu logo-ul în cadru, la fiecare jumătate de oră, după ora din metadatele fișierului.</p></div>
-            <button class="ghost" type="button" data-tbl="tl" aria-pressed="false">Tabel</button>
-          </header>
-          <div class="legend"><span><i style="background:var(--acc)"></i>pe un drop live</span><span><i style="background:var(--soft)"></i>restul setului</span></div>
-          <div id="tl"></div>
-        </section>
-
-        <section class="card" id="drop" aria-labelledby="h-drop">
-          <header class="card-head">
-            <div><h2 id="h-drop">Pe drop</h2><p class="sub">Drop-ul live se găsește din sunet: vârful de volum după o pauză, aliniat pe ora filmării din toate clipurile urcate. Fiecare romb e un drop. Portocaliu înseamnă că logo-ul era în cadru.</p></div>
-          </header>
-          <div class="dsets" id="dsets"></div>
-          <h3 style="margin:22px 0 10px">Unde intră logo-ul în aftermovie</h3>
-          <p class="sub" style="margin:-6px 0 12px">Secunde pe ecran, după bucata din montaj. Drop-ul e bucata tăiată pe drop-ul piesei.</p>
-          <div class="bars" id="roles"></div>
-        </section>
-
-        <section class="card" id="locatii" aria-labelledby="h-loc">
-          <header class="card-head">
-            <div><h2 id="h-loc">Locații</h2><p class="sub" id="loc-sub"></p></div>
-          </header>
-          <div class="legend"><span><i class="p1"></i>filmat pe drop</span><span><i class="p0"></i>restul</span><span>mărimea = secunde cu logo</span></div>
-          <svg id="map" role="img" aria-label="Harta schematică a festivalului cu punctele GPS ale fișierelor în care apare logo-ul"></svg>
-          <div class="scroll" style="margin-top:14px"><table class="stack" id="places"></table></div>
-        </section>
-
-        <div class="two">
-          <section class="card" id="incadrare" aria-labelledby="h-inc">
-            <header class="card-head"><div><h2 id="h-inc">Încadrare</h2><p class="sub">Unde stă logo-ul în cadrul 9:16 și cât ecran ocupă.</p></div></header>
-            <div class="big" id="share-big"></div>
-            <div class="frame"><div class="heat" id="heat" aria-label="Harta pozițiilor în cadru"></div><div class="bars" id="prom"></div></div>
-          </section>
-          <section class="card" aria-labelledby="h-meta">
-            <header class="card-head"><div><h2 id="h-meta">Ce spun metadatele</h2><p class="sub">EXIF din poze, QuickTime și MP4 din clipuri: ora, GPS-ul, telefonul, orientarea.</p></div></header>
-            <div id="meta"></div>
-          </section>
-        </div>
-
-        <section class="card" id="plasamente" aria-labelledby="h-pl">
-          <header class="card-head"><div><h2 id="h-pl">Plasamente</h2><p class="sub">Fiecare suport fizic are logo-ul lui de referință, deci știm ce suport a adus expunerea.</p></div></header>
-          <div class="scroll"><table id="pl"></table></div>
-          <p class="finding" id="pl-rec" style="font-size:15px;margin-top:14px"></p>
-        </section>
-      </div>
-
-      <aside class="rail">
-        <section class="card" aria-labelledby="h-sov">
-          <header class="card-head"><div><h2 id="h-sov">Share of voice</h2><p class="sub">Din toate secundele de sponsori din aftermovie-uri.</p></div></header>
-          <div class="bars" id="sov"></div>
-        </section>
-        <section class="card" aria-labelledby="h-fun">
-          <header class="card-head"><div><h2 id="h-fun">Din fondul comun până la share</h2><p class="sub" id="fun-sub"></p></div></header>
-          <div class="bars" id="fun"></div>
-        </section>
-        <section class="card" aria-labelledby="h-tgt">
-          <header class="card-head"><div><h2 id="h-tgt">Ținte din contract</h2><p class="sub">Pe tot festivalul, indiferent de filtre. Ținte de exemplu.</p></div></header>
-          <div class="tgt" id="tgt"></div>
-        </section>
-      </aside>
-    </div>
-
-    <section class="card" id="momente" aria-labelledby="h-mo">
-      <header class="card-head"><div><h2 id="h-mo">Momentele de top</h2><p class="sub">Cadrele care au dus logo-ul în cele mai multe aftermovie-uri, desenate în formatul 9:16 al clipului. Chenarul portocaliu e detecția.</p></div></header>
-      <div class="moments" id="moments"></div>
-    </section>
-
-    <div class="two">
-      <section class="card" id="logo-uri" aria-labelledby="h-lg">
-        <header class="card-head"><div><h2 id="h-lg">Logo-uri de referință</h2><p class="sub">Cum sunt căutate în fond: potrivire de puncte ORB și omografie, fără model antrenat. Un logo doar din text are prea puțin detaliu.</p></div></header>
-        <ul class="logos" id="logos"></ul>
-        <div class="upl">
-          <input type="text" id="up-name" placeholder="Numele plasamentului" aria-label="Numele plasamentului">
-          <label class="btn filebtn">Adaugă logo<input type="file" id="up-file" accept="image/png,image/jpeg,image/webp" aria-label="Alege imaginea logo-ului"></label>
-          <button class="btn" type="button" id="rescan">Caută din nou</button>
-        </div>
-        <div class="prog"><i id="prog"></i></div>
-        <p id="scan-msg"></p>
-      </section>
-
-      <section class="card" id="idei" aria-labelledby="h-id">
-        <header class="card-head"><div><h2 id="h-id">Idei pentru versiunea următoare</h2><p class="sub">Ce se poate adăuga peste datele de mai sus și ce ar folosi fiecare.</p></div></header>
-        <ul class="ideas" id="ideas"></ul>
-      </section>
-    </div>
-
-    <section class="card" aria-labelledby="h-paste">
-      <details>
-        <summary id="h-paste">Lipește datele tale din /api/stats</summary>
-        <p class="sub" style="margin-bottom:10px">Pune răspunsul de la <code>GET /api/stats</code> sau doar lista <code>sponsors</code>. Mai jos e rândul brandului ales, în formatul din contract. Secțiunile care au nevoie de fiecare fișier în parte (ora cu ora, drop-uri live, plasamente, metadate) rămân goale până intră și ele în contract.</p>
-        <textarea id="paste" spellcheck="false" aria-label="JSON cu sponsori"></textarea>
-        <div class="upl"><button class="btn pri" type="button" id="paste-go">Folosește datele astea</button><button class="btn" type="button" id="paste-reset">Înapoi la datele demo</button></div>
-        <p id="paste-msg" class="sub"></p>
-      </details>
-    </section>
-
-    <p class="foot">Mock făcut pe <code>server/logos.py</code> și pe secțiunea 8 din <code>docs/contract.md</code>. Recunoașterea rulează doar pe logo-uri, nu pe fețe. Secvențele generate cu AI nu se numără la expunere.</p>
-  </main>
+  </div>
 </div>
+
+<main>
+  <pre id="report" hidden></pre>
+  <div class="banner"><b>Date demo.</b><span id="banner-t"></span></div>
+
+  <section class="card hero" id="prezentare" aria-labelledby="h1">
+    <div>
+      <div class="who" id="who"></div>
+      <h1 id="h1">Se încarcă…</h1>
+      <p class="finding" id="finding"></p>
+    </div>
+    <figure class="hero-shot" id="hero-shot"></figure>
+  </section>
+
+  <section class="kpis" id="metrici" aria-label="Metrici"></section>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card" id="ore" aria-labelledby="h-ore">
+        <header class="card-head">
+          <div><h2 id="h-ore">Ora cu ora</h2><p class="sub">Secunde filmate cu logo-ul în cadru, pe jumătăți de oră, după ora din metadatele fișierului. Câmpul <code>hours</code>.</p></div>
+          <button class="ghost" type="button" data-tbl="tl" aria-pressed="false">Tabel</button>
+        </header>
+        <div class="legend"><span><i style="background:var(--neon)"></i>pe un drop live</span><span><i style="background:var(--soft)"></i>restul</span></div>
+        <div id="tl"></div>
+      </section>
+
+      <section class="card" id="drop" aria-labelledby="h-drop">
+        <header class="card-head"><div><h2 id="h-drop">Pe drop</h2><p class="sub">Drop-ul live se găsește din sunet: vârful de volum de după o creștere, aliniat pe ora filmării din toate clipurile. Fiecare romb e un drop. Verde înseamnă că logo-ul era în cadru. Câmpurile <code>drops</code> și <code>drops_seen</code>.</p></div></header>
+        <div class="dsets" id="dsets"></div>
+        <h3 style="margin:24px 0 4px">Unde intră logo-ul în aftermovie</h3>
+        <p class="sub" style="margin:0 0 12px">Secunde pe ecran, după bucata din montaj. Drop-ul e bucata tăiată pe drop-ul piesei.</p>
+        <div class="bars" id="roles"></div>
+      </section>
+
+      <section class="card" id="locatii" aria-labelledby="h-loc">
+        <header class="card-head"><div><h2 id="h-loc">Locații</h2><p class="sub" id="loc-sub"></p></div></header>
+        <div class="legend"><span><i class="p1"></i>filmat pe drop</span><span><i class="p0"></i>restul</span><span>mărimea = secunde cu logo</span></div>
+        <svg id="map" role="img" aria-label="Harta schematică a festivalului cu punctele GPS ale fișierelor în care apare logo-ul"></svg>
+        <div class="scroll" style="margin-top:14px"><table class="stack" id="places"></table></div>
+      </section>
+
+      <div class="two">
+        <section class="card" id="incadrare" aria-labelledby="h-inc">
+          <header class="card-head"><div><h2 id="h-inc">Încadrare</h2><p class="sub">Unde stă logo-ul în cadrul 9:16 și cât ecran ocupă.</p></div></header>
+          <div class="big" id="share-big"></div>
+          <div class="frame"><div class="heat" id="heat" aria-label="Harta pozițiilor în cadru"></div><div class="bars" id="prom"></div></div>
+        </section>
+        <section class="card" aria-labelledby="h-meta">
+          <header class="card-head"><div><h2 id="h-meta">Metadate</h2><p class="sub">EXIF din poze, QuickTime și MP4 din clipuri: ora, GPS-ul, telefonul, orientarea.</p></div></header>
+          <div id="meta"></div>
+        </section>
+      </div>
+
+      <section class="card" id="plasamente" aria-labelledby="h-pl">
+        <header class="card-head"><div><h2 id="h-pl">Plasamente</h2><p class="sub">Fiecare suport fizic are logo-ul lui de referință (<code>Sponsor--Plasament.png</code>), deci știm ce suport a adus expunerea.</p></div></header>
+        <div class="scroll"><table id="pl"></table></div>
+        <p class="finding" id="pl-rec" style="font-size:15px;margin-top:14px"></p>
+      </section>
+    </div>
+
+    <aside class="rail">
+      <section class="card" aria-labelledby="h-sov">
+        <header class="card-head"><div><h2 id="h-sov">Share of voice</h2><p class="sub">Din toate secundele de sponsori din aftermovie-uri.</p></div></header>
+        <div class="bars" id="sov"></div>
+      </section>
+      <section class="card" aria-labelledby="h-fun">
+        <header class="card-head"><div><h2 id="h-fun">De la fond la share</h2><p class="sub" id="fun-sub"></p></div></header>
+        <div class="bars" id="fun"></div>
+      </section>
+      <section class="card" aria-labelledby="h-tgt">
+        <header class="card-head"><div><h2 id="h-tgt">Ținte din contract</h2><p class="sub">Pe tot festivalul, indiferent de filtre. Ținte de exemplu.</p></div></header>
+        <div class="tgt" id="tgt"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card" id="toti" aria-labelledby="h-all">
+    <header class="card-head"><div><h2 id="h-all">Toți sponsorii</h2><p class="sub">Aceleași filtre, toate metricile una lângă alta. Apasă pe un rând ca să-l alegi.</p></div></header>
+    <div class="scroll"><table id="all"></table></div>
+  </section>
+
+  <section class="card" id="momente" aria-labelledby="h-mo">
+    <header class="card-head"><div><h2 id="h-mo">Momentele de top</h2><p class="sub">Cadrele care au dus logo-ul în cele mai multe aftermovie-uri, desenate în formatul 9:16 al clipului. Chenarul verde e detecția. Câmpul <code>top</code>.</p></div></header>
+    <div class="moments" id="moments"></div>
+  </section>
+
+  <div class="two">
+    <section class="card" id="logo-uri" aria-labelledby="h-lg">
+      <header class="card-head"><div><h2 id="h-lg">Logo-uri de referință</h2><p class="sub">Căutate în fond prin potrivire de puncte ORB și omografie, fără model antrenat. Un logo doar din text are prea puțin detaliu.</p></div></header>
+      <ul class="logos" id="logos"></ul>
+      <div class="upl">
+        <input type="text" id="up-name" placeholder="Numele plasamentului" aria-label="Numele plasamentului">
+        <label class="btn filebtn">Adaugă logo<input type="file" id="up-file" accept="image/png,image/jpeg,image/webp" aria-label="Alege imaginea logo-ului"></label>
+        <button class="btn" type="button" id="rescan">Caută din nou</button>
+      </div>
+      <div class="prog"><i id="prog"></i></div>
+      <p id="scan-msg"></p>
+    </section>
+    <section class="card" id="idei" aria-labelledby="h-id">
+      <header class="card-head"><div><h2 id="h-id">Idei pentru versiunea următoare</h2><p class="sub">Ce se poate adăuga peste câmpurile de acum și ce ar folosi fiecare.</p></div></header>
+      <ul class="ideas" id="ideas"></ul>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="h-paste">
+    <details>
+      <summary id="h-paste">Lipește datele tale din /api/stats</summary>
+      <p class="sub" style="margin-bottom:10px">Pune răspunsul de la <code>GET /api/stats</code>, în forma din <code>docs/contract.md</code> §8. Poți adăuga și <code>lineup</code> din <code>GET /api/lineup</code>, ca rombii de drop să stea la locul lor în set. Mai jos e răspunsul demo, cu punctele GPS tăiate la 30 pe sponsor.</p>
+      <textarea id="paste" spellcheck="false" aria-label="JSON din /api/stats"></textarea>
+      <div class="upl"><button class="btn pri" type="button" id="paste-go">Folosește datele astea</button><button class="btn" type="button" id="paste-reset">Înapoi la datele demo</button></div>
+      <p id="paste-msg" class="sub"></p>
+    </details>
+  </section>
+
+  <p class="foot">Mock pe <code>server/logos.py</code> și pe §8 din <code>docs/contract.md</code>. Recunoașterea rulează doar pe logo-uri, nu pe fețe. Secvențele generate cu AI nu se numără la expunere.</p>
+</main>
 <div id="tip" hidden></div>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nf=new Intl.NumberFormat('ro-RO'), n1=new Intl.NumberFormat('ro-RO',{maximumFractionDigits:1});
-const pct=x=>n1.format((x||0)*100)+'%';
-const sec=s=>{s=Math.round(s||0);if(s<60)return s+' s';if(s<3600)return Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s';return Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0')+' min'};
+const num=x=>+x||0;
+const nf=new Intl.NumberFormat('ro-RO'),n1=new Intl.NumberFormat('ro-RO',{maximumFractionDigits:1});
+const pct=x=>n1.format(num(x)*100)+'%';
+const sec=s=>{s=Math.round(num(s));if(s<60)return s+' s';if(s<3600)return Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s';return Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0')+' min'};
 const hm=m=>{m=Math.round(m);const h=(18+Math.floor(m/60))%24;return String(h).padStart(2,'0')+':'+String(((m%60)+60)%60).padStart(2,'0')};
+const r1=x=>Math.round(x*10)/10,r3=x=>Math.round(x*1000)/1000;
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const R=rng(20260710);
-const rnd=(a,b)=>a+R()*(b-a);
-const pick=a=>a[Math.floor(R()*a.length)];
+const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const R=rng(20260710),rnd=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)];
 const wpick=(a,w=x=>x.w)=>{let t=a.reduce((s,x)=>s+w(x),0),r=R()*t;for(const x of a){r-=w(x);if(r<=0)return x}return a[a.length-1]};
 
+/* ora ISO ↔ ziua de festival (până la 06:00 se numără la ziua de dinainte) */
+const DATES=['2026-07-10','2026-07-11','2026-07-12'];
+const WD=['Duminică','Luni','Marți','Miercuri','Joi','Vineri','Sâmbătă'],WS=['Dum','Lun','Mar','Mie','Joi','Vin','Sâm'];
+function iso(d,m){const ts=Math.round((18*60+m)*60),add=Math.floor(ts/86400),r=ts-add*86400;
+  const ds=new Date(Date.UTC(2026,6,9+d+add)).toISOString().slice(0,10),p=n=>String(n).padStart(2,'0');
+  return`${ds}T${p(Math.floor(r/3600))}:${p(Math.floor(r%3600/60))}:${p(r%60)}+03:00`}
+const prevDate=d=>new Date(Date.parse(d+'T12:00:00Z')-864e5).toISOString().slice(0,10);
+function ft(s){const m=/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(s||''));if(!m)return null;let h=+m[2],date=m[1];if(h<6){date=prevDate(date);h+=24}return{date,min:h*60+ +m[3]+(+m[4]||0)/60-18*60}}
+const dayS=date=>WS[new Date(date+'T12:00:00Z').getUTCDay()],dayN=date=>WD[new Date(date+'T12:00:00Z').getUTCDay()];
+const clock=s=>String(s||'').slice(11,16);
+
 /* ---------- lumea demo ---------- */
-const DAYS=[{id:1,s:'Vin',name:'Vineri'},{id:2,s:'Sâm',name:'Sâmbătă'},{id:3,s:'Dum',name:'Duminică'}];
 const PLACES={
-  mare:{name:'Scena mare',x:.34,y:.24,w:.26,h:.12,stage:1},
-  plaja:{name:'Scena plajă',x:.74,y:.58,w:.18,h:.1,stage:1},
-  cort:{name:'Cortul de noapte',x:.83,y:.2,w:.13,h:.13,stage:1},
-  bar:{name:'Barul central',x:.53,y:.56,w:.11,h:.07},
-  foto:{name:'Colțul foto',x:.17,y:.6,w:.1,h:.07},
-  intrare:{name:'Intrarea',x:.08,y:.12,w:.09,h:.06}};
+  mare:{name:'Scena mare',x:.34,y:.24,w:.26,h:.12,stage:1},plaja:{name:'Scena plajă',x:.74,y:.58,w:.18,h:.1,stage:1},
+  cort:{name:'Cortul de noapte',x:.83,y:.2,w:.13,h:.13,stage:1},bar:{name:'Barul central',x:.53,y:.56,w:.11,h:.07},
+  foto:{name:'Colțul foto',x:.17,y:.6,w:.1,h:.07},intrare:{name:'Intrarea',x:.08,y:.12,w:.09,h:.06}};
 const ARTISTS=['Luma Vey','Karusel 3','Neon Sora','Midnight Mono','Valea','Bass Orbit','Iris Kollo','Tempo Tanc','Marea Mică','Dor & Delay','Zenit 9','Pulse Ana','Roza Vânt','Echo Teo','Sub 808','Vara Lungă','Cobalt Kid','Lila Loop','Nord Nord','Fără Somn','Ocean Opt','Vio Wave','Sal Sare','Tide Tibi','Ora 4','Gri Disco','Mira Mono','Fluture FM','Kappa Kai','Delta Dor','Soare Rece','Ultima Tură','Bliz','Rafa Reverb','Corali','Nopți Albe'];
 const SLOTS={mare:[[90,60],[180,70],[270,75],[375,90,1],[480,75]],plaja:[[120,80],[220,80],[320,80],[420,90]],cort:[[300,90],[400,100],[510,90]]};
 const SETS=[];
-for(const d of DAYS)for(const [pid,sl] of Object.entries(SLOTS))for(const [start,dur,head] of sl){
-  const n=head?6:3+Math.floor(R()*3),drops=[];
-  for(let k=0;k<n;k++)drops.push({id:SETS.length+'-'+k,t:start+dur*(.1+.82*(k+R()*.6)/n)});
-  SETS.push({id:SETS.length,day:d.id,place:pid,artist:ARTISTS[SETS.length%ARTISTS.length],start,dur,head:!!head,drops});
+for(const d of [1,2,3])for(const[pid,sl]of Object.entries(SLOTS))for(const[start,dur,head]of sl){
+  const n=head?6:3+Math.floor(R()*3),id=SETS.length,drops=[];
+  for(let k=0;k<n;k++)drops.push({id:`d_${id}_${k}`,t:start+dur*(.1+.82*(k+R()*.6)/n),e:+rnd(.7,.99).toFixed(2)});
+  SETS.push({id,day:d,place:pid,artist:ARTISTS[id%ARTISTS.length],start,dur,drops});
 }
 const BRANDS=[
  {id:'fizzlo',name:'Fizzlo',cat:'Răcoritoare',col:'#e8452c',n:540,tg:{cs:1000,drops:45,shared:240},pl:[
@@ -441,330 +403,339 @@ const BRANDS=[
   {id:'turn',name:'Turnul de sunet',at:'mare',z:['mijloc-stânga','mijloc-dreapta','mijloc'],sh:[.02,.07],w:3,len:[1,6],orb:276},
   {id:'cort',name:'Banner Cortul de noapte',at:'cort',z:['sus','sus-dreapta'],sh:[.03,.12],w:3,len:[1.5,7],orb:351},
   {id:'incarc',name:'Stația de încărcare',at:'bar',z:['mijloc','jos'],sh:[.05,.2],w:1,len:[.8,3],orb:205}]},
- {id:'ridely',name:'Plecăm',cat:'Transport',col:'#8a55f0',n:150,tg:{cs:240,drops:12,shared:40},pl:[
+ {id:'plecam',name:'Plecăm',cat:'Transport',col:'#8a55f0',n:150,tg:{cs:240,drops:12,shared:40},pl:[
   {id:'intr',name:'Banner la intrare',at:'intrare',z:['sus','mijloc'],sh:[.06,.22],w:3,len:[1,4],orb:384},
   {id:'sezl',name:'Șezlonguri pe plajă',at:'plaja',z:['jos','jos-dreapta'],sh:[.02,.08],w:2,len:[1,5],orb:189}]}];
-const DEV=[{n:'iPhone 16',os:'iOS',w:16},{n:'iPhone 15 Pro',os:'iOS',w:14},{n:'iPhone 14',os:'iOS',w:12},{n:'iPhone 13',os:'iOS',w:9},{n:'Galaxy A55',os:'Android',w:11},{n:'Galaxy S24',os:'Android',w:10},{n:'Redmi Note 13',os:'Android',w:9},{n:'Pixel 8',os:'Android',w:4},{n:'Alte Android',os:'Android',w:5}];
+const BBYN=Object.fromEntries(BRANDS.map(b=>[b.name,b]));
+const DEV=[{n:'iPhone 16',os:'iOS',w:16},{n:'iPhone 15 Pro',os:'iOS',w:14},{n:'iPhone 14',os:'iOS',w:12},{n:'iPhone 13',os:'iOS',w:9},{n:'Galaxy A55',os:'Android',w:11},{n:'Galaxy S24',os:'Android',w:10},{n:'Redmi Note 13',os:'Android',w:9},{n:'Pixel 8',os:'Android',w:4},{n:'Necunoscut',os:'Android',w:5}];
 const ROLEW=[['opener',1],['build',2],['fast',3],['slowmo',1.6],['medium',2.6],['outro',1]];
 const DAYW=[{d:1,w:.9},{d:2,w:1.3},{d:3,w:1}];
-const POOL={1:5240,2:7380,3:5800},AFTER={1:860,2:1290,3:990};
+const POOL={1:5240,2:7380,3:5800},AFTER={1:860,2:1290,3:990},SHARED={1:350,2:540,3:400},USERS={1:1310,2:1840,3:1560};
 const HITS=[];
 for(const b of BRANDS){const pls=b.pl.filter(p=>p.w);for(let i=0;i<b.n;i++){
   const p=wpick(pls),place=p.at==='*'?pick(['mare','mare','plaja','cort']):p.at,P=PLACES[place],day=wpick(DAYW).d;
   let t,set=null,drop=null;
   if(P.stage){set=wpick(SETS.filter(s=>s.day===day&&s.place===place),s=>s.head?2.4:1);if(R()<.3){drop=pick(set.drops);t=drop.t+rnd(-.1,.3)}else t=set.start+R()*set.dur}
   else t=rnd(20,620);
-  const video=R()<(P.stage?.78:.48);
-  const s=video?+(rnd(p.len[0],p.len[1])*(drop?1.25:1)).toFixed(1):0;
+  const video=R()<(P.stage?.78:.48),s=video?+(rnd(p.len[0],p.len[1])*(drop?1.25:1)).toFixed(1):0;
   const share=Math.min(.45,(p.sh[0]+(p.sh[1]-p.sh[0])*R()**1.6)*(drop?1.35:1));
   let clips=0,cs=0,shared=0,ss=0,role=null;
-  if(R()<(video&&s>1.2?(drop?.74:.36):.12)){
-    clips=1+Math.floor(R()**2*(drop?10:5));const per=Math.min(s||1.5,rnd(.8,3));cs=+(clips*per).toFixed(1);
-    for(let k=0;k<clips;k++)if(R()<.42)shared++;ss=+(shared*per).toFixed(1);
-    role=drop?(R()<.8?'drop':'build'):wpick(ROLEW,x=>x[1])[0];
-  }
+  if(R()<(video&&s>1.2?(drop?.74:.36):.12)){clips=1+Math.floor(R()**2*(drop?10:5));const per=Math.min(s||1.5,rnd(.8,3));cs=+(clips*per).toFixed(1);
+    for(let k=0;k<clips;k++)if(R()<.42)shared++;ss=+(shared*per).toFixed(1);role=drop?(R()<.8?'drop':'build'):wpick(ROLEW,x=>x[1])[0]}
   const dev=wpick(DEV),gps=R()<(dev.os==='iOS'?.74:.58);
-  let fx,fy;
-  if(P.stage){fx=P.x+(R()+R()-1)*P.w*.7;fy=P.y+P.h/2+.03+R()*.15}else{fx=P.x+(R()+R()-1)*.06;fy=P.y+(R()+R()-1)*.05}
-  HITS.push({i:HITS.length,b:b.id,pl:p.id,place,day,t,set:set?set.id:null,drop:drop?drop.id:null,video,s,clips,cs,shared,ss,role,share,
-    smax:Math.min(.48,share*rnd(1.1,1.6)),zone:pick(p.z),dev:dev.n,os:dev.os,gps,fx,fy,lat:43.9545-fy*.0062,lon:28.6312+fx*.0105,
-    delay:4+R()**2*900,portrait:R()<.81,exif:R()<.95});
+  let fx,fy;if(P.stage){fx=P.x+(R()+R()-1)*P.w*.7;fy=P.y+P.h/2+.03+R()*.15}else{fx=P.x+(R()+R()-1)*.06;fy=P.y+(R()+R()-1)*.05}
+  HITS.push({id:'m_'+(HITS.length*7919+1000).toString(36),b:b.id,pl:p.id,place,day,t,set:set?set.id:null,drop:drop?drop.id:null,video,s,clips,cs,shared,ss,role,share,
+    smax:Math.min(.48,share*rnd(1.1,1.6)),zone:pick(p.z),dev:dev.n,os:dev.os,gps,lat:43.9545-fy*.0062,lon:28.6312+fx*.0105,
+    u:Math.floor(R()**1.4*2410),energy:drop?drop.e:set?rnd(.4,.86):rnd(.15,.5),delay:4+R()**2*900,portrait:R()<.81,exif:R()<.95});
 }}
 
-/* ---------- stare ---------- */
-const st={brand:'fizzlo',day:0,place:'all',pasted:null,tbl:{}};
-try{const s=JSON.parse(localStorage.getItem('zoro-brand-f')||'{}');if(BRANDS.some(b=>b.id===s.brand))st.brand=s.brand;if([0,1,2,3].includes(s.day))st.day=s.day;if(s.place==='all'||PLACES[s.place])st.place=s.place}catch(e){}
-const save=()=>{try{localStorage.setItem('zoro-brand-f',JSON.stringify({brand:st.brand,day:st.day,place:st.place}))}catch(e){}};
-const uploads={};
-
-const filt=id=>HITS.filter(h=>h.b===id&&(!st.day||h.day===st.day)&&(st.place==='all'||h.place===st.place));
-const setsIn=()=>SETS.filter(s=>(!st.day||s.day===st.day)&&(st.place==='all'||s.place===st.place));
-function grp(list,key,val){const m=new Map();for(const h of list){const k=key(h);m.set(k,(m.get(k)||0)+val(h))}return m}
-function agg(b,hs){
-  let s=0,cs=0,cl=0,sc=0,ss=0,w=0,ws=0,mx=0;
-  for(const h of hs){s+=h.s;cs+=h.cs;cl+=h.clips;sc+=h.shared;ss+=h.ss;const k=h.s||.5;w+=k;ws+=k*h.share;if(h.smax>mx)mx=h.smax}
-  const r1=x=>Math.round(x*10)/10;
-  return{logo:b.name,media:hs.length,seconds:r1(s),clips:cl,clip_seconds:r1(cs),shared_clips:sc,shared_seconds:r1(ss),
-    screen_share:Math.round((w?ws/w:0)*1000)/1000,screen_share_max:Math.round(mx*1000)/1000,
-    zones:[...grp(hs,h=>h.zone,h=>h.s||.5)].map(([zone,v])=>({zone,seconds:r1(v)})).sort((a,b)=>b.seconds-a.seconds),
-    roles:[...grp(hs.filter(h=>h.clips),h=>h.role,h=>h.cs)].map(([role,v])=>({role,seconds:r1(v)})).sort((a,b)=>b.seconds-a.seconds),
-    places:[...grp(hs,h=>h.place+'|'+(h.set!=null?SETS[h.set].artist:''),h=>h.s)].map(([k,v])=>{const[p,a]=k.split('|');return{stage:PLACES[p].name,slot:a||'în afara scenei',seconds:r1(v)}}).sort((a,b)=>b.seconds-a.seconds),
-    points:hs.filter(h=>h.gps).map(h=>({lat:+h.lat.toFixed(5),lon:+h.lon.toFixed(5),seconds:h.s}))};
+/* ---------- /api/stats, calculat din lumea demo (forma din contract §8) ---------- */
+const st={brand:'Fizzlo',day:0,place:'all',pasted:null,tbl:{}};
+try{const s=JSON.parse(localStorage.getItem('pp-sponsori-f')||'{}');if(BBYN[s.brand])st.brand=s.brand;if([0,1,2,3].includes(s.day))st.day=s.day;if(s.place==='all'||PLACES[s.place])st.place=s.place}catch(e){}
+const save=()=>{try{localStorage.setItem('pp-sponsori-f',JSON.stringify({brand:st.brand,day:st.day,place:st.place}))}catch(e){}};
+const grp=(l,k,v)=>{const m=new Map();for(const h of l){const x=k(h);m.set(x,(m.get(x)||0)+v(h))}return m};
+const avgShare=l=>{let w=0,x=0;for(const h of l){const k=h.s||.5;w+=k;x+=k*h.share}return w?x/w:0};
+const inF=h=>(!st.day||h.day===st.day)&&(st.place==='all'||h.place===st.place);
+const slotOf=h=>h.set!=null?SETS[h.set].artist:'în afara scenei';
+const PROM=[[0,.02],[.02,.05],[.05,.1],[.1,.2],[.2,1]];
+function topOf(l){const sc=h=>(h.clips+1)*h.share*(h.drop!=null?1.6:1)*Math.pow(h.s||1,.3);return l.filter(h=>h.clips).sort((a,c)=>sc(c)-sc(a)).slice(0,6)}
+function row(b,l){
+  const all=HITS.filter(h=>h.b===b.id),dh=l.filter(h=>h.drop!=null),sum=(x,f)=>x.reduce((a,h)=>a+f(h),0);
+  let w=0,ws=0,mx=0;for(const h of l){const k=h.s||.5;w+=k;ws+=k*h.share;if(h.smax>mx)mx=h.smax}
+  const hb=new Map();for(const h of l){const k=h.day+'|'+Math.floor(h.t/30);const e=hb.get(k)||{t:iso(h.day,Math.floor(h.t/30)*30),seconds:0,drop_seconds:0};e.seconds+=h.s;if(h.drop!=null)e.drop_seconds+=h.s;hb.set(k,e)}
+  const pk=new Map();for(const h of l){const k=h.place+'|'+slotOf(h);const e=pk.get(k)||{stage:PLACES[h.place].name,slot:slotOf(h),seconds:0,media:0,clip_seconds:0};e.seconds+=h.s;e.media++;e.clip_seconds+=h.cs;pk.set(k,e)}
+  const dl=[...l].map(h=>h.delay).sort((a,c)=>a-c);
+  return{logo:b.name,category:b.cat,media:l.length,seconds:r1(sum(l,h=>h.s)),clips:sum(l,h=>h.clips),clip_seconds:r1(sum(l,h=>h.cs)),
+    shared_clips:sum(l,h=>h.shared),shared_seconds:r1(sum(l,h=>h.ss)),screen_share:r3(w?ws/w:0),screen_share_max:r3(mx),
+    zones:[...grp(l,h=>h.zone,h=>h.s||.5)].map(([zone,v])=>({zone,seconds:r1(v)})).sort((a,c)=>c.seconds-a.seconds),
+    roles:[...grp(l.filter(h=>h.clips),h=>h.role,h=>h.cs)].map(([role,v])=>({role,seconds:r1(v)})).sort((a,c)=>c.seconds-a.seconds),
+    places:[...pk.values()].map(e=>({...e,seconds:r1(e.seconds),clip_seconds:r1(e.clip_seconds)})).sort((a,c)=>c.seconds-a.seconds),
+    points:l.filter(h=>h.gps).map(h=>({lat:+h.lat.toFixed(5),lon:+h.lon.toFixed(5),seconds:h.s,t:iso(h.day,h.t),drop:h.drop})),
+    uploaders:new Set(l.map(h=>h.u)).size,photos:l.filter(h=>!h.video).length,videos:l.filter(h=>h.video).length,
+    used_media:l.filter(h=>h.clips).length,shared_media:l.filter(h=>h.shared).length,
+    drops_seen:[...grp(dh,h=>h.drop,h=>h.s)].map(([drop,v])=>({drop,seconds:r1(v)})),
+    drop_seconds:r1(sum(dh,h=>h.s)),drop_screen_share:r3(avgShare(dh)),energy_seconds:r1(sum(l.filter(h=>h.energy>=.8),h=>h.s)),
+    hours:[...hb.values()].map(e=>({...e,seconds:r1(e.seconds),drop_seconds:r1(e.drop_seconds)})).sort((a,c)=>a.t<c.t?-1:1),
+    prominence:PROM.map(([a,c])=>({from:a,to:c,seconds:r1(sum(l.filter(h=>h.share>=a&&h.share<c),h=>h.s||.5))})),
+    placements:b.pl.map(p=>{const x=l.filter(h=>h.pl===p.id);return{placement:p.name,stage:p.at?(p.at==='*'?'toate scenele':PLACES[p.at].name):null,orb:p.orb,media:x.length,seconds:r1(sum(x,h=>h.s)),clip_seconds:r1(sum(x,h=>h.cs)),screen_share:r3(avgShare(x)),drop_seconds:r1(sum(x.filter(h=>h.drop!=null),h=>h.s))}}),
+    devices:[...grp(l,h=>h.dev+'|'+h.os,()=>1)].map(([k,v])=>{const[model,os]=k.split('|');return{model,os,media:v}}).sort((a,c)=>c.media-a.media),
+    meta:{gps:l.filter(h=>h.gps).length,taken_at:l.filter(h=>h.exif).length,portrait:l.filter(h=>h.portrait).length,upload_delay_s:dl.length?Math.round(dl[dl.length>>1]*60):0},
+    top:topOf(l).map(h=>({media_id:h.id,t:iso(h.day,h.t),stage:PLACES[h.place].name,slot:slotOf(h),drop:h.drop,clips:h.clips,screen_share:r3(h.share),zone:h.zone,device:h.dev,...(h.gps?{lat:+h.lat.toFixed(4),lon:+h.lon.toFixed(4)}:{})})),
+    targets:{clip_seconds:{goal:b.tg.cs,done:r1(sum(all,h=>h.cs))},drops:{goal:b.tg.drops,done:new Set(all.filter(h=>h.drop!=null).map(h=>h.drop)).size},shared_clips:{goal:b.tg.shared,done:sum(all,h=>h.shared)}}};
 }
-const norm=r=>({logo:String(r.logo??'?'),media:+r.media||0,seconds:+r.seconds||0,clips:+r.clips||0,clip_seconds:+r.clip_seconds||0,
-  shared_clips:+r.shared_clips||0,shared_seconds:+r.shared_seconds||0,screen_share:+r.screen_share||0,screen_share_max:+r.screen_share_max||0,
-  zones:(r.zones||[]).map(z=>({zone:String(z.zone),seconds:+z.seconds||0})),roles:(r.roles||[]).map(z=>({role:String(z.role),seconds:+z.seconds||0})),
-  places:(r.places||[]).map(z=>({stage:String(z.stage??''),slot:String(z.slot??''),seconds:+z.seconds||0})),
-  points:(r.points||[]).map(p=>({lat:+p.lat,lon:+p.lon,seconds:+p.seconds||0})).filter(p=>isFinite(p.lat)&&isFinite(p.lon))});
+function demoStats(){
+  const ds=st.day?[st.day]:[1,2,3],add=o=>ds.reduce((a,d)=>a+o[d],0),hs=HITS.filter(inF);
+  const sets=SETS.filter(s=>(!st.day||s.day===st.day)&&(st.place==='all'||s.place===st.place));
+  return{event:'Peach, Please! 2026 (demo)',users:add(USERS),media:add(POOL),clips_created:add(AFTER),clips_shared:add(SHARED),
+    filter:{day:st.day?DATES[st.day-1]:null,stage:st.place==='all'?null:PLACES[st.place].name},
+    lineup:SETS.map(s=>({slot:s.artist,stage:PLACES[s.place].name,start:iso(s.day,s.start),end:iso(s.day,s.start+s.dur)})),
+    drops:sets.flatMap(s=>s.drops.map(d=>({id:d.id,t:iso(s.day,d.t),stage:PLACES[s.place].name,slot:s.artist,clips:2+Math.floor(hash(d.id)%18),energy:d.e}))),
+    sponsors:BRANDS.map(b=>row(b,hs.filter(h=>h.b===b.id))).sort((a,c)=>c.clip_seconds-a.clip_seconds||c.seconds-a.seconds)};
+}
 
 /* ---------- desene ---------- */
-const MARK={fizzlo:'<circle cx="15" cy="25" r="6" fill="#fff"/><circle cx="25" cy="15" r="4" fill="#fff" opacity=".8"/><circle cx="28" cy="27" r="2.6" fill="#fff" opacity=".6"/>',
- hopsa:'<path d="M20 8c6 4 8 10 6 16-1 4-4 7-6 8-2-1-5-4-6-8-2-6 0-12 6-16Z" fill="#fff"/><path d="M14 18h12M15 24h10" stroke="'+'#c98a00'+'" stroke-width="2"/>',
- novix:'<path d="M20 7 33 20 20 33 7 20Z" fill="none" stroke="#fff" stroke-width="3"/><path d="M16 25V15l8 10V15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>',
- kiwo:'<path d="M7 22c4-6 9-6 13 0s9 6 13 0" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="20" cy="12" r="3" fill="#fff"/>',
- ridely:'<path d="M10 12l9 8-9 8M20 12l9 8-9 8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'};
-const mark=(b,label)=>`<svg viewBox="0 0 40 40" role="img" aria-label="${esc(label||b.name)}"><rect width="40" height="40" rx="9" fill="${esc(b.col||'#8e97b3')}"/>${MARK[b.id]||`<text x="20" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="sans-serif">${esc(String(b.name||'?').slice(0,1))}</text>`}</svg>`;
+const PAL=['#e8452c','#c98a00','#3b6cff','#139e6e','#8a55f0','#ff8a65','#ff1fd1'];
+const colOf=n=>BBYN[n]?BBYN[n].col:PAL[hash(n)%PAL.length];
+const MARK={Fizzlo:'<circle cx="15" cy="25" r="6" fill="#fff"/><circle cx="25" cy="15" r="4" fill="#fff" opacity=".8"/><circle cx="28" cy="27" r="2.6" fill="#fff" opacity=".6"/>',
+ Hopsa:'<path d="M20 8c6 4 8 10 6 16-1 4-4 7-6 8-2-1-5-4-6-8-2-6 0-12 6-16Z" fill="#fff"/><path d="M14 18h12M15 24h10" stroke="#c98a00" stroke-width="2"/>',
+ Novix:'<path d="M20 7 33 20 20 33 7 20Z" fill="none" stroke="#fff" stroke-width="3"/><path d="M16 25V15l8 10V15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>',
+ Kiwo:'<path d="M7 22c4-6 9-6 13 0s9 6 13 0" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="20" cy="12" r="3" fill="#fff"/>',
+ 'Plecăm':'<path d="M10 12l9 8-9 8M20 12l9 8-9 8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'};
+const mark=(n,label)=>`<svg viewBox="0 0 40 40" role="img" aria-label="${esc(label||n)}"><rect width="40" height="40" rx="9" fill="${esc(colOf(n))}"/>${MARK[n]||`<text x="20" y="27" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" font-family="sans-serif">${esc(String(n).slice(0,1).toUpperCase())}</text>`}</svg>`;
 const ZR={sus:0,mijloc:1,jos:2},ZC={'stânga':0,'dreapta':2};
 const zpos=z=>{const[v,h]=String(z).split('-');return[ZC[h]??1,ZR[v]??1]};
-function thumb(h,b,k){
-  const W=180,H=320,r=rng(h.i*97+7),[c,rw]=zpos(h.zone);
-  const lw=Math.max(34,Math.sqrt(h.share)*W*.95),lh=lw*.4;
+function thumb(m,name,k){
+  const W=180,H=320,r=rng(hash(m.media_id||k)),[c,rw]=zpos(m.zone),sh=Math.min(.45,num(m.screen_share)||.05);
+  const lw=Math.max(34,Math.sqrt(sh)*W*.95),lh=lw*.4,nm=String(name);
   const x=Math.min(W-lw-8,Math.max(8,(c+.5)*W/3-lw/2)),y=Math.min(H-lh-70,Math.max(30,(rw+.5)*H/3-lh/2-(rw===2?26:0)));
-  const glow=h.drop!=null?'#5a1a3a':'#17284d',id='g'+k+'_'+h.i;
-  let beams='';for(let j=0;j<5;j++){const bx=20+j*35+r()*10;beams+=`<polygon points="${bx},52 ${bx-30-r()*30},${H} ${bx+30+r()*30},${H}" fill="${j%2?'#ffb46b':'#8fb6ff'}" opacity="${.05+r()*.07}"/>`}
-  let crowd='';for(let j=0;j<11;j++){const cx=j*17+r()*8,cy=H-40+r()*16;crowd+=`<circle cx="${cx}" cy="${cy}" r="${9+r()*3}" fill="#04060c"/><rect x="${cx-14}" y="${cy+6}" width="28" height="50" rx="12" fill="#04060c"/>`;
-    if(r()<.35){const ax=cx+6,ay=cy-36-r()*20;crowd+=`<path d="M${cx+4} ${cy+8}L${ax} ${ay+14}" stroke="#04060c" stroke-width="5" stroke-linecap="round"/><rect x="${ax-6}" y="${ay}" width="12" height="20" rx="2" fill="#c9dcff" opacity=".85"/>`}}
-  const conf=(.71+Math.min(.27,h.share*1.2)).toFixed(2);
-  const lab=`${b.name} ${conf}`,lx=Math.max(4,x-4),lyy=y-8<22?y+lh+20:y-8;
-  return`<svg class="th" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cadru 9:16 cu ${esc(b.name)} detectat, ${esc(h.zone)}">
-<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#080b16"/><stop offset=".55" stop-color="${glow}"/><stop offset="1" stop-color="#090c18"/></linearGradient></defs>
+  const id='g'+k+'_'+hash(m.media_id||k).toString(36);
+  let beams='';for(let j=0;j<5;j++){const bx=20+j*35+r()*10;beams+=`<polygon points="${bx},52 ${bx-30-r()*30},${H} ${bx+30+r()*30},${H}" fill="${j%2?'#39ff14':'#ff1fd1'}" opacity="${.04+r()*.06}"/>`}
+  let crowd='';for(let j=0;j<11;j++){const cx=j*17+r()*8,cy=H-40+r()*16;crowd+=`<circle cx="${cx}" cy="${cy}" r="${9+r()*3}" fill="#000"/><rect x="${cx-14}" y="${cy+6}" width="28" height="50" rx="12" fill="#000"/>`;
+    if(r()<.35){const ax=cx+6,ay=cy-36-r()*20;crowd+=`<path d="M${cx+4} ${cy+8}L${ax} ${ay+14}" stroke="#000" stroke-width="5" stroke-linecap="round"/><rect x="${ax-6}" y="${ay}" width="12" height="20" rx="2" fill="#e8ffe0" opacity=".85"/>`}}
+  const lab=`${nm} ${(.71+Math.min(.27,sh*1.2)).toFixed(2)}`,lx=Math.max(4,x-4),ly=y-8<22?y+lh+20:y-8,p=ft(m.t);
+  return`<svg class="th" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cadru 9:16 cu ${esc(nm)} detectat">
+<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050505"/><stop offset=".55" stop-color="${m.drop?'#3b0a33':'#0c2a10'}"/><stop offset="1" stop-color="#050505"/></linearGradient></defs>
 <rect width="${W}" height="${H}" fill="url(#${id})"/>${beams}
-<rect x="14" y="46" width="${W-28}" height="5" fill="#2b3350"/><rect x="18" y="46" width="4" height="120" fill="#232a44"/><rect x="${W-22}" y="46" width="4" height="120" fill="#232a44"/>
-<rect x="${x}" y="${y}" width="${lw}" height="${lh}" rx="4" fill="${esc(b.col)}"/><text x="${x+lw/2}" y="${y+lh/2+Math.max(4,lh*.17)}" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700" font-size="${Math.max(9,lh*.48)}">${esc(b.name)}</text>
-<rect x="${x-4}" y="${y-4}" width="${lw+8}" height="${lh+8}" fill="none" stroke="#ff7a1a" stroke-width="2" stroke-dasharray="5 3"/>
-<rect x="${lx}" y="${lyy-11}" width="${lab.length*6+8}" height="14" fill="#ff7a1a"/><text x="${lx+4}" y="${lyy}" fill="#0e1220" font-family="monospace" font-size="10" font-weight="700">${esc(lab)}</text>
-${crowd}<text x="10" y="${H-10}" fill="#fff" opacity=".85" font-family="monospace" font-size="10">${hm(h.t)} · ${DAYS[h.day-1].s}</text><circle cx="${W-14}" cy="${H-14}" r="4" fill="#ff3b3b"/></svg>`;
+<rect x="14" y="46" width="${W-28}" height="5" fill="#222"/><rect x="18" y="46" width="4" height="120" fill="#1a1a1a"/><rect x="${W-22}" y="46" width="4" height="120" fill="#1a1a1a"/>
+<rect x="${x}" y="${y}" width="${lw}" height="${lh}" rx="4" fill="${esc(colOf(nm))}"/><text x="${x+lw/2}" y="${y+lh/2+Math.max(4,lh*.17)}" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700" font-size="${Math.max(9,lh*.48)}">${esc(nm)}</text>
+<rect x="${x-4}" y="${y-4}" width="${lw+8}" height="${lh+8}" fill="none" stroke="#39ff14" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="${lx}" y="${ly-11}" width="${lab.length*6+8}" height="14" fill="#39ff14"/><text x="${lx+4}" y="${ly}" fill="#000" font-family="monospace" font-size="10" font-weight="700">${esc(lab)}</text>
+${crowd}<text x="10" y="${H-10}" fill="#fff" opacity=".85" font-family="monospace" font-size="10">${esc(clock(m.t))}${p?' · '+dayS(p.date):''}</text><circle cx="${W-14}" cy="${H-14}" r="4" fill="#ff1fd1"/></svg>`;
 }
 
-/* ---------- randare ---------- */
-let mapPts=[];
-function current(){
-  if(st.pasted){const row=st.pasted.find(r=>r.logo===st.brand)||st.pasted[0];return{b:{id:'_',name:row.logo,col:'#8e97b3',pl:[]},row,hs:null}}
-  const b=BRANDS.find(x=>x.id===st.brand)||BRANDS[0],hs=filt(b.id);return{b,row:agg(b,hs),hs};
-}
-const avgShare=l=>{let w=0,x=0;for(const h of l){const k=h.s||.5;w+=k;x+=k*h.share}return w?x/w:0};
+/* ---------- randare: totul citește forma din /api/stats ---------- */
+let S=null,mapPts=[];
+const uploads={};
 const kpi=(l,v,n,c='')=>`<div class="kpi ${c}"><span class="kl">${l}</span><b>${v}</b><span class="kn">${n||''}</span></div>`;
-const bar=(label,v,max,val,on,tip)=>`<div class="bar${on?' on':''}"${tip?` data-tip="${esc(tip)}"`:''}><span>${label}</span><span class="tr"><i style="width:${max?Math.max(v?1.5:0,v/max*100):0}%"></i></span><span class="num">${val}</span></div>`;
+const bar=(label,v,max,val,cls,tip)=>`<div class="bar ${cls||''}"${tip?` data-tip="${esc(tip)}"`:''}><span>${label}</span><span class="tr"><i style="width:${max?Math.max(v?1.5:0,v/max*100):0}%"></i></span><span class="num">${val}</span></div>`;
 const none=t=>`<p class="empty">${t}</p>`;
-const NOT='Nu vine încă în /api/stats: aici trebuie fiecare fișier în parte, nu doar totalurile.';
-
-function sovRows(){
-  if(st.pasted)return st.pasted.map(r=>({name:r.logo,v:r.clip_seconds,on:r.logo===st.brand}));
-  return BRANDS.map(b=>({name:b.name,v:filt(b.id).reduce((a,h)=>a+h.cs,0),on:b.id===st.brand}));
+const L=x=>Array.isArray(x)?x:[];
+function festDays(){
+  if(S.filter&&S.filter.day)return[S.filter.day];
+  const set=new Set();for(const x of [...L(S.lineup).map(e=>e.start),...L(S.drops).map(e=>e.t),...S.sponsors.flatMap(r=>L(r.hours).map(e=>e.t))]){const p=ft(x);if(p)set.add(p.date)}
+  return[...set].sort();
 }
+
 function render(){
-  const{b,row,hs}=current(),sov=sovRows(),tot=sov.reduce((a,x)=>a+x.v,0),mine=tot?row.clip_seconds/tot:0;
-  const rank=[...sov].sort((a,c)=>c.v-a.v).findIndex(x=>x.on)+1;
-  const dropRole=(row.roles.find(r=>r.role==='drop')||{}).seconds||0;
-  let live=null;
-  if(hs){const sets=setsIn(),total=sets.reduce((a,s)=>a+s.drops.length,0),dh=hs.filter(h=>h.drop!=null);
-    live={total,caught:new Set(dh.map(h=>h.drop)).size,dsec:dh.reduce((a,h)=>a+h.s,0),ratio:avgShare(dh)/(avgShare(hs.filter(h=>h.drop==null))||1)}}
-  const dayName=st.day?DAYS[st.day-1].name:'tot festivalul',placeName=st.place==='all'?'':' · '+PLACES[st.place].name;
-
-  $('#who').innerHTML=`${mark(b)}<span><b>${esc(b.name)}</b>${esc(b.cat||'din datele lipite')} · ${st.pasted?'date lipite':esc(dayName+placeName)}</span>`;
-  $('#h1').textContent=`${b.name} a stat ${sec(row.clip_seconds)} pe ecran în ${nf.format(row.clips)} aftermovie-uri`;
-  $('#finding').innerHTML=hs&&!hs.length?'Niciun fișier cu logo-ul pentru filtrele astea.':live&&live.total&&!live.caught?`N-a prins niciunul din cele ${live.total} drop-uri live. Logo-ul ocupă în medie ${pct(row.screen_share)} din ecran.`:live?(live.total?`A prins <em>${live.caught} din ${live.total} drop-uri live</em>. Pe drop, logo-ul ocupă ${live.ratio>=1.05?`de <em>${n1.format(live.ratio)}× mai mult ecran</em> decât în restul setului`:'cam tot atât ecran cât în restul setului'}, iar aftermovie-urile pun ${pct(row.clip_seconds?dropRole/row.clip_seconds:0)} din secunde exact pe drop-ul piesei.`:`Aici nu e nicio scenă, deci nu sunt drop-uri live. Logo-ul ocupă în medie ${pct(row.screen_share)} din ecran.`)
-    :`Pe drop-ul din aftermovie: ${sec(dropRole)}, adică ${pct(row.clip_seconds?dropRole/row.clip_seconds:0)} din secunde.`;
-  const pool=st.day?POOL[st.day]:POOL[1]+POOL[2]+POOL[3],aft=st.day?AFTER[st.day]:AFTER[1]+AFTER[2]+AFTER[3];
-  const vids=hs?hs.filter(h=>h.video).length:0;
-  $('#kpis').innerHTML=
-    kpi('Fișiere cu logo-ul',nf.format(row.media),hs?`${pct(row.media/pool)} din ${nf.format(pool)} în fondul comun`:'')+
-    kpi('Secunde filmate',sec(row.seconds),hs?`${nf.format(vids)} clipuri · ${nf.format(row.media-vids)} poze`:'')+
-    kpi('Aftermovie-uri cu logo',nf.format(row.clips),hs?`din ${nf.format(aft)} create`:'','hot')+
-    kpi('Distribuite',nf.format(row.shared_clips),`${sec(row.shared_seconds)} pe ecran`)+
-    kpi('Pe drop',live?sec(live.dsec):sec(dropRole),live?(live.total?`${live.caught} din ${live.total} drop-uri live`:'fără scenă aici'):'în aftermovie','hot')+
-    kpi('Share of voice',pct(mine),`locul ${rank} din ${sov.length} sponsori`);
-  const top=hs?topMoments(hs):[];
-  $('#hero-shot').innerHTML=top.length?`${thumb(top[0],b,'h')}<figcaption><p>Cel mai bun cadru: ${esc(top[0].set!=null?SETS[top[0].set].artist:PLACES[top[0].place].name)}, ${hm(top[0].t)}, în ${top[0].clips} aftermovie-uri</p></figcaption>`:'';
-
-  timeline(hs);dropSets(hs,row);places(row,hs);frame(row,hs);meta(hs);placements(b,hs);rail(b,row,hs,sov,tot);moments(b,hs);logos(b);
-  $('#loc-sub').textContent=hs?`Din GPS-ul din metadate (${nf.format(row.points.length)} din ${nf.format(row.media)} fișiere au GPS). Fără GPS, locul vine din ora filmării și din lineup.`:`Punctele din câmpul points (${row.points.length}).`;
-  if(!$('#paste').dataset.touched)$('#paste').value=JSON.stringify({sponsors:[row]},null,1).slice(0,60000);
+  S=st.pasted||demoStats();
+  const r=S.sponsors.find(x=>x.logo===st.brand)||S.sponsors[0];if(!r)return;st.brand=r.logo;
+  const tot=S.sponsors.reduce((a,x)=>a+num(x.clip_seconds),0),sorted=[...S.sponsors].sort((a,c)=>num(c.clip_seconds)-num(a.clip_seconds)),rank=sorted.indexOf(r)+1;
+  const drops=L(S.drops),caught=L(r.drops_seen).length,dropRole=num((L(r.roles).find(x=>x.role==='drop')||{}).seconds);
+  const f=S.filter||{},scope=st.pasted?'date lipite':(f.day?dayN(f.day):'tot festivalul')+(f.stage?' · '+f.stage:'');
+  $('#who').innerHTML=`${mark(r.logo)}<span><b>${esc(r.logo)}</b>${esc(r.category||'sponsor')} · ${esc(scope)}</span>`;
+  $('#h1').textContent=`${r.logo} a stat ${sec(r.clip_seconds)} pe ecran în ${nf.format(num(r.clips))} aftermovie-uri`;
+  const ds=num(r.drop_screen_share),ss=num(r.screen_share);
+  $('#finding').innerHTML=!num(r.media)?'Niciun fișier cu logo-ul pentru filtrele astea.'
+    :!drops.length?`Aici nu e nicio scenă, deci nu sunt drop-uri live. Logo-ul ocupă în medie <em>${pct(ss)}</em> din ecran.`
+    :!caught?`N-a prins niciunul din cele ${drops.length} drop-uri live. Logo-ul ocupă în medie <em>${pct(ss)}</em> din ecran.`
+    :`A prins <em>${caught} din ${drops.length} drop-uri live</em>. Pe drop ocupă <em>${pct(ds)}</em> din ecran, ${ds>ss*1.05?`de <em>${n1.format(ss?ds/ss:0)}×</em> mai mult decât în medie`:'cam cât în medie'}, iar aftermovie-urile pun <strong>${pct(num(r.clip_seconds)?dropRole/num(r.clip_seconds):0)}</strong> din secundele lui exact pe drop-ul piesei.`;
+  const top=L(r.top);
+  $('#hero-shot').innerHTML=top.length?`${thumb(top[0],r.logo,'h')}<figcaption><p>Cel mai bun cadru: ${esc(top[0].slot||top[0].stage)}, ${esc(clock(top[0].t))}, în ${nf.format(num(top[0].clips))} aftermovie-uri</p></figcaption>`:'';
+  const m=num(r.media);
+  $('#metrici').innerHTML=
+    kpi('Fișiere cu logo-ul',nf.format(m),S.media?`${pct(m/S.media)} din ${nf.format(S.media)} în fondul comun`:'')+
+    kpi('Fani care l-au filmat',nf.format(num(r.uploaders)),S.users?`din ${nf.format(S.users)} înscriși`:'')+
+    kpi('Secunde filmate',sec(r.seconds),`${nf.format(num(r.videos))} clipuri · ${nf.format(num(r.photos))} poze`)+
+    kpi('Aftermovie-uri cu logo',nf.format(num(r.clips)),S.clips_created?`din ${nf.format(S.clips_created)} create`:'','n')+
+    kpi('Pe ecran în aftermovie',sec(r.clip_seconds),num(r.clips)?`${n1.format(num(r.clip_seconds)/num(r.clips))} s în fiecare`:'')+
+    kpi('Distribuite',nf.format(num(r.shared_clips)),`${sec(r.shared_seconds)} pe ecran`,'m')+
+    kpi('Drop-uri live prinse',drops.length?`${caught}/${drops.length}`:'—',drops.length?`${pct(caught/drops.length)} din drop-uri`:'fără scenă aici','n')+
+    kpi('Secunde pe drop',sec(r.drop_seconds),num(r.seconds)?`${pct(num(r.drop_seconds)/num(r.seconds))} din filmare`:'')+
+    kpi('În vârf de energie',sec(r.energy_seconds),'energia sălii ≥ 0,8')+
+    kpi('Ecran mediu',pct(ss),`pe drop ${pct(ds)} · maxim ${pct(r.screen_share_max)}`)+
+    kpi('Folosite în aftermovie',m?pct(num(r.used_media)/m):'—',`${nf.format(num(r.used_media))} fișiere`)+
+    kpi('Share of voice',pct(tot?num(r.clip_seconds)/tot:0),`locul ${rank} din ${S.sponsors.length} sponsori`,'m');
+  timeline(r);dropSets(r);places(r);frame(r);meta(r);placements(r);rail(r,tot);allTable(tot);moments(r);logos(r);
+  const pts=L(r.points).length;$('#loc-sub').textContent=`Din GPS-ul din metadate (${nf.format(pts)} din ${nf.format(m)} fișiere au GPS). Fără GPS, locul vine din ora filmării și din lineup.`;
+  if(!$('#paste').dataset.touched&&!st.pasted)$('#paste').value=JSON.stringify({...S,sponsors:S.sponsors.map(x=>({...x,points:L(x.points).slice(0,30)}))});
   save();
 }
 
-function timeline(hs){
-  const el=$('#tl');if(!hs){el.innerHTML=none(NOT);return}
-  const days=st.day?[st.day]:[1,2,3],B=22,bins=[];
+function timeline(r){
+  const el=$('#tl'),days=festDays(),B=24,bins=[];
   for(const d of days)for(let i=0;i<B;i++)bins.push({d,i,o:0,dr:0});
-  for(const h of hs){const di=days.indexOf(h.day);if(di<0)continue;const bn=bins[di*B+Math.min(B-1,Math.max(0,Math.floor(h.t/30)))];if(h.drop!=null)bn.dr+=h.s;else bn.o+=h.s}
-  if(st.tbl.tl){const rows=bins.filter(x=>x.o+x.dr>0);el.innerHTML=`<div class="scroll"><table><thead><tr><th>Zi</th><th>Interval</th><th class="num">Filmate</th><th class="num">Pe drop</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${DAYS[x.d-1].s}</td><td class="mono">${hm(x.i*30)}–${hm(x.i*30+30)}</td><td class="num">${sec(x.o+x.dr)}</td><td class="num">${sec(x.dr)}</td></tr>`).join('')}</tbody></table></div>`;return}
-  const max=Math.max(1,...bins.map(x=>x.o+x.dr));
-  const playing=(d,m)=>SETS.filter(s=>s.day===d&&s.start<=m&&s.start+s.dur>m&&(st.place==='all'||s.place===st.place)).map(s=>s.artist+' ('+PLACES[s.place].name+')').join(', ');
+  for(const e of L(r.hours)){const p=ft(e.t);if(!p)continue;const di=days.indexOf(p.date);if(di<0)continue;const bn=bins[di*B+Math.min(B-1,Math.max(0,Math.floor(p.min/30)))];bn.dr+=num(e.drop_seconds);bn.o+=Math.max(0,num(e.seconds)-num(e.drop_seconds))}
+  if(!days.length||!L(r.hours).length){el.innerHTML=none('Nicio secundă cu logo în intervalul ales.');return}
+  if(st.tbl.tl){const rows=bins.filter(x=>x.o+x.dr>0);el.innerHTML=`<div class="scroll"><table><thead><tr><th>Zi</th><th>Interval</th><th class="num">Filmate</th><th class="num">Pe drop</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${dayS(x.d)}</td><td>${hm(x.i*30)}–${hm(x.i*30+30)}</td><td class="num">${sec(x.o+x.dr)}</td><td class="num">${sec(x.dr)}</td></tr>`).join('')}</tbody></table></div>`;return}
+  const max=Math.max(1,...bins.map(x=>x.o+x.dr)),f=S.filter||{};
+  const playing=(d,mn)=>L(S.lineup).filter(e=>{const a=ft(e.start),b=ft(e.end);return a&&b&&a.date===d&&a.min<=mn&&b.min>mn&&(!f.stage||e.stage===f.stage)}).map(e=>`${e.slot} (${e.stage})`).join(', ');
+  const step=days.length>1?8:4;
   el.innerHTML=`<div class="tl" style="--n:${bins.length}">
-  ${days.length>1?`<div class="tl-days">${days.map(d=>`<span style="grid-column:span ${B}">${DAYS[d-1].name}</span>`).join('')}</div>`:''}
-  <div class="tl-cols">${bins.map(x=>`<div class="${x.i===0&&x.d!==days[0]?'sep':''}" data-tip="${esc(`${DAYS[x.d-1].s} ${hm(x.i*30)}–${hm(x.i*30+30)} · ${sec(x.o+x.dr)} filmate, ${sec(x.dr)} pe drop${playing(x.d,x.i*30+15)?' · pe scenă: '+playing(x.d,x.i*30+15):''}`)}"><i class="dr" style="height:${x.dr/max*100}%"></i><i style="height:${x.o/max*100}%"></i></div>`).join('')}</div>
-  <div class="tl-lab">${bins.map((x,j)=>x.i%(days.length>1?8:4)===0?`<span style="grid-column:${j+1}/span ${days.length>1?8:4}">${hm(x.i*30)}</span>`:'').join('')}</div></div>`;
+  ${days.length>1?`<div class="tl-days">${days.map(d=>`<span style="grid-column:span ${B}">${dayN(d)}</span>`).join('')}</div>`:''}
+  <div class="tl-cols">${bins.map(x=>{const pl=playing(x.d,x.i*30+15);return`<div class="${x.i===0&&x.d!==days[0]?'sep':''}" data-tip="${esc(`${dayS(x.d)} ${hm(x.i*30)}–${hm(x.i*30+30)} · ${sec(x.o+x.dr)} filmate, ${sec(x.dr)} pe drop${pl?' · pe scenă: '+pl:''}`)}"><i class="dr" style="height:${x.dr/max*100}%"></i><i style="height:${x.o/max*100}%"></i></div>`}).join('')}</div>
+  <div class="tl-lab">${bins.map((x,j)=>x.i%step===0?`<span style="grid-column:${j+1}/span ${step}">${hm(x.i*30)}</span>`:'').join('')}</div></div>`;
 }
 
-function dropSets(hs,row){
-  const el=$('#dsets');
-  if(!hs){el.innerHTML=none(NOT)}else{
-    const caught=new Set(hs.filter(h=>h.drop!=null).map(h=>h.drop));
-    const rows=setsIn().map(s=>({s,c:s.drops.filter(d=>caught.has(d.id)).length,sec:hs.filter(h=>h.set===s.id&&h.drop!=null).reduce((a,h)=>a+h.s,0)})).sort((a,b)=>b.sec-a.sec||b.c-a.c).slice(0,8);
-    el.innerHTML=rows.length?rows.map(({s,c,sec:v})=>`<div class="dset"><div><b>${esc(s.artist)}</b><span>${DAYS[s.day-1].s} · ${PLACES[s.place].name} · ${hm(s.start)}${s.head?' · headliner':''}</span></div>
-      <div class="ticks" aria-label="${c} din ${s.drops.length} drop-uri cu logo">${s.drops.map(d=>`<i class="${caught.has(d.id)?'on':''}" style="left:${(d.t-s.start)/s.dur*100}%" data-tip="Drop la ${hm(d.t)} · ${caught.has(d.id)?'logo-ul era în cadru':'logo-ul nu s-a văzut'}"></i>`).join('')}</div>
-      <div class="num">${c}/${s.drops.length}<small>${sec(v)}</small></div></div>`).join(''):none('Niciun set pe scena sau ziua aleasă.');
-  }
+function dropSets(r){
+  const seen=new Map(L(r.drops_seen).map(x=>[x.drop,num(x.seconds)])),g=new Map();
+  for(const d of L(S.drops)){const k=d.slot+'|'+d.stage;(g.get(k)||g.set(k,[]).get(k)).push(d)}
+  const rows=[...g].map(([k,ds])=>{const[slot,stage]=k.split('|'),pd=ds.map(d=>ft(d.t)).filter(Boolean),day=pd[0]?.date;
+    const le=L(S.lineup).find(e=>e.slot===slot&&e.stage===stage&&ft(e.start)?.date===day);
+    let a=le?ft(le.start)?.min:null,b=le?ft(le.end)?.min:null;if(a==null||b==null){a=Math.min(...pd.map(p=>p.min))-10;b=Math.max(...pd.map(p=>p.min))+10}
+    return{slot,stage,day,a,b,ds,c:ds.filter(d=>seen.has(d.id)).length,s:ds.reduce((x,d)=>x+(seen.get(d.id)||0),0)}}).sort((x,y)=>y.s-x.s||y.c-x.c).slice(0,8);
+  $('#dsets').innerHTML=rows.length?rows.map(x=>`<div class="dset"><div><b>${esc(x.slot)}</b><span>${x.day?dayS(x.day)+' · ':''}${esc(x.stage)} · ${hm(x.a)}</span></div>
+    <div class="ticks" aria-label="${x.c} din ${x.ds.length} drop-uri cu logo">${x.ds.map(d=>{const p=ft(d.t),on=seen.has(d.id);return`<i class="${on?'on':''}" style="left:${p?Math.min(100,Math.max(0,(p.min-x.a)/(x.b-x.a)*100)):50}%" data-tip="${esc(`Drop la ${clock(d.t)} · ${on?'logo în cadru, '+sec(seen.get(d.id)):'logo nevăzut'}${d.clips?' · prins în '+d.clips+' clipuri':''}${d.energy!=null?' · energie '+pct(d.energy):''}`)}"></i>`}).join('')}</div>
+    <div class="num">${x.c}/${x.ds.length}<small>${sec(x.s)}</small></div></div>`).join(''):none('Niciun drop live pe scena sau ziua aleasă.');
   const RL={opener:'Deschidere',build:'Creștere',drop:'Drop',fast:'Tăieturi rapide',slowmo:'Slow motion',medium:'Mijloc',outro:'Final'};
-  const roles=Object.keys(RL).map(k=>({k,v:(row.roles.find(r=>r.role===k)||{}).seconds||0})),mx=Math.max(...roles.map(r=>r.v));
-  $('#roles').innerHTML=mx?roles.map(r=>bar(RL[r.k],r.v,mx,sec(r.v),r.k==='drop')).join(''):none('Logo-ul n-a intrat încă în niciun aftermovie.');
+  const roles=Object.keys(RL).map(k=>({k,v:num((L(r.roles).find(x=>x.role===k)||{}).seconds)})),mx=Math.max(...roles.map(x=>x.v));
+  $('#roles').innerHTML=mx?roles.map(x=>bar(RL[x.k],x.v,mx,sec(x.v),x.k==='drop'?'on':'')).join(''):none('Logo-ul n-a intrat încă în niciun aftermovie.');
 }
 
-function places(row,hs){
-  mapPts=hs?hs.filter(h=>h.gps).map(h=>({fx:h.fx,fy:h.fy,s:h.s,dr:h.drop!=null,tip:`${DAYS[h.day-1].s} ${hm(h.t)} · ${PLACES[h.place].name} · ${h.lat.toFixed(5)}, ${h.lon.toFixed(5)} · ${h.video?sec(h.s)+' clip':'poză'} · ${h.dev}`}))
-    :row.points.map(p=>({fx:Math.min(1,Math.max(0,(p.lon-28.6312)/.0105)),fy:Math.min(1,Math.max(0,(43.9545-p.lat)/.0062)),s:p.seconds,dr:false,tip:`${p.lat}, ${p.lon} · ${sec(p.seconds)}`}));
+function places(r){
+  mapPts=L(r.points).map(p=>{const pt=ft(p.t);return{fx:Math.min(1,Math.max(0,(num(p.lon)-28.6312)/.0105)),fy:Math.min(1,Math.max(0,(43.9545-num(p.lat))/.0062)),s:num(p.seconds),dr:!!p.drop,
+    tip:`${pt?dayS(pt.date)+' '+clock(p.t)+' · ':''}${num(p.lat).toFixed(5)}, ${num(p.lon).toFixed(5)} · ${num(p.seconds)?sec(p.seconds)+' clip':'poză'}${p.drop?' · pe drop':''}`}});
   drawMap();
-  const m=new Map();for(const p of row.places){const e=m.get(p.stage)||{v:0,top:null,tv:-1};e.v+=p.seconds;if(p.seconds>e.tv){e.tv=p.seconds;e.top=p.slot}m.set(p.stage,e)}
-  const files=hs?grp(hs,h=>PLACES[h.place].name,()=>1):new Map(),cs=hs?grp(hs,h=>PLACES[h.place].name,h=>h.cs):new Map();
+  const m=new Map();for(const p of L(r.places)){const e=m.get(p.stage)||{v:0,n:0,cs:0,top:'',tv:-1};e.v+=num(p.seconds);e.n+=num(p.media);e.cs+=num(p.clip_seconds);if(num(p.seconds)>e.tv){e.tv=num(p.seconds);e.top=p.slot}m.set(p.stage,e)}
   const rows=[...m].sort((a,b)=>b[1].v-a[1].v);
-  $('#places').innerHTML=rows.length?`<thead><tr><th>Loc</th>${hs?'<th class="num">Fișiere</th>':''}<th class="num">Filmat</th>${hs?'<th class="num">În aftermovie</th>':''}<th>Cel mai bun moment</th></tr></thead><tbody>${rows.map(([k,e])=>`<tr><td><b>${esc(k)}</b></td>${hs?`<td class="num">${nf.format(files.get(k)||0)}</td>`:''}<td class="num">${sec(e.v)}</td>${hs?`<td class="num">${sec(cs.get(k)||0)}</td>`:''}<td>${esc(e.top)}</td></tr>`).join('')}</tbody>`:'';
+  $('#places').innerHTML=rows.length?`<thead><tr><th>Loc</th><th class="num">Fișiere</th><th class="num">Filmat</th><th class="num">În aftermovie</th><th>Cel mai bun moment</th></tr></thead><tbody>${rows.map(([k,e])=>`<tr><td>${esc(k)}</td><td class="num">${nf.format(e.n)}</td><td class="num">${sec(e.v)}</td><td class="num">${sec(e.cs)}</td><td>${esc(e.top)}</td></tr>`).join('')}</tbody>`:'';
 }
 function drawMap(){
   const svg=$('#map'),W=svg.clientWidth||640,H=Math.round(Math.max(300,Math.min(520,W*.62)));
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
   const X=f=>f*W,Y=f=>f*H,P=PLACES;
-  let o=`<rect class="m-land" width="${W}" height="${H}"/>
-  <path class="m-sand" d="M0 ${Y(.7)}C${W*.3} ${Y(.65)} ${W*.6} ${Y(.74)} ${W} ${Y(.68)}V${H}H0Z"/>
+  let o=`<rect class="m-land" width="${W}" height="${H}"/><path class="m-sand" d="M0 ${Y(.7)}C${W*.3} ${Y(.65)} ${W*.6} ${Y(.74)} ${W} ${Y(.68)}V${H}H0Z"/>
   <path class="m-sea" d="M0 ${Y(.87)}C${W*.25} ${Y(.84)} ${W*.5} ${Y(.9)} ${W*.75} ${Y(.86)}S${W} ${Y(.85)} ${W} ${Y(.87)}V${H}H0Z"/>
   <text class="m-note" x="${W-12}" y="${H-12}" text-anchor="end">Marea</text><text class="m-note" x="12" y="${Y(.8)}">Plaja</text>`;
   const path=(a,b)=>`<path class="m-path" d="M${X(P[a].x)} ${Y(P[a].y)}Q${X((P[a].x+P[b].x)/2)} ${Y((P[a].y+P[b].y)/2+.06)} ${X(P[b].x)} ${Y(P[b].y)}"/>`;
   o+=path('intrare','mare')+path('mare','bar')+path('bar','plaja')+path('bar','foto')+path('mare','cort');
-  for(const[k,p]of Object.entries(P)){
-    o+=`<rect class="${p.stage?'m-st':'m-pl'}" x="${X(p.x-p.w/2)}" y="${Y(p.y-p.h/2)}" width="${X(p.w)}" height="${Y(p.h)}" rx="6"/>`;
-    const tw=p.name.length*6.6,cx=Math.min(W-tw/2-6,Math.max(tw/2+6,X(p.x)));
-    o+=`<text class="m-lab" x="${cx}" y="${p.stage?Y(p.y-p.h/2)-7:Y(p.y+p.h/2)+15}" text-anchor="middle">${p.name}</text>`;
-  }
-  const pts=[...mapPts].sort((a,b)=>a.dr-b.dr);
-  for(const p of pts)o+=`<circle class="m-pt${p.dr?' dr':''}" cx="${X(p.fx).toFixed(1)}" cy="${Y(p.fy).toFixed(1)}" r="${(2.4+Math.sqrt(p.s)*1.3).toFixed(1)}" data-tip="${esc(p.tip)}"/>`;
+  for(const p of Object.values(P)){const tw=p.name.length*6.6,cx=Math.min(W-tw/2-6,Math.max(tw/2+6,X(p.x)));
+    o+=`<rect class="${p.stage?'m-st':'m-pl'}" x="${X(p.x-p.w/2)}" y="${Y(p.y-p.h/2)}" width="${X(p.w)}" height="${Y(p.h)}" rx="6"/><text class="m-lab" x="${cx}" y="${p.stage?Y(p.y-p.h/2)-7:Y(p.y+p.h/2)+15}" text-anchor="middle">${p.name}</text>`}
+  for(const p of [...mapPts].sort((a,b)=>a.dr-b.dr))o+=`<circle class="m-pt${p.dr?' dr':''}" cx="${X(p.fx).toFixed(1)}" cy="${Y(p.fy).toFixed(1)}" r="${(2.4+Math.sqrt(p.s)*1.3).toFixed(1)}" data-tip="${esc(p.tip)}"/>`;
   const sc=W/8.4;o+=`<path class="m-scale" d="M14 ${H-22}h${sc.toFixed(1)}M14 ${H-26}v8M${(14+sc).toFixed(1)} ${H-26}v8"/><text class="m-note" x="14" y="${H-30}">100 m</text>`;
-  for(const[cx,cy]of[[10,10],[W-10,10],[10,H-10],[W-10,H-10]])o+=`<rect class="m-dia" x="${cx-4}" y="${cy-4}" width="8" height="8" transform="rotate(45 ${cx} ${cy})"/>`;
   svg.innerHTML=o;
 }
 const mapRO=new ResizeObserver(()=>drawMap());mapRO.observe($('#map'));
 
-function frame(row,hs){
-  const cells=Array(9).fill(0);let t=0;for(const z of row.zones){const[c,r]=zpos(z.zone);cells[r*3+c]+=z.seconds;t+=z.seconds}
+function frame(r){
+  const cells=Array(9).fill(0);let t=0;for(const z of L(r.zones)){const[c,rw]=zpos(z.zone);cells[rw*3+c]+=num(z.seconds);t+=num(z.seconds)}
   const mx=Math.max(...cells)||1;
-  $('#heat').innerHTML=cells.map(v=>`<div style="background:color-mix(in srgb,var(--acc) ${Math.round(v/mx*85)}%,var(--panel2))" data-tip="${pct(t?v/t:0)} din timpul cu logo">${t?pct(v/t):''}</div>`).join('');
-  $('#share-big').innerHTML=`<div><b>${pct(row.screen_share)}</b><span>din ecran, în medie</span></div><div><b>${pct(row.screen_share_max)}</b><span>cel mai mare cadru</span></div>`;
-  if(!hs){$('#prom').innerHTML=none('Distribuția vine doar cu fișierele în parte.');return}
-  const B=[[0,.02,'sub 2%'],[.02,.05,'2–5%'],[.05,.1,'5–10%'],[.1,.2,'10–20%'],[.2,1,'peste 20%']];
-  const v=B.map(([a,c])=>hs.filter(h=>h.share>=a&&h.share<c).reduce((s,h)=>s+(h.s||.5),0)),m=Math.max(...v),sum=v.reduce((a,x)=>a+x,0);
-  $('#prom').innerHTML=`<p class="sub" style="margin:0 0 4px">Cât ecran ocupă, după secunde</p>`+B.map((x,i)=>bar(x[2],v[i],m,pct(sum?v[i]/sum:0),i>=3)).join('');
+  $('#heat').innerHTML=cells.map(v=>`<div style="background:color-mix(in srgb,#39ff14 ${Math.round(v/mx*80)}%,#111);color:${v/mx>.55?'#000':'#fff'}" data-tip="${pct(t?v/t:0)} din timpul cu logo">${t?pct(v/t):''}</div>`).join('');
+  $('#share-big').innerHTML=`<div><b>${pct(r.screen_share)}</b><span>din ecran, în medie</span></div><div><b class="m">${pct(r.drop_screen_share)}</b><span>pe drop</span></div><div><b>${pct(r.screen_share_max)}</b><span>cel mai mare cadru</span></div>`;
+  const pr=L(r.prominence),lab=x=>x.from===0?`sub ${pct(x.to)}`:num(x.to)>=1?`peste ${pct(x.from)}`:`${n1.format(x.from*100)}–${pct(x.to)}`;
+  const m=Math.max(0,...pr.map(x=>num(x.seconds))),sum=pr.reduce((a,x)=>a+num(x.seconds),0);
+  $('#prom').innerHTML=pr.length?`<p class="sub" style="margin:0 0 4px">Cât ecran ocupă, după secunde</p>`+pr.map(x=>bar(lab(x),num(x.seconds),m,pct(sum?num(x.seconds)/sum:0),num(x.from)>=.1?'on':'')).join(''):none('Fără câmpul prominence.');
 }
 
-function meta(hs){
-  const el=$('#meta');if(!hs||!hs.length){el.innerHTML=none(hs?'Niciun fișier cu filtrele astea.':NOT);return}
-  const n=hs.length,f=p=>pct(hs.filter(p).length/n),d=[...hs].map(h=>h.delay).sort((a,b)=>a-b)[Math.floor(n/2)];
-  const devs=[...grp(hs,h=>h.dev,()=>1)].sort((a,b)=>b[1]-a[1]).slice(0,5),mx=devs[0][1],ios=hs.filter(h=>h.os==='iOS').length;
-  el.innerHTML=`<div class="meta"><div><b>${f(h=>h.gps)}</b><span>au GPS</span></div><div><b>${f(h=>h.exif)}</b><span>au ora în metadate</span></div>
-  <div><b>${f(h=>h.portrait)}</b><span>filmate vertical</span></div><div><b>${Math.floor(d/60)} h ${String(Math.round(d%60)).padStart(2,'0')}</b><span>mediana până la urcare</span></div>
-  <div><b>${pct(ios/n)}</b><span>iPhone</span></div><div><b>${pct(1-ios/n)}</b><span>Android</span></div></div>
-  <p class="sub" style="margin:0 0 8px">Telefoanele care au prins logo-ul</p><div class="bars">${devs.map(([k,v])=>bar(esc(k),v,mx,nf.format(v),false)).join('')}</div>`;
+function meta(r){
+  const el=$('#meta'),n=num(r.media),mt=r.meta||{};if(!n){el.innerHTML=none('Niciun fișier cu filtrele astea.');return}
+  const dv=L(r.devices),ios=dv.filter(d=>d.os==='iOS').reduce((a,d)=>a+num(d.media),0),d=num(mt.upload_delay_s),top=dv.slice(0,5),mx=Math.max(1,...top.map(x=>num(x.media)));
+  el.innerHTML=`<div class="meta"><div><b>${pct(num(mt.gps)/n)}</b><span>au GPS</span></div><div><b>${pct(num(mt.taken_at)/n)}</b><span>au ora în metadate</span></div>
+  <div><b>${pct(num(mt.portrait)/n)}</b><span>filmate vertical</span></div><div><b>${Math.floor(d/3600)} h ${String(Math.round(d%3600/60)).padStart(2,'0')}</b><span>mediana până la urcare</span></div>
+  <div><b style="color:var(--neon)">${pct(dv.length?ios/n:0)}</b><span>iPhone</span></div><div><b style="color:var(--mag)">${pct(dv.length?1-ios/n:0)}</b><span>Android</span></div></div>
+  ${top.length?`<p class="sub" style="margin:0 0 8px">Telefoanele care au prins logo-ul</p><div class="bars">${top.map((x,i)=>bar(esc(x.model),num(x.media),mx,nf.format(num(x.media)),i?'':'on')).join('')}</div>`:''}`;
 }
 
-function placements(b,hs){
-  const el=$('#pl'),rec=$('#pl-rec');
-  if(!hs){el.innerHTML='';rec.textContent=NOT;return}
-  const tot=hs.reduce((a,h)=>a+h.cs,0)||1;
-  const rows=b.pl.filter(p=>p.w).map(p=>{const l=hs.filter(h=>h.pl===p.id);return{p,n:l.length,cs:l.reduce((a,h)=>a+h.cs,0),sh:avgShare(l),dr:l.filter(h=>h.drop!=null).reduce((a,h)=>a+h.s,0),place:p.at==='*'?'toate scenele':PLACES[p.at].name}}).sort((a,c)=>c.cs-a.cs);
-  const mx=Math.max(...rows.map(r=>r.cs))||1;
-  el.innerHTML=`<thead><tr><th>Plasament</th><th class="num">Fișiere</th><th style="min-width:140px">În aftermovie-uri</th><th class="num">Ecran mediu</th><th class="num">Pe drop</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.p.name)}</b><br><span class="sub">${r.place}</span></td><td class="num">${nf.format(r.n)}</td><td><div class="bar on" style="grid-template-columns:minmax(0,1fr) auto"><span class="tr"><i style="width:${r.cs/mx*100}%"></i></span><span class="num">${pct(r.cs/tot)}</span></div></td><td class="num">${pct(r.sh)}</td><td class="num">${sec(r.dr)}</td></tr>`).join('')}</tbody>`;
-  if(!rows.length||!hs.length){rec.textContent='Niciun plasament cu filtrele astea.';return}
-  const best=rows[0],big=[...rows].sort((a,c)=>c.sh-a.sh)[0],nodrop=rows.find(r=>r.dr===0&&r.n>0);
-  rec.innerHTML=`<b>Recomandare:</b> ${esc(best.p.name)} aduce ${pct(best.cs/tot)} din timpul în aftermovie-uri. ${big!==best?`${esc(big.p.name)} ocupă cel mai mult ecran (${pct(big.sh)}).`:''} ${nodrop?`${esc(nodrop.p.name)} nu prinde niciun drop: o copie a lui lângă scenă ar intra în cele mai bune secunde din clip.`:''}`;
+function placements(r){
+  const el=$('#pl'),rec=$('#pl-rec'),pls=L(r.placements).filter(p=>num(p.media)||num(p.orb)>=150).sort((a,c)=>num(c.clip_seconds)-num(a.clip_seconds)),tot=pls.reduce((a,p)=>a+num(p.clip_seconds),0)||1;
+  if(!pls.length){el.innerHTML='';rec.textContent='Fără câmpul placements pentru acest sponsor.';return}
+  const mx=Math.max(...pls.map(p=>num(p.clip_seconds)))||1;
+  el.innerHTML=`<thead><tr><th>Plasament</th><th class="num">Fișiere</th><th class="num">Filmat</th><th style="min-width:150px">În aftermovie-uri</th><th class="num">Ecran mediu</th><th class="num">Pe drop</th></tr></thead><tbody>${pls.map((p,i)=>`<tr class="${i?'':'on'}"><td>${esc(p.placement)}<br><span class="sub">${esc(p.stage||'')}</span></td><td class="num">${nf.format(num(p.media))}</td><td class="num">${sec(p.seconds)}</td><td><div class="bar on" style="grid-template-columns:minmax(0,1fr) auto"><span class="tr"><i style="width:${num(p.clip_seconds)/mx*100}%"></i></span><span class="num">${pct(num(p.clip_seconds)/tot)}</span></div></td><td class="num">${pct(p.screen_share)}</td><td class="num">${sec(p.drop_seconds)}</td></tr>`).join('')}</tbody>`;
+  const used=pls.filter(p=>num(p.media));if(!used.length){rec.textContent='Niciun plasament cu filtrele astea.';return}
+  const best=used[0],big=[...used].sort((a,c)=>num(c.screen_share)-num(a.screen_share))[0],nod=used.find(p=>!num(p.drop_seconds));
+  rec.innerHTML=`<em>Recomandare:</em> ${esc(best.placement)} aduce ${pct(num(best.clip_seconds)/tot)} din timpul în aftermovie-uri. ${big!==best?`${esc(big.placement)} ocupă cel mai mult ecran (${pct(big.screen_share)}).`:''} ${nod?`${esc(nod.placement)} nu prinde niciun drop: o copie lângă scenă ar intra în cele mai bune secunde din clip.`:''}`;
 }
 
-function rail(b,row,hs,sov,tot){
-  const mx=Math.max(...sov.map(x=>x.v));
-  $('#sov').innerHTML=[...sov].sort((a,c)=>c.v-a.v).map(x=>bar(esc(x.name),x.v,mx,pct(tot?x.v/tot:0),x.on,`${x.name}: ${sec(x.v)} în aftermovie-uri`)).join('');
-  if(hs){
-    const pool=st.day?POOL[st.day]:POOL[1]+POOL[2]+POOL[3],used=hs.filter(h=>h.clips).length,sh=hs.filter(h=>h.shared).length;
-    $('#fun-sub').textContent=`Fondul comun are ${nf.format(pool)} fișiere ${st.day?'în '+DAYS[st.day-1].name.toLowerCase():'pe trei zile'}.`;
-    $('#fun').innerHTML=bar('Cu logo-ul',row.media,row.media,nf.format(row.media),false)+bar('Puse în aftermovie',used,row.media,nf.format(used),false)+bar('În aftermovie distribuit',sh,row.media,nf.format(sh),true);
-    const all=HITS.filter(h=>h.b===b.id),cs=all.reduce((a,h)=>a+h.cs,0),dr=new Set(all.filter(h=>h.drop!=null).map(h=>h.drop)).size,shc=all.reduce((a,h)=>a+h.shared,0);
-    const T=[['Secunde în aftermovie-uri',cs,b.tg.cs,sec],['Drop-uri live prinse',dr,b.tg.drops,x=>nf.format(x)],['Aftermovie-uri distribuite',shc,b.tg.shared,x=>nf.format(x)]];
-    $('#tgt').innerHTML=T.map(([l,v,t,f])=>{const r=v/t,c=r>=1?['ok','atinsă']:r>=.7?['mid','pe drum']:['low','sub țintă'];return`<div class="row"><div class="top"><span>${l}</span><span class="chip ${c[0]}">${c[1]}</span></div><div class="tr"><i style="width:${Math.min(100,r*100)}%"></i></div><div class="top"><b>${f(v)}</b><span class="sub" style="margin:0">din ${f(t)} · ${pct(r)}</span></div></div>`}).join('');
-  }else{
-    $('#fun-sub').textContent='';$('#fun').innerHTML=bar('În aftermovie-uri',row.clips,row.clips,nf.format(row.clips),false)+bar('Distribuite',row.shared_clips,row.clips,nf.format(row.shared_clips),true);
-    $('#tgt').innerHTML=none('Țintele țin de contractul fiecărui sponsor, nu de /api/stats.');
-  }
+function rail(r,tot){
+  const sv=[...S.sponsors].sort((a,c)=>num(c.clip_seconds)-num(a.clip_seconds)),mx=Math.max(0,...sv.map(x=>num(x.clip_seconds)));
+  $('#sov').innerHTML=sv.map(x=>bar(esc(x.logo),num(x.clip_seconds),mx,pct(tot?num(x.clip_seconds)/tot:0),x===r?'on':'',`${x.logo}: ${sec(x.clip_seconds)} în aftermovie-uri`)).join('');
+  const m=num(r.media);
+  $('#fun-sub').textContent=S.media?`Fondul comun are ${nf.format(S.media)} fișiere în intervalul ales.`:'';
+  $('#fun').innerHTML=bar('Cu logo-ul',m,m,nf.format(m))+bar('Puse în aftermovie',num(r.used_media),m,nf.format(num(r.used_media)),'on')+bar('În aftermovie distribuit',num(r.shared_media),m,nf.format(num(r.shared_media)),'mg');
+  const tg=r.targets;if(!tg){$('#tgt').innerHTML=none('Sponsorul nu are ținte (POST /api/admin/sponsors).');return}
+  const T=[['Secunde în aftermovie-uri',tg.clip_seconds,sec],['Drop-uri live prinse',tg.drops,x=>nf.format(num(x))],['Aftermovie-uri distribuite',tg.shared_clips,x=>nf.format(num(x))]].filter(x=>x[1]);
+  $('#tgt').innerHTML=T.map(([l,o,fm])=>{const q=num(o.goal)?num(o.done)/num(o.goal):0,c=q>=1?['ok','atinsă']:q>=.7?['mid','pe drum']:['low','sub țintă'];
+    return`<div class="row"><div class="tp"><span>${l}</span><span class="chip ${c[0]}">${c[1]}</span></div><div class="tr"><i style="width:${Math.min(100,q*100)}%"></i></div><div class="tp"><b>${fm(o.done)}</b><span class="sub" style="margin:0">din ${fm(o.goal)} · ${pct(q)}</span></div></div>`}).join('');
 }
 
-function topMoments(hs){return[...hs].filter(h=>h.clips).sort((a,c)=>(c.clips+1)*c.share*(c.drop!=null?1.6:1)*Math.pow(c.s||1,.3)-(a.clips+1)*a.share*(a.drop!=null?1.6:1)*Math.pow(a.s||1,.3)).slice(0,6)}
-function moments(b,hs){
-  const el=$('#moments');if(!hs){el.innerHTML=none(NOT);return}
-  const top=topMoments(hs);
-  el.innerHTML=top.length?top.map((h,k)=>`<article class="mo">${thumb(h,b,k)}<b>${esc(h.set!=null?SETS[h.set].artist:PLACES[h.place].name)}</b><span>${DAYS[h.day-1].s} ${hm(h.t)} · ${PLACES[h.place].name}</span>
-    <div class="tags">${h.drop!=null?'<span class="chip hot">pe drop</span>':''}<span class="chip hot">${h.clips} aftermovie-uri</span><span class="chip">ecran ${pct(h.share)}</span><span class="chip">${esc(h.dev)}</span>${h.gps?`<span class="chip mono">${h.lat.toFixed(4)}, ${h.lon.toFixed(4)}</span>`:'<span class="chip">fără GPS</span>'}</div></article>`).join(''):none('Logo-ul n-a intrat încă în niciun aftermovie cu filtrele astea.');
+function allTable(tot){
+  const D=L(S.drops).length;
+  $('#all').innerHTML=`<thead><tr><th>Sponsor</th><th class="num">Fișiere</th><th class="num">Fani</th><th class="num">Filmat</th><th class="num">Aftermovie-uri</th><th class="num">Pe ecran</th><th class="num">Distribuite</th><th class="num">Drop-uri</th><th class="num">Pe drop</th><th class="num">Ecran mediu</th><th class="num">SOV</th></tr></thead><tbody>${
+    [...S.sponsors].sort((a,c)=>num(c.clip_seconds)-num(a.clip_seconds)).map(x=>`<tr class="${x.logo===st.brand?'on':''}" data-brand="${esc(x.logo)}" style="cursor:pointer"><td>${esc(x.logo)}</td><td class="num">${nf.format(num(x.media))}</td><td class="num">${nf.format(num(x.uploaders))}</td><td class="num">${sec(x.seconds)}</td><td class="num">${nf.format(num(x.clips))}</td><td class="num">${sec(x.clip_seconds)}</td><td class="num">${nf.format(num(x.shared_clips))}</td><td class="num">${D?L(x.drops_seen).length+'/'+D:'—'}</td><td class="num">${sec(x.drop_seconds)}</td><td class="num">${pct(x.screen_share)}</td><td class="num">${pct(tot?num(x.clip_seconds)/tot:0)}</td></tr>`).join('')}</tbody>`;
 }
 
-function logos(b){
-  const el=$('#logos');if(st.pasted){el.innerHTML=`<li>${mark(b)}<div><b>${esc(b.name)}</b><span>din datele lipite</span></div><span></span></li>`;return}
-  const all=HITS.filter(h=>h.b===b.id);
-  el.innerHTML=b.pl.map(p=>{const n=all.filter(h=>h.pl===p.id).length,ok=p.orb>=150;return`<li>${mark(b,p.name)}<div><b>${esc(p.name)}</b><span class="mono">${p.orb} puncte ORB · ${p.at?(p.at==='*'?'toate scenele':PLACES[p.at].name):'—'} · ${nf.format(n)} potriviri</span></div><span class="chip ${ok?'ok':'low'}">${ok?'se recunoaște':'prea puțin detaliu'}</span></li>`}).join('')+
-  (uploads[b.id]||[]).map(u=>`<li><img src="${u.src}" alt=""><div><b>${esc(u.name)}</b><span>${esc(u.msg)}</span></div><span class="chip ${u.done?'ok':'mid'}">${u.done?'căutat':'în coadă'}</span></li>`).join('');
+function moments(r){
+  const top=L(r.top);
+  $('#moments').innerHTML=top.length?top.map((m,k)=>{const p=ft(m.t);return`<article class="mo">${thumb(m,r.logo,k)}<b>${esc(m.slot||m.stage)}</b><span>${p?dayS(p.date)+' ':''}${esc(clock(m.t))} · ${esc(m.stage)}</span>
+    <div class="tags">${m.drop?'<span class="chip m">pe drop</span>':''}<span class="chip n">${nf.format(num(m.clips))} aftermovie-uri</span><span class="chip">ecran ${pct(m.screen_share)}</span>${m.device?`<span class="chip">${esc(m.device)}</span>`:''}${m.lat!=null?`<span class="chip">${num(m.lat).toFixed(4)}, ${num(m.lon).toFixed(4)}</span>`:'<span class="chip">fără GPS</span>'}</div></article>`}).join(''):none('Logo-ul n-a intrat încă în niciun aftermovie cu filtrele astea.');
+}
+
+function logos(r){
+  const pls=L(r.placements);
+  $('#logos').innerHTML=(pls.length?pls:[{placement:'principal',orb:null,media:r.media}]).map(p=>{const o=p.orb==null?null:num(p.orb),ok=o==null||o>=150;
+    return`<li>${mark(r.logo,p.placement)}<div><b>${esc(p.placement)}</b><span>${o!=null?o+' puncte ORB · ':''}${esc(p.stage||'—')} · ${nf.format(num(p.media))} potriviri</span></div><span class="chip ${ok?'ok':'low'}">${ok?'se recunoaște':'prea puțin detaliu'}</span></li>`}).join('')+
+  (uploads[r.logo]||[]).map(u=>`<li><img src="${u.src}" alt=""><div><b>${esc(u.name)}</b><span>${esc(u.msg)}</span></div><span class="chip ${u.done?'ok':'mid'}">${u.done?'căutat':'în coadă'}</span></li>`).join('');
 }
 
 /* ---------- idei ---------- */
 const IDEAS=[
- ['Plătit pe secundă, nu pe banner','Contractul de sponsorizare se scrie pe secunde văzute în aftermovie-uri distribuite. Tabloul arată deja cât s-a livrat.','clip_seconds · shared_seconds'],
- ['Alertă live pentru drop','Dacă un sponsor n-a prins niciun drop în ultima oră, organizatorul mută lumina pe LED sau trimite push „filmează scena acum”.','roles · /api/push'],
- ['Expunere × energia sălii','O secundă de logo în vârful de energie valorează mai mult. Folosim senzorii din telefon pe care îi are deja modulul live.','energy_peak · ora fișierului'],
- ['Plasamente A/B între seri','Mutăm bannerul de pe o scenă pe alta în seara a doua și comparăm secundele pe drop. Avem cifre reale pentru prețul de anul viitor.','plasamente · zile'],
- ['Unde stă mulțimea la fiecare oră','Harta GPS pe oră arată unde merită pus standul sau stația de încărcare.','points · ora din EXIF'],
- ['Momente gata de repostat','Sponsorul cere voie fanului să-i reposteze aftermovie-ul. Fanul primește o băutură gratuită. Clipul e deja vertical și tăiat pe piesă.','acordul fanului · aftermovie'],
+ ['Plătit pe secundă, nu pe banner','Contractul de sponsorizare se scrie pe secunde văzute în aftermovie-uri distribuite. Tabloul arată deja cât s-a livrat.','shared_seconds · targets'],
+ ['Alertă live pentru drop','Dacă un sponsor n-a prins niciun drop în ultima oră, organizatorul mută lumina pe LED sau trimite push „filmează scena acum”.','drops_seen · /api/push'],
+ ['Plasamente A/B între seri','Mutăm bannerul de pe o scenă pe alta în seara a doua și comparăm secundele pe drop. Avem cifre reale pentru prețul de anul viitor.','placements · ?day='],
+ ['Unde stă mulțimea la fiecare oră','Harta GPS pe ore arată unde merită pus standul sau stația de încărcare.','points · hours'],
+ ['Momente gata de repostat','Sponsorul cere voie fanului să-i reposteze aftermovie-ul, iar fanul primește o băutură gratuită. Clipul e deja vertical și tăiat pe piesă.','top · acordul fanului'],
  ['Logo-uri nepoftite','Adăugăm ca referință și mărcile care nu sunt sponsori, ca organizatorul să vadă ambush marketing-ul din festival.','POST /api/admin/logos'],
- ['Scor de lizibilitate','Logo-ul tăiat, acoperit sau în mișcare se numără separat, din punctele potrivite și mărimea în cadru.','inliers · screen_share'],
- ['Raport automat după festival','Un link pentru fiecare sponsor, cu cifrele și cele 6 cadre de top, gata a doua zi dimineață.','toate câmpurile de mai sus'],
- ['Valoare estimată în lei','Secundele distribuite înmulțite cu un tarif de referință pe care îl alege sponsorul. Apare marcată clar ca estimare.','shared_seconds × tarif']];
-$('#ideas').innerHTML=IDEAS.map(([t,d,u])=>`<li><b>${t}</b><p>${d}</p><span class="mono">${u}</span></li>`).join('');
+ ['Scor de lizibilitate','Un logo tăiat, acoperit sau mișcat se numără separat, după punctele potrivite și mărimea în cadru.','inliers · prominence'],
+ ['Raport automat după festival','Un link pentru fiecare sponsor, cu cifrele și cele 6 cadre de top, gata a doua zi dimineață.','tot /api/stats'],
+ ['Valoare estimată în lei','Secundele distribuite înmulțite cu un tarif de referință ales de sponsor. Apare marcată clar ca estimare.','shared_seconds × tarif'],
+ ['Fani ambasadori','Fanii care au dus logo-ul în cele mai multe aftermovie-uri primesc acces la backstage, cu acordul lor.','uploaders · top']];
+$('#ideas').innerHTML=IDEAS.map(([t,d,u])=>`<li><b>${t}</b><p>${d}</p><span>${u}</span></li>`).join('');
 
 /* ---------- controale ---------- */
-function fillBrands(){
-  const opts=st.pasted?st.pasted.map(r=>[r.logo,r.logo]):BRANDS.map(b=>[b.id,`${b.name} · ${b.cat}`]);
-  $('#f-brand').innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');$('#f-brand').value=st.brand;
+const DEMO_T='Sponsorii, artiștii și cifrele sunt inventate. Pagina citește doar forma din /api/stats (docs/contract.md §8). Totalurile, încadrarea, locurile și GPS-ul există deja pe server. Drop-urile live, orele, plasamentele, telefoanele și țintele sunt câmpuri propuse, pe care serverul nu le calculează încă.';
+function fillControls(){
+  const list=st.pasted?st.pasted.sponsors:BRANDS.map(b=>({logo:b.name,category:b.cat}));
+  $('#f-brand').innerHTML=list.map(x=>`<option value="${esc(x.logo)}">${esc(x.logo)}${x.category?' · '+esc(x.category):''}</option>`).join('');$('#f-brand').value=st.brand;
   $('#f-place').innerHTML=`<option value="all">Toate locurile</option>`+Object.entries(PLACES).map(([k,p])=>`<option value="${k}">${p.name}</option>`).join('');$('#f-place').value=st.place;
   $('#f-place').disabled=!!st.pasted;document.querySelectorAll('#f-day button').forEach(x=>{x.disabled=!!st.pasted;x.setAttribute('aria-checked',String(+x.dataset.day===st.day))});
+  $('#banner-t').textContent=st.pasted?'Datele lipite de tine. Filtrele pe zi și loc se aplică doar datelor demo: pe server, folosește ?day= și ?stage=.':DEMO_T;
 }
 $('#f-brand').addEventListener('change',e=>{st.brand=e.target.value;render()});
 $('#f-place').addEventListener('change',e=>{st.place=e.target.value;render()});
 $('#f-day').addEventListener('click',e=>{const x=e.target.closest('button');if(!x||x.disabled)return;st.day=+x.dataset.day;document.querySelectorAll('#f-day button').forEach(y=>y.setAttribute('aria-checked',String(y===x)));render()});
+$('#all').addEventListener('click',e=>{const t=e.target.closest('tr[data-brand]');if(!t)return;st.brand=t.dataset.brand;$('#f-brand').value=st.brand;render();$('#prezentare').scrollIntoView()});
 document.querySelectorAll('[data-tbl]').forEach(x=>x.addEventListener('click',()=>{const k=x.dataset.tbl;st.tbl[k]=!st.tbl[k];x.setAttribute('aria-pressed',String(st.tbl[k]));render()}));
 
 $('#copy').addEventListener('click',()=>{
-  const{b,row,hs}=current(),sov=sovRows(),tot=sov.reduce((a,x)=>a+x.v,0);
-  let live='';if(hs){const sets=setsIn(),n=sets.reduce((a,s)=>a+s.drops.length,0),c=new Set(hs.filter(h=>h.drop!=null).map(h=>h.drop)).size;live=`\n- Drop-uri live prinse: ${c} din ${n}`}
-  const t=`Raport expunere · ${row.logo} · Peach, Please! 2026 (date demo)
-Filtru: ${st.pasted?'date lipite':(st.day?DAYS[st.day-1].name:'toate zilele')+', '+(st.place==='all'?'toate locurile':PLACES[st.place].name)}
-- În fondul comun: ${nf.format(row.media)} fișiere, ${sec(row.seconds)} filmate
-- În aftermovie-uri: ${nf.format(row.clips)}, ${sec(row.clip_seconds)} pe ecran
-- Distribuite: ${nf.format(row.shared_clips)}, ${sec(row.shared_seconds)} pe ecran${live}
-- Ecran mediu ${pct(row.screen_share)}, maxim ${pct(row.screen_share_max)}
-- Share of voice: ${pct(tot?row.clip_seconds/tot:0)}`;
+  const r=S.sponsors.find(x=>x.logo===st.brand),tot=S.sponsors.reduce((a,x)=>a+num(x.clip_seconds),0),f=S.filter||{},D=L(S.drops).length;
+  const t=`Raport expunere · ${r.logo} · ${S.event||'Peach, Please!'}
+Filtru: ${st.pasted?'date lipite':(f.day?dayN(f.day):'toate zilele')+', '+(f.stage||'toate locurile')}
+- În fondul comun: ${nf.format(num(r.media))} fișiere de la ${nf.format(num(r.uploaders))} fani, ${sec(r.seconds)} filmate
+- În aftermovie-uri: ${nf.format(num(r.clips))}, ${sec(r.clip_seconds)} pe ecran
+- Distribuite: ${nf.format(num(r.shared_clips))}, ${sec(r.shared_seconds)} pe ecran
+- Drop-uri live prinse: ${L(r.drops_seen).length} din ${D}, ${sec(r.drop_seconds)} pe drop
+- Ecran mediu ${pct(r.screen_share)}, pe drop ${pct(r.drop_screen_share)}, maxim ${pct(r.screen_share_max)}
+- Share of voice: ${pct(tot?num(r.clip_seconds)/tot:0)}`;
   const btn=$('#copy'),rep=$('#report');
   navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copiat';rep.hidden=true;setTimeout(()=>btn.textContent='Copiază raportul',1600)}).catch(()=>{rep.textContent=t;rep.hidden=false});
 });
 
 function scan(label,total,done){
-  const bar=$('#prog'),msg=$('#scan-msg'),btn=$('#rescan');btn.disabled=true;let v=0;
-  const iv=setInterval(()=>{v=Math.min(total,v+Math.ceil(total/40));bar.style.width=v/total*100+'%';msg.textContent=`${label}: ${nf.format(v)} din ${nf.format(total)} fișiere…`;
-    if(v>=total){clearInterval(iv);btn.disabled=false;msg.textContent=done()}},70);
+  const pg=$('#prog'),msg=$('#scan-msg'),btn=$('#rescan');btn.disabled=true;let v=0;
+  const iv=setInterval(()=>{v=Math.min(total,v+Math.ceil(total/40));pg.style.width=v/total*100+'%';msg.textContent=`${label}: ${nf.format(v)} din ${nf.format(total)} fișiere…`;if(v>=total){clearInterval(iv);btn.disabled=false;msg.textContent=done()}},70);
 }
-$('#rescan').addEventListener('click',()=>{if(st.pasted)return;const b=current().b;scan('Caut toate logo-urile '+b.name,18420,()=>`Gata. ${nf.format(HITS.filter(h=>h.b===b.id).length)} potriviri pentru ${b.name}, aceleași ca înainte (demo).`)});
+$('#rescan').addEventListener('click',()=>{const r=S.sponsors.find(x=>x.logo===st.brand);scan('Caut toate logo-urile '+r.logo,num(S.media)||18420,()=>`Gata. ${nf.format(num(r.media))} potriviri pentru ${r.logo}, aceleași ca înainte (demo).`)});
 $('#up-file').addEventListener('change',e=>{
-  const f=e.target.files&&e.target.files[0];if(!f||st.pasted)return;
-  if(!/^image\/(png|jpeg|webp)$/.test(f.type)){$('#scan-msg').textContent='Doar PNG, JPEG sau WebP.';return}
-  const b=current().b,name=$('#up-name').value.trim()||f.name.replace(/\.[^.]+$/,''),rd=new FileReader();
-  rd.onload=()=>{const u={name,src:rd.result,msg:'se caută în fondul comun',done:false};(uploads[b.id]=uploads[b.id]||[]).push(u);logos(b);
-    scan('Caut „'+name+'”',18420,()=>{u.done=true;u.msg='demo: căutarea reală rulează pe server (POST /api/admin/logos)';logos(b);return`„${name}” a fost adăugat la ${b.name}.`})};
-  rd.readAsDataURL(f);e.target.value='';
+  const fl=e.target.files&&e.target.files[0];if(!fl)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(fl.type)){$('#scan-msg').textContent='Doar PNG, JPEG sau WebP.';return}
+  const b=st.brand,name=$('#up-name').value.trim()||fl.name.replace(/\.[^.]+$/,''),rd=new FileReader();
+  rd.onload=()=>{const u={name,src:rd.result,msg:'se caută în fondul comun',done:false};(uploads[b]=uploads[b]||[]).push(u);render();
+    scan('Caut „'+name+'”',num(S.media)||18420,()=>{u.done=true;u.msg=`demo: pe server merge ca ${b}--${name}.png (POST /api/admin/logos)`;render();return`„${name}” a fost adăugat la ${b}.`})};
+  rd.readAsDataURL(fl);e.target.value='';
 });
 $('#paste').addEventListener('input',e=>e.target.dataset.touched='1');
 $('#paste-go').addEventListener('click',()=>{
   const m=$('#paste-msg');
-  try{const j=JSON.parse($('#paste').value),rows=(Array.isArray(j)?j:j.sponsors).filter(r=>r&&r.logo!=null).map(norm);if(!rows.length)throw 0;
-    st.pasted=rows;st.brand=rows[0].logo;fillBrands();$('#banner-t').textContent='Datele lipite de tine, în formatul din contract. Filtrele pe zi și loc se aplică doar datelor demo.';render();m.textContent=`Am încărcat ${rows.length} ${rows.length===1?'sponsor':'sponsori'}.`}
+  try{const j=JSON.parse($('#paste').value),sp=(Array.isArray(j)?j:j.sponsors||[]).filter(x=>x&&x.logo!=null).map(x=>({...x,logo:String(x.logo)}));if(!sp.length)throw 0;
+    st.pasted={...(Array.isArray(j)?{}:j),sponsors:sp,drops:L(j.drops),lineup:L(j.lineup),filter:j.filter||{}};st.brand=sp.some(x=>x.logo===st.brand)?st.brand:sp[0].logo;fillControls();render();m.textContent=`Am încărcat ${sp.length} ${sp.length===1?'sponsor':'sponsori'}.`}
   catch(e){m.textContent='Nu pot citi textul ca JSON cu o listă sponsors. Verifică virgulele și ghilimelele.'}
 });
-$('#paste-reset').addEventListener('click',()=>{st.pasted=null;st.brand='fizzlo';delete $('#paste').dataset.touched;fillBrands();$('#banner-t').textContent='Sponsorii, artiștii și cifrele sunt inventate. Totalurile, încadrarea, locurile, punctele GPS și bucățile din aftermovie urmează rândul sponsors din /api/stats (docs/contract.md). Drop-urile live, ora cu ora, plasamentele, metadatele telefonului și țintele au nevoie de câmpuri noi pe server.';render();$('#paste-msg').textContent=''});
+$('#paste-reset').addEventListener('click',()=>{st.pasted=null;st.brand='Fizzlo';delete $('#paste').dataset.touched;fillControls();render();$('#paste-msg').textContent=''});
 
 const tip=$('#tip');
 document.addEventListener('pointerover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.hidden=true;return}tip.textContent=t.dataset.tip;tip.hidden=false});
 document.addEventListener('pointermove',e=>{if(tip.hidden)return;tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,e.clientX+12))+'px';tip.style.top=Math.min(innerHeight-tip.offsetHeight-8,e.clientY+16)+'px'});
 
-fillBrands();render();
+fillControls();render();
 }
 </script>
 </body>
