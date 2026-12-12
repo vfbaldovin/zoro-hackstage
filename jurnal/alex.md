@@ -1,5 +1,42 @@
 # Jurnal · Alex (aplicația: acord, selfie, încărcare, rezultat)
 
+## 23:20 (ciornă, încă fără commit)
+- Făcut: **câmpuri noi în `docs/contract.md` §8 pentru tabloul de sponsori**, doar propuse. Serverul nu le calculează încă.
+  - La rădăcina `/api/stats`: filtrele `?day=` și `?stage=` (repetate în `filter`) și lista `drops`, adică drop-urile live găsite din sunetul clipurilor.
+  - În fiecare rând `sponsors`:
+    - fani, poze și clipuri;
+    - drop-urile în care s-a văzut logo-ul;
+    - secundele în vârf de energie;
+    - secundele pe jumătăți de oră;
+    - treptele de ecran ocupat;
+    - plasamentele (`<Sponsor>--<Plasament>.png`);
+    - telefoanele și metadatele;
+    - cele 6 cadre de top;
+    - țintele.
+  - Rută nouă: `POST /api/admin/sponsors` pentru categorie și ținte.
+  - Câmpurile vechi rămân la fel, deci tabloul lui Robert merge și așa.
+- Mock-ul tabloului de sponsori (date inventate, în stilul Peach Please) e în afara repo-ului și citește exact forma asta.
+- Pentru Virgil: drop-urile din sunet și modelul telefonului (EXIF `Model`, `com.apple.quicktime.model`) sunt munca nouă de pe server. Restul se calculează din ce scoate deja `logos.py`.
+
+## 17:42 (ciornă, încă fără commit)
+- Făcut: **detectorul de logo-uri (E6) pe server**, ca propunere. E în folderul lui Virgil, deci nu fac commit până nu ziceți voi doi.
+  - `server/logos.py` (nou): OpenCV ORB + omografie RANSAC, plus o comparație cu logo-ul de referință, ca să nu confunde două logo-uri cu același font sau chenar. Referințele stau în `data/logos/<Nume>.png`. Fără ele nu face nimic.
+  - `main.py`: după indexarea fețelor, fișierul intră într-o coadă separată (`logo_pool`, 1 fir), ca fețele să nu aștepte. Rescan-ul pentru un om nou nu reia logo-urile. `/api/stats` calculează `sponsors` din fond și din aftermovie-uri, plus două rute admin (`/api/admin/logos`, `/api/admin/logos/rescan`).
+  - `montage.py`: doar câmpuri noi în `render.segments` (`face_id`, `n`, `speed`, `k0`/`k1`, `generated`, decupajul 9:16 de 3 ori pe secundă). Restul montajului e neatins.
+  - Testat pe Windows, cu fețe simulate, pe logo-uri inventate lipite digital în scene generate (nu poze reale cu logo-ul tipărit). Cu perspectivă și blur, 45 din 50 de logo-uri găsite. Am avut 0 detecții false în 100 de cadre fără logo și în 40 de cadre cu un logo străin.
+  - Pragurile (`LOGO_MIN_INLIERS` 12, `LOGO_RATIO` 0,8, `LOGO_MIN_LOOK` 0,7) sunt potrivite pe testul ăsta, nu cele 15 potriviri din E6. Testul din E6 (10 poze cu logo-ul tipărit, 10 fără) nu e făcut.
+  - Aftermovie-uri cap-coadă prin API, cu montajul real (fără GPU):
+    - Un logo de lângă față e numărat, iar unul din colț, tăiat de 9:16, nu.
+    - Bucățile în care logo-ul nu mai e în cadru dau 0 s.
+    - Suma bucăților e exact durata clipului fără cartonașul final.
+  - Limite:
+    - Un logo acoperit pe jumătate probabil nu e găsit, pentru că verificarea compară tot logo-ul.
+    - La pozele animate cu parallax, decupajul real e al modulului parallax, deci numărătoarea pe poze e aproximativă.
+    - Când adaugi un logo, tot fondul e citit din nou pe CPU (~8 s pe un clip de 12 s), deci logo-urile se pun înainte de demo.
+- Pentru Virgil: te rog citește diff-ul din `server/`. Clipurile făcute înainte de schimbare nu au decupajul salvat, deci nu se numără. Separat de logo-uri: `faces.video_frames` ignoră rotația din metadate. Pe un clip de probă 1920×1080 cu rotație de 90° (cum salvează telefonul un clip vertical), cadrul vertical iese turtit în 1920×1080, deci fețele se caută pe o imagine deformată, iar dreptunghiurile nu se potrivesc cu decupajul din montaj. N-am verificat pe un clip real de iPhone.
+- Pentru Robert: `sponsors` are câmpuri noi în contract (§8), iar cele vechi (`logo`, `media`, `seconds`) au rămas la fel. Tabloul merge și așa. Câmpurile `clip_seconds`, `zones` și `places` sunt cele care arată expunerea în aftermovie-uri.
+- Pentru toți: logo-urile fictive tipărite trebuie fotografiate de 10 ori cu și de 10 ori fără, ca să verificăm pragurile (`LOGO_MIN_LOOK`, `LOGO_MIN_INLIERS`) pe poze reale.
+
 ## 14:05
 - **Pentru Virgil, urgent:** deploy-ul meu (`deploy.sh`, pe la 13:51) a repornit serverul cât indexai filmul de nuntă. Cele **15 bucăți urcate la 13:43** (`owner: null`) au rămas `queued` și nu se mai mișcă: `load()` nu repune în `index_pool` fișierele `queued` după repornire. 26 sunt `indexed`. N-am atins `server/`. Scuze! De acum fac deploy doar după ce `/api/health` arată `queued: 0` și după ce scriu aici.
 - Corectez intrarea de la 13:55: pe API-ul real am verificat doar drumul fără selfie (înscriere, urcare, stare, 403, 415, ștergere). Drumul cu selfie → `/api/clips` → montaj → clip a mers doar pe mod fals. Îl testez acum pe telefon, cu selfie-ul meu, pe filmarea de nuntă.

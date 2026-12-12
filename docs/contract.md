@@ -136,4 +136,78 @@ La demo, lineup-ul e programul hackathonului. Fișierul stă în `server/lineup.
 }
 ```
 
+**Sponsori (propus de Alex, 12 dec., neanunțat încă; doar câmpuri noi, cele vechi rămân la fel).** Fiecare rând din `sponsors`:
+
+```json
+{
+  "logo": "Sponsor A",
+  "media": 31, "seconds": 74,
+  "clips": 9, "clip_seconds": 21.4, "shared_clips": 4, "shared_seconds": 9.8,
+  "screen_share": 0.06, "screen_share_max": 0.14,
+  "zones": [ { "zone": "jos", "seconds": 12.1 }, { "zone": "sus-dreapta", "seconds": 4.0 } ],
+  "roles": [ { "role": "drop", "seconds": 3.2 }, { "role": "slowmo", "seconds": 2.9 } ],
+  "places": [ { "stage": "Scena mare", "slot": "Seara", "seconds": 15.0 } ],
+  "points": [ { "lat": 44.4268, "lon": 26.1025, "seconds": 3.0 } ]
+}
+```
+
+- `media`, `seconds`: în câte fișiere din fondul comun apare logo-ul și câte secunde de filmare (pozele contează la fișiere, cu 0 s).
+- `clips`, `clip_seconds`: în câte aftermovie-uri terminate se vede și câte secunde în total; `shared_*`, la fel, doar pentru cele distribuite. Un logo se numără cât timp cel puțin jumătate din el e în decupajul 9:16. Secvențele generate cu AI nu se numără.
+- `screen_share`: cât din ecran ocupă în medie (0–1); `screen_share_max`: cel mai mare cadru.
+- `zones`: unde apare în cadru (`sus` / `mijloc` / `jos`, cu `-stânga` / `-dreapta` când nu e pe centru).
+- `roles`: în ce bucăți din montaj (`opener`, `build`, `drop`, `fast`, `slowmo`, `medium`, `outro`).
+- `places`: scena și slotul din lineup după ora filmării. `points`: doar pentru fișierele urcate cu `lat`/`lon`.
+- Lista e ordonată după `clip_seconds`, apoi după `seconds`. Logo-urile fără nicio apariție apar cu zero.
+
+`POST /api/admin/logos` (antetul `x-admin`, multipart `name` + `file`) → `{ "logos": [ … ], "queued": 12 }` · adaugă sau înlocuiește logo-ul unui sponsor în `data/logos/` și îl caută în tot fondul. La demo, doar logo-uri inventate. 422 dacă desenul are prea puțin detaliu ca să fie recunoscut.
+`POST /api/admin/logos/rescan` (antetul `x-admin`) → `{ "logos": [ … ], "queued": 240 }` · caută din nou toate logo-urile în tot fondul.
+
+**Sponsori, câmpuri pentru tabloul de sponsori (propus de Alex, 12 dec., neimplementat; doar câmpuri noi, cele de mai sus rămân la fel).** Mock-ul tabloului citește exact forma asta.
+
+Filtre opționale: `GET /api/stats?day=2026-07-11&stage=Scena%20mare`. `day` e ziua de festival: ce se filmează până la 06:00 dimineața se numără la ziua de dinainte. `stage` e un nume din `places[].stage`. Fără filtre, totul e pe tot evenimentul. Răspunsul le repetă în `filter`.
+
+Câmpuri noi la rădăcina răspunsului:
+
+```json
+{
+  "filter": { "day": "2026-07-11", "stage": null },
+  "drops": [ { "id": "d_412", "t": "2026-07-12T00:41:07+03:00", "stage": "Scena mare", "slot": "Seara", "clips": 14, "energy": 0.93 } ]
+}
+```
+
+- `drops`: drop-urile live găsite din sunet. Pentru fiecare clip din fond se caută vârful de volum de după o pauză sau o creștere. Vârfurile din clipuri diferite, la cel mult 2 s distanță pe `taken_at`, devin un singur drop dacă apar în cel puțin 2 clipuri. `stage` și `slot` vin din lineup (§5), `clips` e numărul de clipuri care l-au prins, iar `energy` e energia sălii în acel moment, din §4 (0–1, `null` fără senzori).
+
+Câmpuri noi în fiecare rând din `sponsors`:
+
+```json
+{
+  "category": "Răcoritoare",
+  "uploaders": 311, "photos": 174, "videos": 366, "used_media": 166, "shared_media": 107,
+  "drops_seen": [ { "drop": "d_412", "seconds": 3.1 } ],
+  "drop_seconds": 437.2, "drop_screen_share": 0.13, "energy_seconds": 512.0,
+  "hours": [ { "t": "2026-07-11T22:00:00+03:00", "seconds": 12.0, "drop_seconds": 3.1 } ],
+  "prominence": [ { "from": 0, "to": 0.02, "seconds": 40.1 }, { "from": 0.02, "to": 0.05, "seconds": 210.4 } ],
+  "placements": [ { "placement": "LED Scena mare", "stage": "Scena mare", "orb": 612, "media": 226, "seconds": 812.4, "clip_seconds": 498.6, "screen_share": 0.106, "drop_seconds": 328.0 } ],
+  "devices": [ { "model": "iPhone 15 Pro", "os": "iOS", "media": 92 } ],
+  "meta": { "gps": 348, "taken_at": 513, "portrait": 437, "upload_delay_s": 12360 },
+  "top": [ { "media_id": "m_8f2", "t": "…", "stage": "Scena mare", "slot": "Seara", "drop": "d_412", "clips": 10, "screen_share": 0.214, "zone": "sus", "device": "iPhone 15 Pro", "lat": 43.9517, "lon": 28.6348 } ],
+  "targets": { "clip_seconds": { "goal": 1000, "done": 847 }, "drops": { "goal": 45, "done": 47 }, "shared_clips": { "goal": 240, "done": 190 } }
+}
+```
+
+- `uploaders`: câți fani diferiți au urcat fișiere cu logo-ul. `photos` + `videos` = `media`.
+- `used_media`: câte fișiere cu logo au intrat în cel puțin un aftermovie. `shared_media`: câte au intrat într-un aftermovie distribuit.
+- `drops_seen`: drop-urile din `drops` în care logo-ul era în cadru, cu secundele de logo din fereastra de ±5 s din jurul drop-ului. `drop_seconds` e suma lor, iar `drop_screen_share` e ecranul mediu ocupat de logo în ferestrele astea.
+- `energy_seconds`: secundele cu logo filmate când energia sălii (§4) era de cel puțin 0,8.
+- `hours`: secundele cu logo pe fiecare jumătate de oră, după `taken_at`. `t` e începutul intervalului. Intervalele goale lipsesc.
+- `prominence`: secundele cu logo pe trepte de ecran ocupat. Treptele sunt 0–2%, 2–5%, 5–10%, 10–20% și peste 20%. O poză se numără cu 0,5 s.
+- `placements`: suportul fizic. Referința se pune ca `data/logos/<Sponsor>--<Plasament>.png`. Un fișier fără `--` e plasamentul `principal`. `orb` e numărul de puncte ORB din referință: sub 150, logo-ul are prea puțin detaliu.
+- `devices`: modelul telefonului, din EXIF `Make`/`Model` la poze și `com.apple.quicktime.model` sau eticheta `model` din ffprobe la clipuri. Fără model → `"Necunoscut"`.
+- `meta`: câte fișiere au GPS, câte au ora din fișier (`time_source` `phone` sau `file`) și câte sunt verticale (după rotație). `upload_delay_s` e mediana dintre `taken_at` și primirea fișierului.
+- `top`: cel mult 6 fișiere, ordonate după `clips` × `screen_share`, cu bonus pentru drop. `zone` ca în `zones`. `lat`/`lon` lipsesc fără GPS.
+- `targets`: țintele din contractul sponsorului, mereu pe tot festivalul, indiferent de filtre. `null` dacă nu are ținte.
+- Câmpuri noi la `places[]`: `media` și `clip_seconds`. Câmpuri noi la `points[]`: `t` și `drop` (id-ul drop-ului sau `null`).
+
+`POST /api/admin/sponsors` (antetul `x-admin`, JSON) → `{ "logo": "Fizzlo", "category": "Răcoritoare", "targets": { "clip_seconds": 1000, "drops": 45, "shared_clips": 240 } }` · pune categoria și țintele unui sponsor în `data/sponsors.json`.
+
 `POST /api/push` (fără token la demo, doar din tablou) → `{ "text": "Bisul începe în 2 minute. Filmează acum!" }` · ecranele `/app` și `/host` deschise îl afișează la următoarea întrebare a lui `/api/live`, unde apare ca `push: { "text", "t" }`.
