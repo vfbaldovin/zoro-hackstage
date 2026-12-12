@@ -8,6 +8,9 @@ Ce știm despre domeniu, adunat din cercetare. Citiți-le înainte de pitch și 
 | [de-ce.md](de-ce.md) | Problema fanului și a casei de discuri, de ce nu există încă, de ce acum, model de business |
 | [functii.md](functii.md) | Toate funcțiile cu prioritate, cine le face, ordinea pe ore, răspunsuri la întrebările din contract |
 | [selfie.md](selfie.md) | Selfie-ul cu întorsul capului, în stil Apple / Revolut: Expo sau web, server, efort |
+| [aplicatia-beach-please.md](aplicatia-beach-please.md) | Toate funcțiile și ecranele aplicației Beach, Please!, conturi, date, ce le lipsește |
+| [integrare.md](integrare.md) | Cum se leagă modulul nostru web de aplicația festivalului: token, punte, date, demo |
+| [idei-integrare.md](idei-integrare.md) | 46 de idei din funcțiile lor + Cheers Cam și colțul foto |
 | [minori.md](minori.md) | Planul pentru cei sub 18 ani: legea, Beach Please, fluxul pentru 16–17 și pentru 14–15 ani |
 
 Ce e marcat ca neverificat sau estimare nu se spune pe scenă ca fapt.
