@@ -61,10 +61,23 @@ class Face:
         return max(self.bbox[2] - self.bbox[0], self.bbox[3] - self.bbox[1])
 
 
-def detect(img: np.ndarray) -> list[Face]:
+def detect(img: np.ndarray, det_size: int | None = None) -> list[Face]:
+    """Fețele din imagine. `det_size` mic (640) pentru selfie-uri, unde fața umple cadrul."""
     small, s = _shrink(img)
     out = []
-    for f in engine().get(small):
+    if det_size:
+        from insightface.app.common import Face as IFace
+
+        app = engine()
+        bboxes, kpss = app.det_model.detect(small, input_size=(det_size, det_size), max_num=0)
+        found = []
+        for i in range(bboxes.shape[0]):
+            f = IFace(bbox=bboxes[i, :4], kps=kpss[i] if kpss is not None else None, det_score=bboxes[i, 4])
+            app.models["recognition"].get(small, f)
+            found.append(f)
+    else:
+        found = engine().get(small)
+    for f in found:
         box = [float(v) / s for v in f.bbox]
         emb = f.normed_embedding.astype(np.float32) if f.normed_embedding is not None else None
         out.append(Face(bbox=box, score=float(f.det_score), emb=emb))
@@ -74,12 +87,8 @@ def detect(img: np.ndarray) -> list[Face]:
 def enroll_embedding(img: np.ndarray) -> tuple[np.ndarray | None, str]:
     """Selfie → o amprentă. Refuză dacă nu e exact o față clară."""
     # Detectorul e reglat pentru fețe mici din filmări (det_size 1280). Într-un selfie fața
-    # umple cadrul și e ratată, deci micșorăm selfie-ul la cel mult 640 px.
-    h, w = img.shape[:2]
-    s = 640 / max(h, w)
-    if s < 1:
-        img = cv2.resize(img, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA)
-    faces = [f for f in detect(img) if f.score > 0.6]
+    # umple cadrul și e ratată, deci aici detectăm la 640.
+    faces = [f for f in detect(img, det_size=640) if f.score > 0.6]
     if not faces:
         return None, "no_face"
     faces.sort(key=lambda f: f.size, reverse=True)
