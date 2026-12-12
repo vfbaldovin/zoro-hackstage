@@ -26,7 +26,7 @@ async function loadJSON(url) {
 }
 
 // Un player care, dacă fișierul lipsește (404), arată un mesaj în loc de un dreptunghi negru.
-function player(src, poster, label) {
+function player(src, poster, label, onMissing) {
   const wrap = el('div', { class: 'player' });
   const v = el('video', {
     src,
@@ -40,7 +40,7 @@ function player(src, poster, label) {
   });
   v.muted = true; // atributul singur nu ajunge în unele browsere
   const missing = el('div', { class: 'player__missing', text: 'Clipul nu e încă pe server.' });
-  v.addEventListener('error', () => wrap.classList.add('is-missing'));
+  v.addEventListener('error', () => (onMissing ? onMissing() : wrap.classList.add('is-missing')));
   wrap.append(v, missing);
   autoplayWhenVisible(v);
   return wrap;
@@ -62,6 +62,7 @@ function autoplayWhenVisible(v) {
 
 // ---------- Exemple ----------
 
+const EMPTY = 'Încă nu avem exemple publicate. Revino după demo: aici apar aftermovie-urile făcute la HACKSTAGE.';
 let examples = [];
 let filter = 'all';
 
@@ -74,7 +75,7 @@ function renderExamples() {
       class: 'empty',
       text: examples.length
         ? 'Niciun exemplu de acest fel încă.'
-        : 'Încă nu avem exemple publicate. Revino după demo: aici apar aftermovie-urile făcute la HACKSTAGE.',
+        : EMPTY,
     }));
     return;
   }
@@ -84,12 +85,17 @@ function renderExamples() {
       el('span', { class: isAI ? 'ai-badge' : 'kind-badge', text: isAI ? 'AI' : 'SIMPLU' }),
       x.provider ? el('span', { class: 'muted tiny', text: x.provider }) : null,
     );
-    box.append(el('article', { class: 'card' },
-      player(x.video_url, x.poster_url, x.title),
+    const card = el('article', { class: 'card' },
+      player(x.video_url, x.poster_url, x.title, () => {
+        // Clipul lipsește: scoatem cardul; dacă nu mai rămâne niciunul, arătăm mesajul gol.
+        card.remove();
+        if (!box.querySelector('.card')) box.append(el('p', { class: 'empty', text: EMPTY }));
+      }),
       meta,
       el('h3', { text: x.title || 'Fără titlu' }),
-      x.note ? el('p', { class: 'muted small', text: x.note }) : null,
-    ));
+      x.note ? el('p', { text: x.note }) : null,
+    );
+    box.append(card);
   }
 }
 
@@ -139,9 +145,24 @@ function renderBakeoff(data) {
   }
 }
 
+// Fundalul din hero: primul aftermovie din examples.json (cel simplu, dacă există).
+// Până se încarcă, sau dacă lipsește, rămâne gradientul animat.
+function heroVideo(list) {
+  const v = $('#hero-video');
+  if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const pick = list.find((x) => x.kind === 'simplu' && x.video_url) || list.find((x) => x.video_url);
+  if (!pick) return;
+  v.muted = true;
+  v.addEventListener('canplay', () => { v.classList.add('is-on'); v.play().catch(() => {}); }, { once: true });
+  v.addEventListener('error', () => v.remove(), { once: true });
+  v.src = pick.video_url;
+  v.load();
+}
+
 (async () => {
   const [ex, bo] = await Promise.all([loadJSON('./examples.json'), loadJSON('./bakeoff.json')]);
   examples = Array.isArray(ex) ? ex : [];
   renderExamples();
+  heroVideo(examples);
   renderBakeoff(bo);
 })();
