@@ -54,6 +54,14 @@
           "isAccessMediaLocationEnabled": true
         }
       ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Alege o poză cu tine pentru căutarea în filmările evenimentului.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
       "expo-video",
       "expo-sharing",
       "expo-secure-store",
