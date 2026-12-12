@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Peach, Please! · Tabloul casei de discuri</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>AFTERMOVIE-URI FĂCUTE DE FANI ▼ PE FIECARE PIESĂ ▼ ÎN TIMP REAL ▼ FIND YOURSELF IN THE CROWD ▼ </span>
+        <span>AFTERMOVIE-URI FĂCUTE DE FANI ▼ PE FIECARE PIESĂ ▼ ÎN TIMP REAL ▼ FIND YOURSELF IN THE CROWD ▼ </span>
+      </div>
+    </div>
+
+    <header class="top">
+      <div class="brand">
+        <span class="logo">Peach, Please!</span>
+        <span class="sub">Tabloul casei de discuri</span>
+      </div>
+      <div class="status" id="status"><span class="dot"></span><span id="status-text">Se conectează…</span></div>
+    </header>
+
+    <main class="grid">
+      <section class="kpis">
+        <div class="kpi"><div class="kpi-label">Fani înscriși</div><div class="kpi-value" id="k-users">–</div></div>
+        <div class="kpi"><div class="kpi-label">Momente în fondul comun</div><div class="kpi-value" id="k-media">–</div></div>
+        <div class="kpi accent"><div class="kpi-label">Aftermovie-uri create</div><div class="kpi-value" id="k-clips">–</div></div>
+        <div class="kpi magenta"><div class="kpi-label">Distribuite</div><div class="kpi-value" id="k-shared">–</div><div class="kpi-note" id="k-shared-rate"></div></div>
+      </section>
+
+      <section class="card songs">
+        <h2>Aftermovie-uri pe piesă</h2>
+        <div class="legend"><span class="sw neon"></span>create <span class="sw magenta"></span>distribuite</div>
+        <div class="bars" id="by-song"></div>
+      </section>
+
+      <section class="card slots">
+        <h2>Pe momentul din program</h2>
+        <div class="legend"><span class="sw neon"></span>aftermovie-uri <span class="muted-inline">· momente urcate</span></div>
+        <div class="bars" id="by-slot"></div>
+      </section>
+
+      <section class="card push">
+        <h2>Mesaj pe telefoanele fanilor</h2>
+        <button class="btn-big" id="push-bis" type="button">Bisul începe în 2 minute. Filmează acum!</button>
+        <form class="push-form" id="push-form">
+          <input id="push-text" type="text" maxlength="140" placeholder="Sau scrie alt mesaj…" autocomplete="off" />
+          <button class="btn-outline" type="submit">Trimite</button>
+        </form>
+        <div class="push-result" id="push-result"></div>
+      </section>
+
+      <section class="card peak">
+        <h2>Vârful de energie</h2>
+        <div id="peak"></div>
+      </section>
+
+      <section class="card sponsors">
+        <h2>Sponsori văzuți în clipuri</h2>
+        <div id="sponsors"></div>
+      </section>
+    </main>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

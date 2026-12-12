@@ -1,0 +1,74 @@
+/* Jetoanele Peach Please, din docs/domain/peach-please-ecrane.md. Totul în vw/vh: pagina e pentru proiector. */
+:root {
+  --bg: #000000;
+  --surface: #1a1a1a;
+  --neon: #39ff14;
+  --magenta: #ff1fd1;
+  --text: #ffffff;
+  --muted: #a0a0a0;
+  --title: 'Anton', 'Archivo Black', Impact, sans-serif;
+  --body: 'Inter', system-ui, -apple-system, sans-serif;
+  --e: 0; /* energia 0–1, scrisă din JS la fiecare cadru */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--body); overflow: hidden; }
+body {
+  display: flex; flex-direction: column;
+  background:
+    radial-gradient(ellipse at 30% 75%, rgba(57, 255, 20, calc(0.04 + var(--e) * 0.16)), transparent 60%),
+    radial-gradient(ellipse at 30% 75%, rgba(255, 31, 209, calc(max(0, var(--e) - 0.6) * 0.5)), transparent 55%),
+    var(--bg);
+}
+
+.ticker { background: var(--neon); color: #000; overflow: hidden; white-space: nowrap; font-family: var(--title); font-size: 2.2vh; letter-spacing: 0.06em; padding: 0.7vh 0; flex: none; }
+.ticker-track { display: inline-block; animation: ticker 40s linear infinite; }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.stage { flex: 1; display: grid; grid-template-columns: 1fr minmax(0, 32vw); gap: 3vw; padding: 3vh 4vw 4vh; min-height: 0; }
+.left { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.right { display: flex; flex-direction: column; justify-content: space-between; gap: 3vh; min-height: 0; }
+
+.slot-kicker { font-family: var(--title); color: var(--magenta); font-size: 2.6vh; text-transform: uppercase; letter-spacing: 0.12em; }
+.slot-name { font-family: var(--title); font-size: 8vh; line-height: 1.02; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot-meta { color: var(--muted); font-size: 2.6vh; font-weight: 600; margin-top: 0.6vh; min-height: 3.2vh; }
+
+.meter { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.gauge { width: 100%; max-height: 100%; flex: 1; min-height: 0; overflow: visible; }
+.gauge-bg, .gauge-fg { fill: none; stroke-width: 34; stroke-linecap: round; }
+.gauge-bg { stroke: var(--surface); }
+.gauge-fg { stroke: url(#g); }
+
+.meter-readout { position: absolute; left: 0; right: 0; bottom: 8vh; text-align: center; pointer-events: none; }
+.meter-value { font-family: var(--title); font-size: 18vh; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 4vh rgba(57, 255, 20, calc(0.2 + var(--e) * 0.6)); }
+.meter-value .pct { font-size: 0.45em; color: var(--muted); margin-left: 0.1em; }
+.meter-label { font-family: var(--title); font-size: 3vh; text-transform: uppercase; letter-spacing: 0.1em; color: var(--neon); }
+.meter-label.hot { color: var(--magenta); }
+
+.eq { display: flex; gap: 0.6vw; align-items: flex-end; height: 5vh; width: 70%; flex: none; margin-top: 1.5vh; }
+.eq span { flex: 1; background: var(--neon); border-radius: 0.4vh; height: 8%; transform-origin: bottom; opacity: 0.85; }
+
+.phones { background: var(--surface); border-radius: 2.4vh; padding: 3vh 2.5vw; text-align: center; }
+.phones-value { font-family: var(--title); font-size: 16vh; line-height: 1; color: var(--neon); font-variant-numeric: tabular-nums; }
+.phones-label { font-family: var(--title); font-size: 3vh; text-transform: uppercase; letter-spacing: 0.08em; }
+
+.qr-card { background: var(--surface); border-radius: 2.4vh; padding: 3vh 2.5vw; display: flex; flex-direction: column; align-items: center; gap: 2vh; flex: 1; min-height: 0; justify-content: center; }
+#qr { width: min(34vh, 24vw) !important; height: min(34vh, 24vw) !important; background: #fff; border-radius: 1.6vh; padding: 1.4vh; box-shadow: 0 0 4vh rgba(57, 255, 20, 0.35); }
+.qr-text { text-align: center; }
+.qr-title { font-family: var(--title); font-size: 3.2vh; text-transform: uppercase; line-height: 1.1; }
+.qr-url { color: var(--neon); font-weight: 700; font-size: 2.8vh; margin-top: 0.6vh; }
+
+/* Mesajul de la tablou: bandă magenta jos */
+.push {
+  position: fixed; left: 0; right: 0; bottom: 0; background: var(--magenta); color: #000;
+  display: flex; align-items: center; gap: 2.5vw; padding: 2.4vh 4vw;
+  transform: translateY(110%); transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.push.show { transform: translateY(0); }
+.push[hidden] { display: flex; visibility: hidden; }
+.push.flash { animation: flash 0.9s ease-in-out 3; }
+@keyframes flash { 50% { background: var(--neon); } }
+.push-kicker { font-family: var(--title); font-size: 2.6vh; text-transform: uppercase; letter-spacing: 0.12em; border: 0.3vh solid #000; border-radius: 1vh; padding: 0.4vh 1vw; flex: none; }
+.push-text { font-family: var(--title); font-size: 6vh; line-height: 1.05; text-transform: uppercase; }
+
+.offline { position: fixed; top: 5vh; right: 2vw; background: var(--surface); color: var(--muted); font-size: 1.8vh; padding: 0.6vh 1vw; border-radius: 1vh; }
