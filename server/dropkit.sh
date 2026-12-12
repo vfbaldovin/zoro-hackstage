@@ -5,7 +5,7 @@
 set -euo pipefail
 DK=${DROPKIT_DIR:-/workspace/dropkit/server}
 [ -f "$DK/server.mjs" ] || { echo "DropKit lipsește din $DK"; exit 0; }
-pkill -f "node server.mjs" || true
+pkill -f "^node server.mjs" || true
 sleep 0.5
 cd "$DK"
 mkdir -p gen logs

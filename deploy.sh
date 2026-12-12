@@ -54,4 +54,4 @@ else
 fi
 
 # serverul DropKit (Node), dacă nu rulează deja
-pgrep -f "node server.mjs" >/dev/null || bash ./dropkit.sh
+pgrep -f "^node server.mjs" >/dev/null || bash ./dropkit.sh
