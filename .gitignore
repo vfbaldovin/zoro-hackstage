@@ -1,0 +1,38 @@
+# Date cu oameni: nu intră niciodată în repo
+data/
+uploads/
+media/
+selfies/
+*.mp4
+*.mov
+*.mkv
+*.jpg
+*.jpeg
+*.png
+*.heic
+!app/assets/**
+
+# Modele descărcate
+models/
+*.onnx
+*.pt
+*.safetensors
+
+# Chei și setări locale
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Sistem
+.DS_Store
