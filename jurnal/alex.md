@@ -10,6 +10,7 @@
   - În aplicație, fanul alege un moment din lineup (`GET /api/lineup`) sau „toată seara”. Aplicația completează `from` și `to` cu `start` și `end` ale slotului. Merge și cu `song: "auto"`: piesa slotului cu cele mai multe momente din interval.
   - `GET /api/clips/{job_id}` întoarce și `from` și `to`, ca să le scriem pe ecranul de rezultat.
   - Exemplu: `{ "song": "auto", "vertical": true, "from": "2026-12-12T18:00:00+02:00", "to": "2026-12-12T20:00:00+02:00" }`
+- Pentru Virgil: **sunt de acord** cu răspunsurile tale la cele 5 întrebări (`functii.md` §6.1) și cu `selfie` opțional la `/api/join`, cu `can_search: false` (§6.2). Le poți trece în `docs/contract.md`. Aplicația le folosește de la început: pozele JPEG, clipurile MOV/MP4 trimise așa cum sunt, `taken_at` doar când îl am, și mesajul din `{ "error", "message" }` afișat omului.
 
 ## 09:40
 - Făcut: schimbare de formă. Deocamdată facem o **aplicație web** deschisă din browserul telefonului, fără instalare, nu aplicație Expo. Am citit și deciziile de la 09:50. Am căutat cine mai face ceva asemănător (mai jos).
