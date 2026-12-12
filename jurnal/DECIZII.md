@@ -4,6 +4,16 @@ Cea mai nouă sus. O decizie se schimbă doar printr-o intrare nouă, nu prin ș
 
 Cunoștințele comune (concurență, de ce facem asta, funcții) stau în `docs/domain/`. Citiți-le înainte de pitch.
 
+## 12 dec., 10:30 · Peach Please, integrare, Cheers Cam, colțul foto
+
+- **Integrarea e povestea produsului:** modulul nostru web e un tab „Aftermovie” în aplicația festivalului și merge și singur, din QR. Arhitectura e în `docs/domain/integrare.md`, ideile în `docs/domain/idei-integrare.md`.
+- **„Peach Please”:** facem demo-ul într-o machetă-parodie a aplicației Beach, Please!, cu aceeași structură de ecrane. Juriul a spus verbal că e ok. Virgil cere confirmarea și în scris (un mesaj e de ajuns) și o păstrăm.
+- **Cum o refacem:** după capturile de ecran ale aplicației, nu după codul ei. Nu decompilăm aplicația și nu luăm fișiere din ea; desenăm noi, cu stilul ei.
+- **Macheta rulează la ruta `/host`** și deschide modulul nostru adevărat. Legătura dintre ele e reală; notificările, traseul și brățara sunt simulate și spunem asta pe scenă.
+- **Cheers Cam intră în build, ca funcție secundară:** cameră fixă la „bar”, pornită de fan cu QR, 10 secunde de „noroc!”, momentul intră în aftermovie. Fără date despre ce a cumpărat.
+- **Colțul foto intră în build, ca funcție secundară:** colțul nostru din sală, cu lumină, e sursa principală de material bun pentru recunoaștere la demo.
+- **Ce construim din idei-integrare:** „bisul în 2 minute, filmează acum” din tabloul casei de discuri; fanul alege piesa; contor pe piesă; „ai stat 42 de minute la concertul X”; „Fan #” din check-in.
+
 ## 12 dec., 10:05 · selfie și minori
 
 - **Selfie-ul în stil Face ID:** cerc pe ecran, întorci capul stânga–dreapta, se umple un inel, animație de final. Serverul păstrează 3–5 amprente pe om (centru, stânga, dreapta) și potrivește după cea mai mare asemănare. Prag de pornire 0,38–0,40, se reglează pe fețele noastre. Pe web: MediaPipe Face Landmarker în browser. Pe Expo: poze automate, unghiul calculat pe server. Detalii în `docs/domain/selfie.md`.
