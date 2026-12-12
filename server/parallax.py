@@ -27,12 +27,12 @@ import numpy as np
 MODEL_ID = "depth-anything/Depth-Anything-V2-Small-hf"
 
 # amplitudinile mișcării (fracțiuni din lățimea cadrului final)
-PAN = 0.025        # translația globală a camerei pe tot clipul
-PARALLAX = 0.030   # diferența de deplasare între cel mai apropiat și cel mai depărtat plan
-PUSH = 0.05        # cât se apropie camera (zoom) pe tot clipul
-PUSH_SIDE = 0.035  # apropierea care însoțește un travling stânga/dreapta
-DOLLY_PAR = 0.035  # paralaxa radială pentru in/out (prim-planul crește mai mult decât fundalul)
-MARGIN = 0.05      # margine păstrată în jurul cadrului pentru mișcare (din lățime/înălțime)
+PAN = 0.060        # translația globală a camerei pe tot clipul
+PARALLAX = 0.075   # diferența de deplasare între cel mai apropiat și cel mai depărtat plan
+PUSH = 0.11        # cât se apropie camera (zoom) pe tot clipul
+PUSH_SIDE = 0.075  # apropierea care însoțește un travling stânga/dreapta
+DOLLY_PAR = 0.075  # paralaxa radială pentru in/out (prim-planul crește mai mult decât fundalul)
+MARGIN = 0.11      # margine păstrată în jurul cadrului pentru mișcare (din lățime/înălțime)
 
 _depth_pipe = None
 _lock = threading.Lock()
