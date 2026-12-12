@@ -2,6 +2,14 @@
 
 Suntem la 12:20 și nimeni n-a scris cod încă. Avem cam 9 ore și jumătate. Planul e făcut ca să nu ne așteptăm unii pe alții: fiecare are folderul lui, contractul (`docs/contract.md` v2) e granița, iar până la integrare fiecare lucrează pe răspunsuri false.
 
+## 0a. Schimbări de la 12:50 (au prioritate față de 0)
+
+- **Fețe:** InsightFace `buffalo_l` (SCRFD-10G + ArcFace R50) e modelul principal, nu YuNet + SFace. Pe 4K: `det_size` 1280 pe cadre micșorate la 1920, plus 2×2 bucăți pe cadrele largi. Pe video: 5 cadre/s, urmărire cu ByteTrack (`supervision`), câte un șablon pe față din cele mai bune 5 cadre, prag de pornire 0,40. AdaFace IR-101 doar dacă testul arată fețe mici ratate. Detalii: `docs/domain/fete-si-server.md`.
+- **Server cu placă video:** RunPod Secure Cloud, un L40S de 48 GB într-o regiune UE, cam 1,09 $/oră (vreo 205 $ pe 7 zile). Îl închiriază Virgil. Mac-ul rămâne rezervă.
+- **Date de demo:** filmarea de la nunta Alinei și a lui Alex, cu acordul lor. Doar ei doi sunt căutați; invitații nu sunt identificați și nu se păstrează nimic despre ei. Pozele sunt la Robert, video-urile pe Drive.
+- **Aplicații native:** Peach Please devine aplicație Expo pentru iPhone și Android (merge și pe Mac-urile M). Tab-ul Aftermovie deschide modulul web al lui Alex. Aplicația adaugă ce nu poate web-ul: propune singură pozele și clipurile de azi din galerie, locația reală, notificări. O face Robert; Virgil o instalează pe iPhone cu contul Apple al echipei.
+- **Domeniu:** `peachplease.com` (dacă e liber) prin Cloudflare.
+
 ## 0. Uneltele alese (12:30, din `docs/domain/stack-final.md` și `docs/domain/ux.md`)
 
 **Virgil · server**
