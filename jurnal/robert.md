@@ -1,5 +1,9 @@
 # Jurnal · Robert (modul live cu senzori, hartă, tabloul casei de discuri)
 
+## 15:51
+
+- Încep deploy-ul RunPod pe ultimul `main`, la cererea lui Robert. Indexarea raportează zero fișiere în coadă înainte de deploy.
+
 ## 15:38
 
 - În Aftermovie am adăugat un selector reutilizabil de efecte: decor, scenă, accesorii și transformări. Alege un singur efect per montaj, cu opțiune separată pentru poze vii. Efectul ales folosește contractul Magic deja implementat de Virgil.
