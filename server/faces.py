@@ -73,6 +73,12 @@ def detect(img: np.ndarray) -> list[Face]:
 
 def enroll_embedding(img: np.ndarray) -> tuple[np.ndarray | None, str]:
     """Selfie → o amprentă. Refuză dacă nu e exact o față clară."""
+    # Detectorul e reglat pentru fețe mici din filmări (det_size 1280). Într-un selfie fața
+    # umple cadrul și e ratată, deci micșorăm selfie-ul la cel mult 640 px.
+    h, w = img.shape[:2]
+    s = 640 / max(h, w)
+    if s < 1:
+        img = cv2.resize(img, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA)
     faces = [f for f in detect(img) if f.score > 0.6]
     if not faces:
         return None, "no_face"
