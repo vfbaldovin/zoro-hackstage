@@ -1,17 +1,17 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
-## 19:15
+## 18:27
 - Deploy acum: **https://peach-please.ro/ e aplicația unificată** (pagina DropKit din iOS, cu modulul aftermovie), copiată în `/workspace/dropkit/web`. Pagina de prezentare s-a mutat la `/despre/`. `/app`, `/dashboard`, `/screen`, `/files` și API-ul rămân la fel. Fără folderul DropKit revine pagina de prezentare la `/`.
 - Nu servim `sw.js`-ul DropKit: interceptează tot domeniul, iar pe iPhone poate strica redarea clipurilor (cereri `Range`).
 - Pentru Robert: când schimbi pagina, ea trebuie copiată din nou pe server (`rsync ios/Dropkit/WebApp/ → /workspace/dropkit/web/`), RunPod nu poate clona repo-ul privat.
 
-## 19:05
+## 18:26
 - Făcut: **aftermovie-ul Peach Please e în DropKit** (`roblanc/dropkit`, `main`, `ios/Dropkit/WebApp/static/peach.js` + `peach.css`, două rânduri în `index.html`). Pe Home e cardul „Aftermovie-ul tău de la HACKSTAGE” (sau `?aftermovie` în link): selfie + acord → `/api/join`, pozele de azi → `/api/media` cu progres, clipul → `/api/clips` cu momentele găsite, video cu eticheta AI, Distribuie / Salvează / Alt montaj, „Șterge-mi datele”. Doar stilul și clasele DropKit, merge în tema întunecată și deschisă.
 - Testat pe serverul real, în browser: înscriere (Fan #0017), urcare, clip → „nu te-am găsit” (fața de test nu e în fond), ștergere (204, serverul a revenit la 3 oameni). Ecranul cu videoul gata nu l-am văzut încă cu un clip adevărat.
 - Pentru Robert: fă build iOS din `main` (fișierele noi intră singure, `WebApp` e folder). Modulul vorbește direct cu `https://peach-please.ro` (proxy-ul local din aplicație nu trimite `Authorization` și taie la 16 MB). Copiile din `server/` și `android/` nu au încă modulul. Butonul „Fă-ți kitul de creator” duce deocamdată doar la Home; legătura reală cu kitul (clipul ca piesă de lansare) e a ta.
 - Blocat: nimic.
 
-## 18:30
+## 18:17
 - Schimbare de plan: Peach Please și DropKit devin o singură aplicație, cu UI-ul DropKit, totul pe peach-please.ro.
 - Făcut: **serverul DropKit rulează pe RunPod** lângă API-ul nostru (`server/dropkit.sh`, Node pe 127.0.0.1:8787, codul în `/workspace/dropkit/server`). FastAPI îi trimite rutele `/api/{kit,gen,job,idea,voice-song,beat,site,beats,engine,hum-engine}`, `/gen/*` și `/s/*` (`server/dropkit_proxy.py`). Fac deploy acum.
 - Pentru Robert: în aplicația iOS pune serverul la distanță pe `https://peach-please.ro` în loc de tunelul Cloudflare; `/api/*` și `/gen/*` merg de acolo la ambele servere. Pune pe RunPod (în `/workspace/admin.env`) cheile Gemini și ElevenLabs, dacă vrei coperți și muzică; textele merg deja cu Claude. Atenție: Gemini la tine merge prin Chrome (`CDP_URL`), deci pe server nu merge așa.
