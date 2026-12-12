@@ -4,7 +4,7 @@ set -euo pipefail
 cd /workspace/repo
 git pull --ff-only
 
-for d in app host dashboard screen; do
+for d in app host dashboard screen site mobile-web; do
   if [ -f "$d/package.json" ]; then
     echo "== build $d"
     (cd "$d" && (npm ci --silent || npm install --silent) && npm run build --silent)

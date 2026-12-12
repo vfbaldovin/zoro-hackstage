@@ -693,3 +693,21 @@ for route, folder in (("app", "app"), ("host", "host"), ("dashboard", "dashboard
     dist = REPO / folder / "dist"
     if dist.exists():
         app.mount(f"/{route}", StaticFiles(directory=dist, html=True), name=route)
+
+
+# exemplele și comparația modelelor AI stau în data/ (nu se pierd la build); pagina le citește la rulare
+@app.get("/examples.json")
+def examples_json():
+    p = DATA / "examples.json"
+    return JSONResponse(json.loads(p.read_text()) if p.exists() else [])
+
+
+@app.get("/bakeoff.json")
+def bakeoff_json():
+    p = DATA / "bakeoff.json"
+    return JSONResponse(json.loads(p.read_text()) if p.exists() else {"pairs": []})
+
+
+SITE = REPO / "site" / "dist"
+if SITE.exists():
+    app.mount("/", StaticFiles(directory=SITE, html=True), name="site")
