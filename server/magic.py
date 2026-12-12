@@ -98,7 +98,7 @@ def vfx_moment(m: dict, prompt: str, cache: Path) -> dict:
             # Aleph primește cel mult ~5 MB: 4 s la 1280×720, fără sunet
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.2f}", "-i", m["path"], "-t", "4",
                             "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2",
-                            "-an", "-c:v", "libx264", "-crf", "26", "-preset", "veryfast", "-pix_fmt", "yuv420p", str(shot)],
+                            "-r", "24", "-an", "-c:v", "libx264", "-crf", "26", "-preset", "veryfast", "-pix_fmt", "yuv420p", str(shot)],
                            check=True)
             edit_afterclip.edit(shot, prompt, out)
     sx, sy = 1280 / m["w"], 720 / m["h"]
