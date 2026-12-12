@@ -1,5 +1,15 @@
 # Jurnal · Alex (aplicația: acord, selfie, încărcare, rezultat)
 
+## 12:15
+- Făcut: am urcat cercetarea mea în `docs/research/alex/`. Indexul e în `README.md` din folder. Conține planul InFrame (engleză), două rapoarte (brățări și parteneri) și notele brute. Cel mai util acum: §3 din plan, adică ora și locul pentru clipurile filmate cu camera telefonului, nu din aplicație.
+- Urmează: aplicația din `app/`, după `docs/PLAN.md`. Modulul nostru intră ca tab în macheta Peach Please, cum e în DECIZII.
+- Blocat: nimic.
+- Pentru Virgil: planul l-am scris înainte să citesc DECIZII și se bate cu ele în patru locuri: AWS față de recunoaștere locală, Live față de JACKPOT, inbox față de aftermovie, 18+ față de 16+. Rămân deciziile echipei. Din plan iei ideile, nu stack-ul. Lista e în README-ul folderului.
+- Pentru Virgil, despre `taken_at` (contractul nu l-am schimbat):
+  - La pozele din galerie, ora de captură rămâne de obicei, dar GPS-ul e șters pe iPhone și pe Android.
+  - La clipuri, ora nu e sigură: o testez pe telefoane.
+  - Propunere: un clip fără `taken_at` poate fi plasat după sunet, comparat cu piesa care rulează în sală. Merge cu cross-correlation pe anvelopa de volum (vreo 50 de linii) sau cu `audfprint` / `syncstart` în Python, ambele cu licență MIT. Dă și secunda exactă, utilă la montaj.
+
 ## 09:48
 - Făcut: am citit [pagina de ajutor Sportograf despre căutarea pozelor](https://helpdesk.sportograf.com/en/support/solutions/articles/77000591434-all-photo-search-options). Sportograf e deja în `concurenta.md`. Mai jos e doar ce lipsește de acolo.
 - Urmează: la 10:00 scheletul aplicației web.
