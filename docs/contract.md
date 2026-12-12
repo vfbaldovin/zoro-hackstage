@@ -1,82 +1,126 @@
-# Contractul dintre aplicație și server
+# Contractul dintre front-end-uri și server · v2
 
-Propunere de pornire. O confirmăm toți trei înainte de 10:30, apoi orice schimbare se anunță în jurnal.
+**v2, 12 dec., 12:20.** Strânge ce am acceptat în jurnal: răspunsurile din `docs/domain/functii.md` §6, propunerea `from`/`to` a lui Alex, lineup, live, selfie din mai multe unghiuri, Cheers Cam. Orice schimbare de aici încolo se anunță în jurnal, înainte de commit.
 
-Adresa serverului: un singur loc în aplicație, o constantă `API_URL`.
+## 0. Reguli generale
 
-## 1. Înscriere: acord și selfie
+- **O singură adresă.** Serverul FastAPI servește și API-ul, și paginile: `/app` (modulul fanului, Alex), `/host` (macheta Peach Please, Robert), `/dashboard` și `/screen` (Robert). Fără CORS. Un singur tunel HTTPS pentru demo.
+- **Autentificare:** `Authorization: Bearer <token>` la tot ce ține de un om. Paginile publice (`/api/lineup`, `/api/live`, `/api/stats`) nu cer token.
+- **Ore:** ISO 8601 cu fus orar, de exemplu `2026-12-12T18:00:00+02:00`.
+- **Erori:** mereu `{ "error": "cod_scurt", "message": "text în română pentru om" }`. Coduri: 400 `bad_request`, 401 `bad_token`, 403 `no_consent`, 404 `not_found`, 413 `too_large`, 415 `bad_type`, 422 `no_face` / `many_faces` (doar la selfie), 500 `server_error`. Front-end-ul arată `message`.
+- **Mod fals:** fiecare front-end are un comutator `MOCK` care întoarce exact formele de mai jos, ca să nu aștepte serverul.
+
+## 1. Înscriere
 
 `POST /api/join` (multipart)
 
 | Câmp | Tip | Note |
 |---|---|---|
-| `event` | text | codul evenimentului, de exemplu `hackstage` |
+| `event` | text | `hackstage` |
 | `name` | text | prenume, apare pe clip |
-| `consent` | `true` | fără el serverul refuză |
-| `selfie` | fișier JPEG | micșorat pe telefon la cel mult 1280 px |
+| `age_band` | `18+` \| `16-17` \| `14-15` | declarat de om; la demo doar `18+` |
+| `consent` | `true` | obligatoriu doar dacă trimite `selfie` |
+| `selfie` | JPEG, opțional | maxim 1280 px; fără el omul doar urcă |
 
-Răspuns: `{ "user_id": "u_ab12", "token": "…" }`
+Răspuns: `{ "user_id": "u_ab12", "token": "…", "fan_number": 42, "can_search": true }`
 
-Tokenul merge apoi în antetul `Authorization: Bearer …` la toate cererile.
-
-## 2. Încărcare de poze și clipuri
-
-`POST /api/media` (multipart, un fișier pe cerere)
+`POST /api/join/frame` (multipart, cu token) · cadre în plus pentru selfie-ul din mai multe unghiuri
 
 | Câmp | Tip | Note |
 |---|---|---|
-| `file` | JPEG sau MP4 | clipuri de cel mult 60 s |
-| `taken_at` | ISO 8601 | ora la care a fost făcut, din galerie |
-| `lat`, `lon` | număr | opțional, dacă telefonul le dă |
+| `frame` | JPEG | maxim 640 px |
+| `angle` | `center` \| `left` \| `right` \| `up` \| `down` | dat de MediaPipe pe telefon |
+
+Răspuns: `{ "accepted": true, "angles_done": ["center", "left"], "complete": false }`. La `complete: true` (centru + stânga + dreapta) omul e gata de căutat. Selfie-ul simplu din `/api/join` contează ca `center`.
+
+## 2. Încărcare în fondul comun
+
+`POST /api/media` (multipart, un fișier pe cerere, cu token)
+
+| Câmp | Tip | Note |
+|---|---|---|
+| `file` | `image/jpeg`, `video/mp4`, `video/quicktime` | pozele JPEG (maxim 1920 px); clipurile așa cum sunt, maxim 60 s și 200 MB |
+| `taken_at` | ISO 8601, opțional | lipsă → serverul îl ia din EXIF / ffprobe / ora primirii |
+| `lat`, `lon` | număr, opțional | |
+| `source` | `fan` \| `photo_corner` \| `cheers_cam` | implicit `fan` |
 
 Răspuns: `{ "media_id": "m_91", "status": "queued" }`
 
-## 3. Date din senzori (modul live)
+`GET /api/media/{media_id}` → `{ "status": "queued | indexed | error", "faces": 3, "taken_at": "…", "time_source": "phone | file | upload" }`
 
-`POST /api/sensors` (JSON)
+## 3. Cheers Cam
+
+`POST /api/cheers` (cu token) → `{ "t": "…" }` · fanul a scanat QR-ul de la „bar”. Serverul ia din clipurile `cheers_cam` cele 10 secunde de după `t` și le leagă de om, chiar fără potrivire de față.
+
+Răspuns: `{ "ok": true, "window": { "from": "…", "to": "…" } }`
+
+## 4. Senzori
+
+`POST /api/sensors` (JSON, cu token), pachete la 2 s cât e deschis ecranul live
 
 ```json
-{
-  "samples": [
-    { "t": "2026-12-12T11:02:05Z", "db": -22.5, "motion": 0.31, "lat": 44.47, "lon": 26.06 }
-  ]
-}
+{ "samples": [ { "t": "2026-12-12T11:02:05+02:00", "level": 0.62, "motion": 0.31, "lat": 44.47, "lon": 26.06 } ] }
 ```
 
-`db` este nivelul de zgomot dat de telefon, `motion` este mărimea accelerației fără gravitație. Se trimit în pachete, o dată la 10 secunde.
+`level` e nivelul relativ al microfonului, 0–1 (nu dB reali). `motion` e accelerația fără gravitație. `lat`/`lon` opționale.
 
-## 4. Cererea de aftermovie
+`GET /api/live` (public) → `{ "energy": 0.72, "phones": 14, "peak": { "t": "…", "slot": "Deschiderea" } }`
 
-`POST /api/clips` (JSON): `{ "song": "demo", "vertical": true }`
+## 5. Lineup
 
-Răspuns: `{ "job_id": "j_7" }`
+`GET /api/lineup` (public) → `[ { "slot": "Trecerea juriului", "stage": "Masa Zoro", "start": "…", "end": "…", "song": "demo" } ]`
 
-`GET /api/clips/{job_id}`
+La demo, lineup-ul e programul hackathonului. Fișierul stă în `server/lineup.json`.
+
+## 6. Aftermovie
+
+`POST /api/clips` (JSON, cu token)
+
+```json
+{ "song": "auto", "vertical": true, "from": "2026-12-12T18:00:00+02:00", "to": "2026-12-12T20:00:00+02:00", "exclude_faces": [] }
+```
+
+`song: "auto"` = piesa slotului cu cele mai multe momente. `from`/`to` lipsă = toată ziua. Răspuns: `{ "job_id": "j_7" }`
+
+`GET /api/clips/{job_id}` (front-end-ul întreabă la 2 s)
 
 ```json
 {
   "status": "queued | working | done | no_match | error",
   "progress": 0.6,
-  "moments_found": 7,
-  "video_url": "/files/j_7.mp4",
+  "pending_media": 0,
+  "song": "demo",
+  "from": "…", "to": "…",
+  "video_url": "/files/j_7_k3f9x2.mp4",
+  "end_card": { "label": "Motorul ringului", "fan_number": 42, "stats": ["7 momente", "3 filmate de alții"] },
   "moments": [
-    { "media_id": "m_91", "taken_at": "…", "lat": 44.47, "lon": 26.06, "by_me": false }
+    { "media_id": "m_91", "taken_at": "…", "time_source": "phone", "slot": "Trecerea juriului", "stage": "Masa Zoro", "by_me": false, "source": "fan", "angles": [] }
   ]
 }
 ```
 
-Aplicația întreabă o dată la 2 secunde până când `status` e `done`, `no_match` sau `error`.
+`video_url` se descarcă fără token, are nume greu de ghicit și dispare la `DELETE /api/me`. Clipul poartă eticheta „Montaj realizat automat cu AI din imagini reale”.
 
-## 5. Harta și graficul serii
+`GET /api/clips/{job_id}/faces` → `[ { "face_id": "f_12", "url": "/files/f_12_x9.jpg" } ]` · pentru „Ești tu?”; fețele respinse merg în `exclude_faces` la o cerere nouă.
 
-`GET /api/me/night` → `{ "points": [ { "t": "…", "lat": …, "lon": …, "kind": "photo | video | sensor" } ], "energy": [ { "t": "…", "value": 0.8 } ], "peak": { "t": "…", "label": "Cel mai tare moment" } }`
+`POST /api/clips/{job_id}/shared` → 204 · omul a apăsat pe distribuire.
 
-## 6. Ștergerea datelor
+## 7. Ștergerea datelor
 
-`DELETE /api/me` → șterge selfie-ul, datele din senzori și tot ce a urcat omul.
+`DELETE /api/me` → 204. Șterge selfie-ul, amprentele, senzorii, fișierele omului și clipurile lui. Tokenul nu mai merge.
 
-## 7. Tabloul casei de discuri
+## 8. Tabloul casei de discuri
 
-`GET /api/stats` → `{ "event": "hackstage", "users": 12, "media": 240, "clips_created": 9, "clips_shared": 4, "by_song": [ { "song": "demo", "clips": 9 } ] }`
+`GET /api/stats` (public)
 
-`POST /api/clips/{job_id}/shared` → aplicația anunță că omul a apăsat pe distribuire.
+```json
+{
+  "event": "hackstage", "users": 12, "media": 240, "clips_created": 9, "clips_shared": 4,
+  "by_song": [ { "song": "demo", "clips": 9, "shared": 4 } ],
+  "by_slot": [ { "slot": "Trecerea juriului", "clips": 5, "media": 80 } ],
+  "sponsors": [ { "logo": "Sponsor A", "media": 31, "seconds": 74 } ],
+  "energy_peak": { "t": "…", "slot": "…" }
+}
+```
+
+`POST /api/push` (fără token la demo, doar din tablou) → `{ "text": "Bisul începe în 2 minute. Filmează acum!" }` · ecranele `/app` și `/host` deschise îl afișează la următoarea întrebare a lui `/api/live`, unde apare ca `push: { "text", "t" }`.

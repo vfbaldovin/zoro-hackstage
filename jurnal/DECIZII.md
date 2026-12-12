@@ -4,6 +4,13 @@ Cea mai nouă sus. O decizie se schimbă doar printr-o intrare nouă, nu prin ș
 
 Cunoștințele comune (concurență, de ce facem asta, funcții) stau în `docs/domain/`. Citiți-le înainte de pitch.
 
+## 12 dec., 12:20 · web, planul de lucru, contractul v2
+
+- **Web, nu Expo.** Modulul fanului e o aplicație web (`/app`), deschisă dintr-un QR sau din tab-ul Aftermovie al machetei Peach Please. Aplicația de telefon proprie rămâne în pitch.
+- **Planul de lucru în paralel** e în `docs/PLAN.md`: cine pe ce folder, ce merge la fiecare oră (A 14:00, B 15:00, C 16:30, D 18:00, înghețare 19:30), unde ne legăm și ce tăiem.
+- **Contractul v2** e în `docs/contract.md`: răspunsurile la întrebările lui Alex, `from`/`to`, `/api/join/frame` pentru selfie din unghiuri, Cheers Cam, lineup, live, push, tablou.
+- **Totul pe o singură adresă:** serverul lui Virgil servește API-ul și paginile `/app`, `/host`, `/dashboard`, `/screen`. Fără CORS, un singur tunel HTTPS.
+
 ## 12 dec., 10:30 · Peach Please, integrare, Cheers Cam, colțul foto
 
 - **Integrarea e povestea produsului:** modulul nostru web e un tab „Aftermovie” în aplicația festivalului și merge și singur, din QR. Arhitectura e în `docs/domain/integrare.md`, ideile în `docs/domain/idei-integrare.md`.
