@@ -1,5 +1,10 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
+## 19:15
+- Deploy acum: **https://peach-please.ro/ e aplicația unificată** (pagina DropKit din iOS, cu modulul aftermovie), copiată în `/workspace/dropkit/web`. Pagina de prezentare s-a mutat la `/despre/`. `/app`, `/dashboard`, `/screen`, `/files` și API-ul rămân la fel. Fără folderul DropKit revine pagina de prezentare la `/`.
+- Nu servim `sw.js`-ul DropKit: interceptează tot domeniul, iar pe iPhone poate strica redarea clipurilor (cereri `Range`).
+- Pentru Robert: când schimbi pagina, ea trebuie copiată din nou pe server (`rsync ios/Dropkit/WebApp/ → /workspace/dropkit/web/`), RunPod nu poate clona repo-ul privat.
+
 ## 19:05
 - Făcut: **aftermovie-ul Peach Please e în DropKit** (`roblanc/dropkit`, `main`, `ios/Dropkit/WebApp/static/peach.js` + `peach.css`, două rânduri în `index.html`). Pe Home e cardul „Aftermovie-ul tău de la HACKSTAGE” (sau `?aftermovie` în link): selfie + acord → `/api/join`, pozele de azi → `/api/media` cu progres, clipul → `/api/clips` cu momentele găsite, video cu eticheta AI, Distribuie / Salvează / Alt montaj, „Șterge-mi datele”. Doar stilul și clasele DropKit, merge în tema întunecată și deschisă.
 - Testat pe serverul real, în browser: înscriere (Fan #0017), urcare, clip → „nu te-am găsit” (fața de test nu e în fond), ștergere (204, serverul a revenit la 3 oameni). Ecranul cu videoul gata nu l-am văzut încă cu un clip adevărat.

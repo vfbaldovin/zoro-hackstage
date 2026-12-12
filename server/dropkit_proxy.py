@@ -47,3 +47,4 @@ for _name in _API:
 router.add_api_route("/api/job/{jid}", _forward, methods=["GET"], include_in_schema=False)
 router.add_api_route("/gen/{name}", _forward, methods=["GET"], include_in_schema=False)  # coperți, piese făcute
 router.add_api_route("/s/{sid}", _forward, methods=["GET"], include_in_schema=False)  # site-urile publicate
+router.add_api_route("/beats/{name}", _forward, methods=["GET"], include_in_schema=False)  # banca de beat-uri

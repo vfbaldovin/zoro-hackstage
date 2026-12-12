@@ -745,17 +745,26 @@ for route, folder in (("app", "app"), ("host", "host"), ("dashboard", "dashboard
 
 # exemplele și comparația modelelor AI stau în data/ (nu se pierd la build); pagina le citește la rulare
 @app.get("/examples.json")
+@app.get("/despre/examples.json")
 def examples_json():
     p = DATA / "examples.json"
     return JSONResponse(json.loads(p.read_text()) if p.exists() else [])
 
 
 @app.get("/bakeoff.json")
+@app.get("/despre/bakeoff.json")
 def bakeoff_json():
     p = DATA / "bakeoff.json"
     return JSONResponse(json.loads(p.read_text()) if p.exists() else {"pairs": []})
 
 
 SITE = REPO / "site" / "dist"
-if SITE.exists():
+# Aplicația unificată: pagina DropKit (cu modulul aftermovie) la rădăcină, pagina de prezentare la /despre.
+# Fără folderul DropKit revine pagina de prezentare la rădăcină.
+DROPKIT_WEB = Path(os.environ.get("DROPKIT_WEB", "/workspace/dropkit/web"))
+if (DROPKIT_WEB / "index.html").exists():
+    if SITE.exists():
+        app.mount("/despre", StaticFiles(directory=SITE, html=True), name="site")
+    app.mount("/", StaticFiles(directory=DROPKIT_WEB, html=True), name="dropkit")
+elif SITE.exists():
     app.mount("/", StaticFiles(directory=SITE, html=True), name="site")
