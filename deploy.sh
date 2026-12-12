@@ -45,7 +45,8 @@ if [ "$restart" = "1" ]; then
   sleep 1
   export VENC=nvenc FFMPEG_CUDA=1 FACE_VIDEO_FPS=${FACE_VIDEO_FPS:-3}
   if [ -f /workspace/admin.env ]; then set -a; . /workspace/admin.env; set +a; fi
-  nohup uvicorn main:app --host 0.0.0.0 --port 8000 --workers 1 >> /workspace/server.log 2>&1 &
+  # 9>&- : serverul nu moștenește lacătul (altfel îl ține cât trăiește și deploy-ul următor așteaptă la nesfârșit)
+  nohup uvicorn main:app --host 0.0.0.0 --port 8000 --workers 1 >> /workspace/server.log 2>&1 9>&- &
   for i in $(seq 1 30); do curl -sf localhost:8000/api/health >/dev/null && break; sleep 1; done
   echo "serverul a repornit: $(curl -s localhost:8000/api/health)"
 else
