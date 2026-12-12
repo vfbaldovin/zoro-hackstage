@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import secrets
 import subprocess
 import threading
@@ -26,13 +27,14 @@ from fastapi.staticfiles import StaticFiles
 import deck_link
 import dropkit_proxy
 import faces
+import logos
 import magic
 import montage
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 DATA = Path(os.environ.get("DATA_DIR", ROOT / "data"))
-for d in ("media", "people", "files", "song"):
+for d in ("media", "people", "files", "song", "logos"):
     (DATA / d).mkdir(parents=True, exist_ok=True)
 EVENT = os.environ.get("EVENT", "hackstage")
 TZ = timezone(timedelta(hours=2))
@@ -44,6 +46,9 @@ app.include_router(dropkit_proxy.router)  # /api/kit, /api/gen… merg la server
 
 index_pool = ThreadPoolExecutor(max_workers=int(os.environ.get("INDEX_WORKERS", "2")))
 render_pool = ThreadPoolExecutor(max_workers=int(os.environ.get("RENDER_WORKERS", "2")))
+# logo-urile sponsorilor: coadă separată, ca fețele (de care depinde aftermovie-ul) să nu aștepte după ele
+logo_pool = ThreadPoolExecutor(max_workers=int(os.environ.get("LOGO_WORKERS", "1")))
+LOGO_DIR = DATA / "logos"
 lock = threading.RLock()
 
 # ------------------------------------------------------------------ stare
@@ -82,6 +87,7 @@ def _resume_queue():
         if j.get("status") in ("queued", "working"):
             j["status"] = "queued"
             render_pool.submit(run_job, jid)
+    queue_logo_scans()
 
 
 class ApiError(HTTPException):
@@ -218,6 +224,136 @@ def index_media(mid: str, people: dict | None = None):
             m["status"] = "error"
             m["error"] = str(e)[:300]
             save()
+    if people is EMB and m.get("status") == "indexed":  # doar la prima indexare, nu la rescan-ul pentru un om nou
+        logo_pool.submit(scan_logos, mid)
+
+
+# ------------------------------------------------------------------ logo-urile sponsorilor (E6)
+
+LOGO_GEN = [0]  # crește la fiecare rezultat nou; expunerea din clipuri se recalculează atunci
+_EXPOSURE: dict[str, tuple[int, list[dict]]] = {}
+
+
+def scan_logos(mid: str, force: bool = False):
+    """Caută logo-urile din data/logos/ într-un fișier din fond. Fără logo-uri de referință nu face nimic."""
+    m = S["media"].get(mid)
+    refs = logos.load(LOGO_DIR)
+    if not m or m.get("status") != "indexed" or not refs:
+        return
+    sig = logos.signature(refs)
+    if not force and (m.get("logos") or {}).get("sig") == sig:
+        return
+    try:
+        res = logos.scan_media(m["kind"], m["path"], refs, int(m.get("w") or 0), int(m.get("h") or 0))
+        rec = {"sig": sig, "fps": res["fps"], "hits": res["hits"]}
+    except Exception as e:  # noqa: BLE001  (o eroare aici nu atinge fețele sau aftermovie-ul)
+        rec = {"sig": sig, "fps": logos.FPS_SCAN, "hits": [], "error": str(e)[:200]}
+    with lock:
+        if mid in S["media"]:
+            S["media"][mid]["logos"] = rec
+            LOGO_GEN[0] += 1
+            save()
+
+
+def queue_logo_scans(force: bool = False) -> int:
+    """Pune în coadă fișierele indexate care n-au fost căutate cu setul curent de logo-uri."""
+    refs = logos.load(LOGO_DIR)
+    if not refs:
+        return 0
+    sig = logos.signature(refs)
+    n = 0
+    for mid, m in list(S["media"].items()):
+        if m.get("status") == "indexed" and (force or (m.get("logos") or {}).get("sig") != sig):
+            logo_pool.submit(scan_logos, mid, force)
+            n += 1
+    return n
+
+
+def _media_of_segment(seg: dict) -> dict | None:
+    """face_id = f_<media_id>_<zecimi> (sau c_… la Cheers Cam); verificăm și numele fișierului."""
+    parts = (seg.get("face_id") or "").split("_")
+    m = S["media"].get("_".join(parts[1:-1])) if len(parts) > 2 else None
+    return m if m and Path(m["path"]).name == seg.get("src") else None
+
+
+def clip_exposure(job: dict) -> list[dict]:
+    """Cât s-a văzut fiecare logo în aftermovie-ul ăsta: [{logo, media_id, role, seconds, share_avg, zones, t_src}]."""
+    jid = job["job_id"]
+    cached = _EXPOSURE.get(jid)
+    if cached and cached[0] == LOGO_GEN[0]:
+        return cached[1]
+    recs = []
+    for seg in (job.get("render") or {}).get("segments", []):
+        m = _media_of_segment(seg)
+        if m and m.get("logos"):
+            for r in logos.segment_exposure(seg, m["logos"], m["kind"]):
+                recs.append({**r, "media_id": m["media_id"], "role": seg.get("role")})
+    _EXPOSURE[jid] = (LOGO_GEN[0], recs)
+    return recs
+
+
+def sponsor_stats() -> list[dict]:
+    """Tabloul sponsorilor. `media` și `seconds` sunt din fond (ca în contract); restul, din aftermovie-uri."""
+    agg: dict[str, dict] = {}
+
+    def row(name: str) -> dict:
+        return agg.setdefault(name, {"logo": name, "media": 0, "seconds": 0.0, "clips": 0, "clip_seconds": 0.0,
+                                     "shared_clips": 0, "shared_seconds": 0.0, "share_sum": 0.0, "share_max": 0.0,
+                                     "zones": Counter(), "roles": Counter(), "places": Counter(), "points": Counter()})
+
+    for r in logos.load(LOGO_DIR):
+        row(r.name)
+    for m in list(S["media"].values()):
+        for name, sec in logos.pool_seconds(m.get("logos"), m["kind"]).items():
+            r = row(name)
+            r["media"] += 1
+            r["seconds"] += sec
+    for j in list(S["jobs"].values()):
+        if j.get("status") != "done":
+            continue
+        per_logo = Counter()
+        for e in clip_exposure(j):
+            r, sec = row(e["logo"]), e["seconds"]
+            per_logo[e["logo"]] += sec
+            r["clip_seconds"] += sec
+            r["share_sum"] += e["share_avg"] * sec
+            r["share_max"] = max(r["share_max"], e["share_max"])
+            r["zones"].update(e["zones"])
+            r["roles"][e["role"]] += sec
+            m = S["media"].get(e["media_id"])
+            base = parse_dt(m["taken_at"]) if m else None
+            sl = slot_at(base + timedelta(seconds=e["t_src"])) if base else None
+            r["places"][(sl.get("stage"), sl.get("slot")) if sl else (None, None)] += sec
+            if m and m.get("lat") is not None and m.get("lon") is not None:
+                r["points"][(round(float(m["lat"]), 4), round(float(m["lon"]), 4))] += sec
+        for name, sec in per_logo.items():
+            agg[name]["clips"] += 1
+            if j.get("shared"):
+                agg[name]["shared_clips"] += 1
+                agg[name]["shared_seconds"] += sec
+    out = []
+    for r in agg.values():
+        cs = r["clip_seconds"]
+        out.append({"logo": r["logo"], "media": r["media"], "seconds": round(r["seconds"], 1),
+                    "clips": r["clips"], "clip_seconds": round(cs, 1),
+                    "shared_clips": r["shared_clips"], "shared_seconds": round(r["shared_seconds"], 1),
+                    "screen_share": round(r["share_sum"] / cs, 3) if cs else 0.0,
+                    "screen_share_max": round(r["share_max"], 3),
+                    "zones": [{"zone": z, "seconds": round(v, 1)} for z, v in r["zones"].most_common()],
+                    "roles": [{"role": k, "seconds": round(v, 1)} for k, v in r["roles"].most_common()],
+                    "places": [{"stage": st, "slot": sl, "seconds": round(v, 1)}
+                               for (st, sl), v in r["places"].most_common()],
+                    "points": [{"lat": la, "lon": lo, "seconds": round(v, 1)}
+                               for (la, lo), v in r["points"].most_common()]})
+    out.sort(key=lambda r: (-r["clip_seconds"], -r["seconds"], r["logo"]))
+    return out
+
+
+def _safe_sponsors() -> list[dict]:
+    try:  # tabloul nu are voie să cadă din cauza logo-urilor
+        return sponsor_stats()
+    except Exception:  # noqa: BLE001
+        return []
 
 
 def rescan_for(uid: str):
@@ -686,7 +822,7 @@ def stats():
             "clips_created": len(done), "clips_shared": sum(1 for j in done if j.get("shared")),
             "by_song": [{"song": s, "clips": n, "shared": shared_song[s]} for s, n in by_song.most_common()],
             "by_slot": [{"slot": s, "clips": by_slot_clips[s], "media": by_slot_media[s]} for s in slots],
-            "sponsors": S.get("sponsors", []), "energy_peak": S.get("energy_peak")}
+            "sponsors": _safe_sponsors(), "energy_peak": S.get("energy_peak")}
 
 
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
@@ -729,10 +865,43 @@ async def admin_ingest(req: Request, x_admin: str | None = Header(default=None))
     return {"media": ids, "count": len(ids)}
 
 
+@app.post("/api/admin/logos")
+async def admin_logo(name: str = Form(...), file: UploadFile = File(...), x_admin: str | None = Header(default=None)):
+    """Adaugă (sau înlocuiește) logo-ul unui sponsor și caută-l în tot fondul. La demo: doar logo-uri inventate."""
+    if not ADMIN_TOKEN or x_admin != ADMIN_TOKEN:
+        raise ApiError(401, "bad_token", "Doar pentru echipă.")
+    name = " ".join(name.split())[:40]
+    if not re.fullmatch(r"[\w][\w .\-]*", name):
+        raise ApiError(400, "bad_request", "Numele poate avea doar litere, cifre, spații, punct și cratimă.")
+    img = cv2.imdecode(np.frombuffer(await file.read(), np.uint8), cv2.IMREAD_UNCHANGED)  # păstrează transparența
+    if img is None:
+        raise ApiError(415, "bad_type", "Logo-ul nu a putut fi citit. Trimite un PNG sau JPEG.")
+    tmp = LOGO_DIR / f".nou_{rnd(3)}.png"  # fișierele cu punct nu sunt citite ca referințe
+    cv2.imwrite(str(tmp), img)
+    if logos._make_ref(tmp) is None:
+        tmp.unlink(missing_ok=True)
+        raise ApiError(422, "bad_request", "Logo-ul are prea puțin detaliu ca să-l putem recunoaște. Încearcă un desen mai bogat.")
+    for old in LOGO_DIR.glob(f"{name}.*"):
+        old.unlink(missing_ok=True)
+    tmp.replace(LOGO_DIR / f"{name}.png")
+    refs = logos.load(LOGO_DIR)
+    return {"logos": [r.name for r in refs], "queued": queue_logo_scans()}
+
+
+@app.post("/api/admin/logos/rescan")
+def admin_logos_rescan(x_admin: str | None = Header(default=None)):
+    """Caută din nou toate logo-urile în tot fondul (după ce s-au schimbat fișierele din data/logos/)."""
+    if not ADMIN_TOKEN or x_admin != ADMIN_TOKEN:
+        raise ApiError(401, "bad_token", "Doar pentru echipă.")
+    refs = logos.load(LOGO_DIR)
+    return {"logos": [r.name for r in refs], "queued": queue_logo_scans(force=True)}
+
+
 @app.get("/api/health")
 def health():
     return {"ok": True, "media": len(S["media"]), "people": len(EMB),
-            "queued": sum(1 for m in S["media"].values() if m["status"] == "queued")}
+            "queued": sum(1 for m in S["media"].values() if m["status"] == "queued"),
+            "logos": len(logos.load(LOGO_DIR))}
 
 
 # ------------------------------------------------------------------ pagini statice

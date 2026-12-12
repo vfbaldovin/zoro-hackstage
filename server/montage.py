@@ -898,10 +898,31 @@ def render(moments: list[dict], song_dir: Path, out_mp4: Path, poster: Path, end
         progress(1.0)
         return {"duration": round(total, 2), "song": song.get("file"), "timings": timings,
                 "segments": [{"role": it["role"], "t": round(cuts[i] / FPS, 2), "src": Path(it["m"]["path"]).name,
-                              "s": round(it["s"], 2), "trans_in": trans[i][0]} for i, it in enumerate(items)],
+                              "s": round(it["s"], 2), "trans_in": trans[i][0], **_view(it, i, cuts, trans)}
+                             for i, it in enumerate(items)],
                 "used": [it["m"] for it in items]}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _view(it: dict, i: int, cuts: list[int], trans: list[tuple]) -> dict:
+    """Ce s-a văzut din sursă în bucata i, pentru numărarea logo-urilor (logos.segment_exposure).
+
+    k0..k1 = cadrele bucății care nu se suprapun cu tranzițiile; crop = decupajul 9:16 în pixelii sursei,
+    la fiecare al 10-lea cadru (3 pe secundă) și pe ultimul. Doar numere simple, ca să intre în state.json.
+    """
+    try:  # doar statistici: o eroare aici nu are voie să strice clipul deja făcut
+        k0 = trans[i][1] // 2
+        crop = it.get("crop")
+        samples = []
+        if crop is not None and len(crop):
+            ks = sorted(set(range(0, len(crop), 10)) | {len(crop) - 1})
+            samples = [[int(k), *(int(round(float(v))) for v in crop[k])] for k in ks]
+        return {"face_id": it["m"].get("face_id"), "kind": it["m"]["kind"], "n": int(it["n"]),
+                "speed": float(it["speed"]), "k0": int(k0), "k1": int(k0 + cuts[i + 1] - cuts[i]),
+                "generated": bool(it.get("generated") or it["m"].get("generated")), "crop": samples}
+    except Exception:  # noqa: BLE001
+        return {}
 
 
 def face_thumb(path: str, kind: str, t: float, bbox, out: Path, size: int = 360):
