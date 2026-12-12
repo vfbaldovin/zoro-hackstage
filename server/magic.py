@@ -82,9 +82,14 @@ def animate_photo(m: dict, cache: Path) -> dict:
             }, str(part))
             part.rename(out)
     box = _fit_box(m["bbox"], m["w"], m["h"])
+    # Kling întoarce alte dimensiuni (de ex. 1920×1080) decât imaginea trimisă: scalăm bbox-ul
+    ow, oh, odur = _probe(out)
+    k = min(ow / CLIP_W, oh / CLIP_H)
+    qx, qy = (ow - CLIP_W * k) / 2, (oh - CLIP_H * k) / 2
+    box = [box[0] * k + qx, box[1] * k + qy, box[2] * k + qx, box[3] * k + qy]
     n = dict(m)
-    n.update(path=str(out), kind="video", t=1.5, w=CLIP_W, h=CLIP_H, bbox=box, duration=3.0,
-             track=[{"t": 0.3, "bbox": box}, {"t": 2.7, "bbox": box}], generated=True)
+    n.update(path=str(out), kind="video", t=odur / 2, w=ow, h=oh, bbox=box, duration=odur,
+             track=[{"t": 0.3, "bbox": box}, {"t": max(0.4, odur - 0.3), "bbox": box}], generated=True)
     return n
 
 
