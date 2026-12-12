@@ -1,11 +1,13 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
 import * as FileSystem from 'expo-file-system/legacy';
+import * as Linking from 'expo-linking';
 import * as MediaLibrary from 'expo-media-library/legacy';
 import * as Sharing from 'expo-sharing';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Alert, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Btn, Card, P, Title } from '@/components/ui';
 import { abs, api, ApiError, Clip, hhmm, Session } from '@/lib/api';
 import { C, F } from '@/lib/theme';
@@ -13,6 +15,16 @@ import { C, F } from '@/lib/theme';
 // aceleași texte ca eticheta arsă în clip de server (montage.py)
 const AI_LABEL = 'Montaj automat din imagini reale';
 const AI_LABEL_GENERATED = 'Conține secvențe generate cu AI';
+const DROPKIT_YELLOW = '#FFD60A';
+const DROPKIT_CREATOR_URL = 'dropkit://creator';
+
+async function openDropKit() {
+  try {
+    await Linking.openURL(DROPKIT_CREATOR_URL);
+  } catch {
+    Alert.alert('Nu am putut deschide DropKit', 'Instalează sau actualizează DropKit, apoi încearcă din nou.');
+  }
+}
 
 export function ClipView({ session, jobId, onBack, onAgain, magic }: {
   session: Session;
@@ -189,11 +201,28 @@ function Done({ clip, session, jobId, magic }: { clip: Clip; session: Session; j
         <Btn label="DISTRIBUIE" style={{ flex: 1 }} loading={busy === 'share'} onPress={share} />
         <Btn label="SALVEAZĂ" variant="outline" style={{ flex: 1 }} loading={busy === 'save'} onPress={save} />
       </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Ești și tu creator de conținut? Fă-ți primul kit de creator în DropKit."
+        onPress={openDropKit}
+        style={({ pressed }) => [s.creatorInvite, pressed && s.creatorInvitePressed]}
+      >
+        <View style={s.creatorCopy}>
+          <Text style={s.creatorTitle}>Ești și tu creator de conținut?</Text>
+          <Text style={s.creatorBody}>Fă-ți primul kit de creator în DropKit.</Text>
+        </View>
+        <Ionicons name="arrow-forward" size={22} color={C.bg} accessible={false} />
+      </Pressable>
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  creatorInvite: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: 14, minHeight: 64, borderRadius: 13, backgroundColor: DROPKIT_YELLOW },
+  creatorInvitePressed: { opacity: 0.84 },
+  creatorCopy: { flex: 1, gap: 4 },
+  creatorTitle: { fontFamily: F.heavy, color: C.bg, fontSize: 15 },
+  creatorBody: { fontFamily: F.body, color: '#302600', fontSize: 13 },
   h: { fontFamily: F.title, color: C.neon, fontSize: 16, marginBottom: 10, letterSpacing: 0.5 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   moment: { width: '31%' },

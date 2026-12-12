@@ -1,5 +1,12 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
+## 17:45
+- Făcut: **legătura Peach Please → DropKit**, după predarea lui Robert. Sub „DISTRIBUIE” și „SALVEAZĂ”, când aftermovie-ul e gata, apare butonul galben „Ești și tu creator de conținut?”, care deschide `dropkit://creator` (`mobile/src/components/aftermovie/ClipView.tsx`). Dacă DropKit nu e instalat, apare un mesaj. `tsc` trece.
+- Făcut: patch-ul pentru DropKit e pe `main` în `roblanc/dropkit`: schema `dropkit://` pe iOS și Android, tema întunecată la prima pornire.
+- Urmează: build Peach Please pe TestFlight (eu).
+- Pentru Robert: construiește DropKit din `main`-ul actualizat, instalează-l pe același iPhone cu noul Peach Please din TestFlight și testează: aftermovie gata → butonul galben → se deschide DropKit, în tema întunecată. Apăsarea cu ambele aplicații instalate n-a testat-o încă nimeni.
+- Blocat: nimic.
+
 ## 17:30
 - Făcut: **senzorii merg**: pagina de telefon `/screen/live/` („Aprinde ecranul mare”). Telefonul măsoară mișcarea (accelerometru) și cât de tare e în jur (doar volumul, sunetul nu pleacă de pe telefon) și trimite `/api/sensors` la 2 s. Arată două inele (sala și tu), telefoanele din sală, minutele în mișcare, „ai stat X min la <slot>”, bisul ca notificare iOS și butonul spre aftermovie. Folosește tokenul din `/app` dacă omul e înscris, altfel intră fără selfie. QR-ul de pe `/screen/` duce acum aici. Testat cap-coadă pe serverul real (utilizator de test șters).
 - Atenție: testul a lăsat vârful de energie la 80% („Trecerea juriului”, 17:28); îl resetează doar serverul (`S["energy_peak"]`).
