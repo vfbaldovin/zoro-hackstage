@@ -1,5 +1,10 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
+## 14:19
+- Făcut: în `docs/domain/recompense.md` am adăugat **skinurile Bronze / Silver / Gold**: merch în ediție limitată cu emblema festivalului pentru cei care au ajutat cei mai mulți oameni să își găsească fața în ce au urcat. Gold (locurile 1–3): maiou, șapcă, shorts și adidași aurii. Silver (4–20): maiou, șapcă, shorts. Bronze (21–100): maiou și șapcă. Minorii nu intră în clasament. Câmpul `rank` e propus în `GET /api/me/rewards`.
+- Urmează: nimic pe recompense până nu decidem ce intră în demo.
+- Blocat: nimic.
+
 ## 14:12
 - Făcut: **schema de recompense** e în `docs/domain/recompense.md`: punctele mari vin când un moment filmat de tine apare în aftermovie-ul altui fan care confirmă „Ești tu?” (+10), urcarea simplă aduce 1–2 puncte cu plafon; fără puncte pentru selfie sau acord. Niveluri (insigna „Cameraman de primul rând” la 30), scară de premii plătite de sponsor și label, reguli pentru minori, legea premiilor (10% peste 600 lei), API propus (`GET /api/me/rewards`). Contractul nu e schimbat.
 - Urmează: dacă o aprobăm, `GET /api/me/rewards` pe server (S), calculat din ce există deja.

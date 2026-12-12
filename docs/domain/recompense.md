@@ -14,6 +14,7 @@ Marcaj surse: [V] = pagină citită azi, [N] = neverificat (cunoștințe general
 - **Nu dăm puncte pentru selfie sau pentru acord.** Acordul pentru biometrie trebuie să fie liber; dacă îl plătim cu puncte, nu mai e (§4).
 - **Patru niveluri, cu insigne:** Spectator → **Cameraman de primul rând** → Regizorul mulțimii → Legenda scenei.
 - **Recompense în trepte:** întâi digitale (aftermovie HD, piesa la alegere, numele tău în genericul aftermovie-ului oficial), apoi avantaje care nu costă mult (acces anticipat la bilete), apoi fizice plătite de sponsor (credit pe brățara cashless, merch), plus o **tragere la sorți** pentru meet & greet.
+- **Trei „skinuri” de merch pentru cei mai utili fani: Bronze, Silver, Gold.** La finalul festivalului, cei care au ajutat cei mai mulți oameni să își găsească fața în ce au urcat ei primesc colecții de merch cu emblema festivalului (Beach, Please! sau Nibiru): **Gold** pentru locurile 1–3 (maiou, șapcă, shorts și **adidași aurii**), **Silver** pentru locurile 4–20 (maiou, șapcă, shorts argintii), **Bronze** pentru locurile 21–100 (maiou și șapcă bronz). Aceeași culoare apare și ca skin digital pe profil și pe cartonașul de final (§5).
 - **Cine plătește:** sponsorul de băuturi plătește creditul și merch-ul (în schimb are cartonașul de final și cifrele agregate), casa de discuri și festivalul dau meet & greet-ul și accesul anticipat, iar noi dăm recompensele digitale. Organizatorul legal al campaniei e festivalul sau sponsorul, nu noi.
 - **Minorii:** puncte și insigne doar private, fără clasamente, fără tragere la sorți pentru 14–15 ani fără părinte, fără nimic legat de alcool.
 - **Demo-ul din seara asta:** un contor de puncte, o insignă („Cameraman de primul rând”) și un card de sponsor în Wallet. Restul e pentru pitch.
@@ -77,7 +78,7 @@ Cum ar încerca cineva să adune puncte: aceeași poză de 50 de ori, rafale de 
    - **14–15 ani:** urcările lor sunt private implicit, deci rar ajută pe alții; nu primesc puncte din „ai ajutat pe cineva” decât dacă părintele le-a făcut publice. Fără tragere la sorți fără acordul părintelui. Fără clasament în orice caz.
    - Datele de vârstă vin din înscriere (`age_band`); „în caz de îndoială, tratăm ca minor”.
 5. **Nimic de tip joc de noroc.** Fără cutii cu premii surpriză, roți norocoase, puncte cumpărate, puncte de schimbat pe bani sau dat altcuiva. Tragerea la sorți e una, anunțată dinainte, cu participare gratuită (§5, §6). Punctele nu expiră în timpul festivalului ca să nu creeze grabă.
-6. **Clasamentul e opțional și doar pentru adulți:** pe poreclă, nu pe nume, pornit de om, și doar pe „oameni ajutați”, nu pe număr de urcări.
+6. **Clasamentul e doar pentru adulți:** el decide skinurile Bronze / Silver / Gold (§5). Fiecare își vede locul în privat; lista publică arată doar porecle, numai pentru cine a ales să apară. Clasamentul e doar pe „oameni ajutați”, nu pe număr de urcări și nu pe cât de des apari tu în materialele altora (ăsta ar răsplăti doar oamenii filmați insistent).
 7. **Sponsorul nu vede oameni.** Primește doar cifre agregate (câte credite s-au dat, câte au fost folosite), cu grupuri de minimum 20, ca la tablou (`minori.md` regula 6).
 
 ---
@@ -127,6 +128,25 @@ Insigne în plus, fără puncte: „Primul la bis” (prima încărcare validă 
 
 **De ce așa:** premii mici dese (HD, piesa, creditul) + un premiu mare (meet & greet), ca la Coachella. Primul pas e ieftin pentru toată lumea, iar ce costă bani e plătit de cine câștigă din conținut (sponsorul și casa de discuri).
 
+### Top 3 skinuri: Bronze, Silver, Gold
+
+Pe lângă scara pe praguri, cei mai utili fani ai festivalului primesc o colecție de merch în ediție limitată, cu emblema festivalului (Beach, Please! sau Nibiru; în macheta de demo, „Peach Please”). Clasamentul se face **doar după „oameni ajutați”**: câți fani diferiți și-au găsit fața în pozele și clipurile urcate de tine și au confirmat „Ești tu?”. Nu contează câte fișiere ai urcat și nici de câte ori apari tu în materialele altora.
+
+| Skin | Cine îl primește | Ce primește (merch fizic) | Skin digital | Cost estimat pe om [E] |
+|---|---|---|---|---|
+| 🥇 **Gold** | locurile 1–3 | maiou, șapcă, shorts și **adidași aurii** cu emblema, numerotate „1/3”, „2/3”, „3/3” | rama aurie pe profil și pe cartonașul de final, insigna „Gold · Beach, Please! 2027” | 900–1.500 lei (adidașii, colaborare cu un brand de încălțăminte) |
+| 🥈 **Silver** | locurile 4–20 | maiou, șapcă și shorts argintii cu emblema | rama argintie | 250–350 lei |
+| 🥉 **Bronze** | locurile 21–100 | maiou și șapcă bronz cu emblema | rama bronz | 100–150 lei |
+
+- **Ediție limitată, care nu se vinde.** Colecțiile Gold, Silver și Bronze nu se găsesc la standul de merch: le are doar cine le-a câștigat. Asta le face să valoreze ceva în fața prietenilor, fără să coste mult. Adidașii Gold sunt piesa de pitch: 3 perechi pe ediție.
+- **Cine plătește [E]:** un brand de îmbrăcăminte sau de încălțăminte (colaborare co-brand cu festivalul) sau sponsorul principal. Bugetul pentru o ediție: 3 × ~1.200 + 17 × ~300 + 80 × ~125 ≈ **18.700 lei**, mai puțin decât creditul pentru nivelul 3. Brandul primește în schimb siglă pe colecție și pe cartonașele de final ale câștigătorilor.
+- **Când se calculează:** clasamentul se închide la 2 ore după ultimul set (ca să intre aftermovie-urile din ultima seară), câștigătorii se anunță a doua zi, după revizia umană din §3. Merch-ul se ridică de la stand cu brățara, în ultima zi, sau se trimite prin curier după festival.
+- **Egalități:** câștigă cine a atins primul numărul respectiv de oameni ajutați.
+- **Anti-abuz în plus pentru top:** contează doar oameni ajutați **distincți** și confirmați; înainte de premiere, un om verifică ce au urcat primii 100 (conținut propriu, filmat la festival). Cine e prins cu conținut furat pierde locul și locul trece la următorul.
+- **Minorii nu intră în clasament** (`minori.md` regula 5). Un minor care ajunge peste pragul de puncte al locului 100 primește colecția Bronze pe prag, în privat, fără loc și fără nume public. 14–15 ani doar cu acordul părintelui.
+- **Clasamentul public** (dacă festivalul vrea unul) arată doar porecle ale adulților care au ales să apară; fiecare își vede în privat locul („ești pe locul 37 · mai ai 4 oameni ajutați până la Silver”).
+- **Legal:** e un **concurs** (premiu după merit), nu o tragere la sorți, deci se descrie separat în regulament: criteriul de clasare, numărul de premii pe fiecare loc, valoarea lor și cum se rezolvă egalitățile. Setul Gold depășește 600 lei, deci organizatorul reține 10% din ce trece peste 600 lei (§6).
+
 ### Cum apare în aplicație (Peach Please)
 
 - **Home:** o bandă mică sub countdown, „🎥 42 de puncte · ai ajutat 3 oameni”, care duce în tab-ul Aftermovie.
@@ -144,7 +164,7 @@ Insigne în plus, fără puncte: „Primul la bis” (prima încărcare validă 
 - **Cine e organizatorul.** Campania cu premii o organizează festivalul sau sponsorul, pe numele lor. Noi suntem furnizorul tehnic și împuternicit pentru date (GDPR art. 28).
 - **Regulament oficial.** Campaniile promoționale cu premii se fac după OG 99/2000 privind comercializarea produselor și serviciilor; regulamentele festivalurilor și ale sponsorilor din România o citează ca temei, uneori ca „loterie publicitară” (de ex. [Orange, Neversea 2022](https://www.orange.ro/docs/festivals/neversea/Regulament-Neversea-2022.pdf) [V], [Orange, Summer Well](https://www.orange.ro/docs/festivals/summer-well/REGULAMENT_OFICIAL_CAMPANIE_PROMOTIONALA_RO+GDPR.pdf) [V]). Ce conține de obicei: organizatorul și partenerii, durata și locul, cine poate participa (vârsta minimă!), mecanica (inclusiv tabelul de puncte de mai sus), premiile cu valoarea lor, cum se face tragerea, cum se anunță și se ridică premiile, impozitul, protecția datelor, litigiile ([Fiscalitatea](https://www.fiscalitatea.ro/cum-inregistram-un-regulament-de-promotie-la-notar-3469/) [V]). Practica e ca regulamentul să fie **autentificat la notar înainte de start și disponibil gratuit oricui** (pe site și în aplicație) [N: din cunoștințe generale, de verificat în textul consolidat al OG 99/2000 pe legislatie.just.ro].
 - **Participare gratuită.** Mecanica nu trebuie să ceară o plată în plus față de bilet; altfel riscă să intre sub regimul jocurilor de noroc (OUG 77/2009), care cer licență ONJN [N]. De aceea: punctele nu se cumpără, iar la tragere există și **o intrare fără puncte** (de ex. un formular în aplicație, o intrare pe om), ca premiul să nu depindă doar de cât ai urcat.
-- **Impozitul pe premii.** Premiile din campanii promoționale sunt impozitate cu **10%**, reținut la sursă de organizator, aplicat la ce depășește **600 lei pe premiu** ([Fiscalitatea](https://www.fiscalitatea.ro/venituri-din-premii-iata-ce-taxe-si-impozite-trebuie-platite-18509/) [V], [Economedia](https://economedia.ro/?p=92724) [V]). Exemplu: un premiu de 1.000 lei → 10% × 400 = 40 lei impozit. Organizatorul îl declară și îl plătește la ANAF (pentru premiile în natură, cum ar fi un meet & greet cu bilete, plătește el impozitul, nu câștigătorul). O sursă spune că, dacă campania nu respectă regulile comerciale, plafonul de 600 lei poate să nu se mai aplice [N]. **Pentru schema noastră:** creditul de 15 lei și tricoul sunt sub prag; meet & greet-ul cu bilete pentru anul următor poate trece de 600 lei, deci organizatorul reține impozitul pe diferență.
+- **Impozitul pe premii.** Premiile din campanii promoționale sunt impozitate cu **10%**, reținut la sursă de organizator, aplicat la ce depășește **600 lei pe premiu** ([Fiscalitatea](https://www.fiscalitatea.ro/venituri-din-premii-iata-ce-taxe-si-impozite-trebuie-platite-18509/) [V], [Economedia](https://economedia.ro/?p=92724) [V]). Exemplu: un premiu de 1.000 lei → 10% × 400 = 40 lei impozit. Organizatorul îl declară și îl plătește la ANAF (pentru premiile în natură, cum ar fi un meet & greet cu bilete, plătește el impozitul, nu câștigătorul). O sursă spune că, dacă campania nu respectă regulile comerciale, plafonul de 600 lei poate să nu se mai aplice [N]. **Pentru schema noastră:** creditul de 15 lei, tricoul și seturile Bronze și Silver sunt sub prag; setul Gold (cu adidași) trece de 600 lei, deci organizatorul reține impozitul pe diferență; meet & greet-ul cu bilete pentru anul următor poate trece de 600 lei, deci organizatorul reține impozitul pe diferență.
 - **Protecția consumatorului (ANPC).** Practicile comerciale trebuie să nu fie înșelătoare: premiile, stocurile și șansele spuse clar, „stoc limitat” cu numărul real, fără „toată lumea câștigă” dacă nu e așa [N]. Reclama spre minori are reguli în plus (fără presiune directă de cumpărare).
 - **Alcoolul.** Recompensele cu alcool doar pentru 18+, verificat pe brățară la bar.
 - **Date personale.** Câștigătorilor li se cer doar datele necesare premiului și impozitului; ce se publică despre câștigători (de obicei prenume + inițiala) se scrie în regulament. Lista câștigătorilor nu se dă sponsorului decât dacă el e organizatorul și plătește premiul.
@@ -176,11 +196,12 @@ Dacă o aprobăm, o anunțăm în jurnal și o trecem în `docs/contract.md` ca 
       "unlock_at": 120, "status": "locked | available | claimed", "stock_left": 312 }
   ],
   "draw": { "title": "Meet & greet", "entries": 1, "max_entries": 3, "draw_at": "…", "rules_url": "/regulament" },
+  "rank": { "place": 37, "of": 4120, "tier": "bronze | silver | gold | null", "next_tier": "silver", "helped_to_next": 4, "closes_at": "…" },
   "leaderboard_opt_in": false
 }
 ```
 
-Pentru minori: `leaderboard_opt_in` lipsește, iar `draw` lipsește dacă nu sunt eligibili.
+`rank.tier` e skinul pe care l-ai câștiga dacă clasamentul s-ar închide acum. Pentru minori: `rank` și `leaderboard_opt_in` lipsesc (Bronze pe prag apare ca recompensă obișnuită în `rewards`), iar `draw` lipsește dacă nu sunt eligibili.
 
 `POST /api/me/rewards/{id}/claim` → `{ "status": "claimed", "code": "…" }` (la demo, doar schimbă starea).
 
@@ -211,7 +232,8 @@ Pentru minori: `leaderboard_opt_in` lipsește, iar `draw` lipsește dacă nu sun
 - Filtrele anti-abuz (hash perceptual, fereastra evenimentului, calitate, plafon) — le spunem, nu le arătăm.
 - Tragerea la sorți pentru meet & greet și regulamentul oficial.
 - Creditul real pe brățara cashless (cere integrare cu furnizorul de cashless al festivalului).
-- Accesul anticipat la bilete, merch-ul, misiunile pe piesă, clasamentul opțional.
+- Accesul anticipat la bilete, merch-ul, misiunile pe piesă.
+- Skinurile Bronze / Silver / Gold și clasamentul: în pitch arătăm o machetă cu cele trei colecții (adidașii aurii la final). Dacă rămâne timp, rama colorată pe profil în Wallet e de S.
 - Regulile pentru minori (le avem scrise, le spunem dacă juriul întreabă).
 
 ---
@@ -221,5 +243,6 @@ Pentru minori: `leaderboard_opt_in` lipsește, iar `draw` lipsește dacă nu sun
 - **„Nu o să urce lumea gunoi ca să ia puncte?”** Nu ia nimic pe gunoi: punctele mari vin doar când filmarea ta apare în aftermovie-ul altcuiva și omul acela confirmă că e el. Duplicatele, clipurile vechi și cele de pe net nu aduc puncte.
 - **„Nu încurajați filmatul oamenilor fără acord?”** Nu dăm puncte pe fețe. Cine nu s-a înscris nu e găsit și nu aduce nimic; nu există misiuni de tipul „găsește-l pe X”, iar tu nu afli niciodată pe cine ai ajutat.
 - **„Cine plătește premiile?”** Sponsorul plătește creditul și merch-ul și primește cartonașul de final plus atribuirea vizionare → băutură. Casa de discuri dă meet & greet-ul, care o costă timp, nu bani, și primește clipuri pe piesa ei.
+- **„Ce primesc cei mai buni?”** Skinurile Bronze, Silver și Gold: merch în ediție limitată cu emblema festivalului, până la adidașii aurii pentru primii trei. Le câștigă cine a ajutat cei mai mulți oameni să se găsească, nu cine a urcat cel mai mult.
 - **„E legal?”** E o campanie promoțională obișnuită: regulament oficial, participare gratuită, impozit de 10% peste 600 lei pe premiu, reținut de organizator. O face festivalul sau sponsorul, cum fac deja la activările „FREE REWARD”.
 - **„Și minorii?”** Puncte doar private, fără clasament, fără serii, fără alcool, fără tragere pentru 14–15 fără părinte.
