@@ -135,7 +135,9 @@ def video_frames(path: str, fps: float = VIDEO_FPS):
             if len(buf) < frame_bytes:
                 break
             frame = np.frombuffer(buf, np.uint8).reshape(oh, ow, 3)
-            yield n / fps, frame, s
+            # filtrul fps din ffmpeg ia cadrul din mijlocul intervalului: cadrul n e la (n + 0.5) / fps,
+            # nu la n / fps (măsurat pe filmul de nuntă: decalaj de 0,25 s la 2 cadre/s)
+            yield (n + 0.5) / fps, frame, s
             n += 1
     finally:
         proc.stdout.close()
