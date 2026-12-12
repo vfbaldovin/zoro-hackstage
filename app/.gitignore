@@ -1,0 +1,4 @@
+# Generat la build din node_modules și din storage-ul Google (scripts/prepare-mediapipe.mjs)
+public/mediapipe/
+dist/
+node_modules/

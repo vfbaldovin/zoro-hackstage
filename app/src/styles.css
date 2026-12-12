@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+/* Jetoanele din docs/domain/peach-please-ecrane.md */
+@theme {
+  --color-bg: #000000;
+  --color-surface: #1a1a1a;
+  --color-surface-2: #111111;
+  --color-line: #2a2a2a;
+  --color-neon: #39ff14;
+  --color-neon-dim: #1f8f0b;
+  --color-magenta: #ff1fd1;
+  --color-peach: #ff8a65;
+  --color-muted: #a0a0a0;
+  --color-danger: #ff4d4d;
+
+  --font-display: "Anton", "Impact", "Arial Narrow", system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-marquee: marquee 22s linear infinite;
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+  --animate-kenburns: kenburns 9s ease-in-out infinite alternate;
+
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 0.55; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.03); }
+  }
+  @keyframes kenburns {
+    from { transform: scale(1.08) translate3d(-2%, -1%, 0); }
+    to { transform: scale(1.22) translate3d(2%, 2%, 0); }
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background: #000;
+    color: #fff;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
+  }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    overscroll-behavior-y: none;
+    font-feature-settings: "ss01", "cv11";
+  }
+  button,
+  [role="button"],
+  a,
+  label {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  input {
+    font-size: 16px; /* iOS: fără zoom la focus */
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-neon);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-neon);
+    color: #000;
+  }
+  @media (hover: hover) {
+    .hover-lift:hover {
+      transform: translateY(-1px);
+    }
+  }
+}
+
+@utility pt-safe {
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+@utility pb-safe {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+@utility h-dvh-safe {
+  min-height: 100dvh;
+}
+@utility glow-neon {
+  box-shadow: 0 0 0 1px rgb(57 255 20 / 0.35), 0 10px 40px -8px rgb(57 255 20 / 0.55);
+}
+@utility glow-magenta {
+  box-shadow: 0 10px 40px -8px rgb(255 31 209 / 0.55);
+}
+@utility text-glow {
+  text-shadow: 0 0 24px rgb(57 255 20 / 0.55);
+}
+@utility skeleton {
+  background: linear-gradient(90deg, #141414 0%, #232323 40%, #141414 80%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

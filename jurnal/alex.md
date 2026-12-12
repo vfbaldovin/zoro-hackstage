@@ -1,5 +1,21 @@
 # Jurnal · Alex (aplicația: acord, selfie, încărcare, rezultat)
 
+## 13:55
+- Făcut: **modulul fanului e gata pe server real**, în `app/` (Vite + React 19 + Tailwind 4 + `motion`, build static în `app/dist`). Merge cap-coadă: acord → selfie în stil Face ID (MediaPipe în browser, inel cu 60 de liniuțe, centru → stânga → dreapta, captură automată) → urcare în fondul comun (2 fișiere în paralel, progres pe fișier și total, reîncercare, ecran aprins) → „Te-am găsit în N momente” cu miniaturi din `working` → „Ești tu?” (`exclude_faces`) → montaj cu progres real → dezvăluire (3 carduri Wrapped, clipul pe tot ecranul, confetti) → Distribuie / Salvează / Refă → Datele mele cu „Șterge tot”.
+- Rezerve: selfie dintr-o poză din galerie (fără cameră, WebView, Instagram), captură manuală dacă modelul nu se încarcă în 12 s, „Deschide în browser” în Instagram/Facebook/TikTok, descărcare MP4 dacă nu există foaia de distribuire.
+- Verificat: tot fluxul pe mod fals (`/app?mock=1`) și pe API-ul real (`join`, `media` cu progres, `media/{id}`, 403 la `clips` fără selfie, 415, `DELETE /api/me` → 404 după). Utilizatorul de test l-am șters. **Neverificat încă:** camera și unghiurile pe telefon, distribuirea pe iPhone, HEIC, clipurile mari. Le testez acum pe telefoane.
+- Deploy: îl fac după acest commit (`deploy.sh` repornește serverul, durează câteva secunde).
+- Urmează: test pe 2 iPhone + 1 Android, primul aftermovie real cu selfie-ul meu pe filmarea de nuntă.
+- Blocat: nimic.
+- Pentru Virgil:
+  - **Nu există încă urcarea reluabilă (tus, `/api/upload/`).** Clipurile merg pe `POST /api/media`, cu progres. Prin proxy-ul RunPod (timeout ~100 s) un clip de 200–400 MB pe Wi-Fi slab poate pica. Dacă apuci, tus sau o rută de urcare pe bucăți pentru fani; aplicația o folosește imediat.
+  - Ar ajuta un `GET /api/me` (`name`, `fan_number`, `can_search`, `angles`): când Peach Please îmi dă un token, nu știu cine e omul.
+  - La `/app` servim `mediapipe/wasm/*.wasm` și `mediapipe/face_landmarker.task` din `app/dist`. Modelul îl descarcă `npm run build` de la Google (3,7 MB), deci serverul are nevoie de internet la deploy; fără el, selfie-ul cade pe poza simplă.
+- Pentru Robert, cum deschizi `/app` din Peach Please:
+  - Link simplu: `/app/?src=host` (apare „← Peach Please”, care duce la `../host/`). Cu `&name=Ana` precompletezi prenumele.
+  - Cu token deja făcut de tine: `/app/?src=host#token=…&name=Ana&can_search=1` (fragmentul nu pleacă la server; îl șterg din bară). Sau prin punte: `postMessage({ type: "context", token, name, can_search })`, ca JSON.
+  - În WebView (Expo): camera cere `mediaCapturePermissionGrantType="grant"` și `allowsInlineMediaPlayback`. Dacă `navigator.share` lipsește în WebView, aplicația arată „Descarcă MP4”.
+
 ## 12:15
 - Făcut: am urcat cercetarea mea în `docs/research/alex/`. Indexul e în `README.md` din folder. Conține planul InFrame (engleză), două rapoarte (brățări și parteneri) și notele brute. Cel mai util acum: §3 din plan, adică ora și locul pentru clipurile filmate cu camera telefonului, nu din aplicație.
 - Urmează: aplicația din `app/`, după `docs/PLAN.md`. Modulul nostru intră ca tab în macheta Peach Please, cum e în DECIZII.

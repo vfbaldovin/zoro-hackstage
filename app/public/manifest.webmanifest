@@ -1,0 +1,12 @@
+{
+  "name": "Peach, Please! · Aftermovie",
+  "short_name": "Aftermovie",
+  "description": "Aftermovie-ul tău de la festival, montat automat din ce au filmat toți.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "ro",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

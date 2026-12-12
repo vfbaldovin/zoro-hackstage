@@ -18,7 +18,7 @@ Aftermovie personal pentru fani: îți faci un selfie, urci pozele și clipurile
 | Folder | Ce conține | Cine |
 |---|---|---|
 | `server/` | Găsirea fețelor, montajul, API-ul | Virgil |
-| `app/` | Aplicația de telefon (Expo) | Alex |
+| `app/` | Modulul fanului, aplicație web la `/app` (acord, selfie, urcare, aftermovie, ștergere) | Alex |
 | `app/` (modul live, hartă) și tabloul casei de discuri | Senzori, hartă, dashboard | Robert |
 | `docs/contract.md` | Ce trimite aplicația și ce răspunde serverul | toți |
 | `jurnal/` | Jurnalul echipei, câte un fișier de om | toți |
@@ -40,7 +40,14 @@ Tot codul din acest repo este scris la eveniment, începând cu 12 decembrie 202
 
 | Librărie | La ce o folosim | Licență |
 |---|---|---|
-| | | |
+| React 19 + React DOM | `app/`: interfața modulului fanului | MIT |
+| Vite 8 + `@vitejs/plugin-react` | `app/`: build static în `app/dist` | MIT |
+| Tailwind CSS 4 | `app/`: stilul (jetoanele Peach Please) | MIT |
+| `motion` | `app/`: trecerile de ecran, inelul, cardurile Wrapped | MIT |
+| `canvas-confetti` | `app/`: confetti la dezvăluirea clipului | ISC |
+| `@mediapipe/tasks-vision` 1.2.3 + modelul `face_landmarker.task` | `app/`: unghiul capului la selfie, în browser (modelul se descarcă la build, nu e în repo) | Apache-2.0 |
+| `exifr` | `app/`: ora pozei din EXIF, înainte de micșorare | MIT |
+| Anton, Inter (`@fontsource`) | `app/`: fonturile, găzduite local | SIL OFL 1.1 |
 
 **Părți generate cu AI în produs:** se completează (de exemplu textele de pe cartonașe).
 
