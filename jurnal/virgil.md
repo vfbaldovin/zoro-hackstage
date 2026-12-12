@@ -1,5 +1,11 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
+## 14:05
+- Făcut: **tabloul casei de discuri și ecranul mare sunt live**: https://p91v0q251aw77z-8000.proxy.runpod.net/dashboard/ și /screen/ (Vite + TypeScript, `dashboard/` și `screen/`, deploy făcut). Tabloul: cifrele mari, aftermovie-uri pe piesă și pe fiecare slot din lineup, sponsori, vârful de energie, butonul „Bisul începe în 2 minute. Filmează acum!” și mesaj liber spre `/api/push`. Ecranul: energia animată lin, telefoane conectate, slotul curent și următorul, ultimul push (bandă magenta, 10 minute), QR spre `peach-please.ro/app`. Stările goale arată bine; verificate pe API-ul real și cu date false în browser.
+- Urmează: nimic pe ele până nu vin cifre reale; butonul de push n-a fost apăsat pe serverul real, ca să nu apară pe telefoanele colegilor.
+- Blocat: nimic. `peach-please.ro` încă nu răspunde, așa că proxy-ul de dezvoltare merge spre RunPod (`API_TARGET` îl schimbă).
+- Pentru Robert: `dashboard/` și `screen/` erau goale, le-am făcut eu; sunt ale tale de acum încolo dacă vrei să le schimbi.
+
 ## 13:55
 - Făcut: **pagina publică e în `site/`** (Vite + JS simplu, build în `site/dist`, căi relative). Are: ce e produsul, cum merge în 4 pași, modul Magic (AI doar între momente, etichetat), tab-ul „Aftermovie” în Peach Please, promisiunile despre date, panoul pentru casele de discuri, galeria „Exemple” din `examples.json` și „Care model AI leagă cel mai bine momentele?” din `bakeoff.json`. Ambele JSON-uri se citesc la rulare; fără ele sau cu clipuri care dau 404 apare un mesaj.
 - Urmează: montarea lui `site/dist` la rădăcina `peach-please.ro` în server (și `site` în bucla din `deploy.sh`); încă nu e făcută.
