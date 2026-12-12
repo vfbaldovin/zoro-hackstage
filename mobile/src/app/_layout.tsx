@@ -9,7 +9,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LiveBanner } from '@/components/LiveBanner';
 import { PillTabBar } from '@/components/PillTabBar';
-import { apiBase } from '@/lib/api';
+import { apiBase, diag } from '@/lib/api';
 import { C } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -20,6 +20,7 @@ export default function RootLayout() {
   const [loaded] = useFonts({ Anton_400Regular, Inter_400Regular, Inter_600SemiBold, Inter_800ExtraBold });
 
   useEffect(() => {
+    diag('pornire aplicație');
     apiBase();
   }, []);
   useEffect(() => {

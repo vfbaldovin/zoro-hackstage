@@ -6,131 +6,158 @@ import * as MediaLibrary from 'expo-media-library/legacy';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Btn, Card, Chip, P, Title } from '@/components/ui';
-import { apiBase, isoLocal, Session } from '@/lib/api';
+import { diag, isoLocal, Session, uploadFile } from '@/lib/api';
 import { C, F } from '@/lib/theme';
 
 type Up = { state: 'wait' | 'up' | 'ok' | 'err'; p: number; msg?: string };
+type Filter = 'today' | 'week' | 'all';
 const DAY = 86_400_000;
+const PAGE = 120;
+const MAX_VIDEO_S = 60; // contractul: clipuri de maxim 60 s
 const UPLOADED_KEY = 'pp_uploaded';
+// proxy-ul RunPod (Cloudflare) refuză cererile de peste 100 MB
+const MAX_UPLOAD_MB = 95;
+
+const FILTERS: [Filter, string][] = [
+  ['today', 'Azi'],
+  ['week', 'Ultimele 7 zile'],
+  ['all', 'Toate'],
+];
 
 function startOfDay(ms: number) {
   const d = new Date(ms);
   d.setHours(0, 0, 0, 0);
   return d.getTime();
 }
-function label(ms: number) {
-  const d = new Date(ms);
+function since(f: Filter) {
   const today = startOfDay(Date.now());
-  if (ms === today) return 'Azi';
-  if (ms === today - DAY) return 'Ieri';
-  return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')}`;
+  return f === 'today' ? today : f === 'week' ? today - 6 * DAY : undefined;
 }
-function mimeFor(uri: string, isVideo: boolean) {
-  const ext = uri.split('?')[0].split('.').pop()?.toLowerCase();
-  if (isVideo) return ext === 'mp4' ? 'video/mp4' : 'video/quicktime';
-  if (ext === 'png') return 'image/png';
-  if (ext === 'heic' || ext === 'heif') return 'image/heic';
-  return 'image/jpeg';
+function tooLong(a: MediaLibrary.Asset) {
+  return a.mediaType === 'video' && a.duration > MAX_VIDEO_S;
 }
 
+/** Pasul 3: fanul alege orice poze și clipuri din galerie și le adaugă la momentele serii (fondul comun). */
 export function Photos({ session, onMake }: { session: Session; onMake: () => void }) {
   const { width } = useWindowDimensions();
   const [perm, requestPerm] = MediaLibrary.usePermissions({ granularPermissions: ['photo', 'video'] });
-  const today = startOfDay(Date.now());
-  const [from, setFrom] = useState(today);
-  const [to, setTo] = useState(today);
+  const [filter, setFilter] = useState<Filter>('today');
   const [assets, setAssets] = useState<MediaLibrary.Asset[] | null>(null);
+  const [cursor, setCursor] = useState<string | null>(null);
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [ups, setUps] = useState<Record<string, Up>>({});
   const [done, setDone] = useState<Set<string>>(new Set());
   const [running, setRunning] = useState(false);
+  const [summary, setSummary] = useState<{ ok: number; err: number } | null>(null);
 
   useEffect(() => {
     AsyncStorage.getItem(UPLOADED_KEY).then((r) => r && setDone(new Set(JSON.parse(r))));
   }, []);
 
+  const fetchPage = useCallback(
+    (after?: string) =>
+      MediaLibrary.getAssetsAsync({
+        mediaType: [MediaLibrary.MediaType.photo, MediaLibrary.MediaType.video],
+        createdAfter: since(filter),
+        sortBy: [[MediaLibrary.SortBy.creationTime, false]],
+        first: PAGE,
+        after,
+      }),
+    [filter],
+  );
+
   const load = useCallback(async () => {
     setAssets(null);
-    const page = await MediaLibrary.getAssetsAsync({
-      mediaType: [MediaLibrary.MediaType.photo, MediaLibrary.MediaType.video],
-      createdAfter: from,
-      createdBefore: to + DAY,
-      sortBy: [[MediaLibrary.SortBy.creationTime, false]],
-      first: 300,
-    });
+    const page = await fetchPage();
     setAssets(page.assets);
-    // propunem automat tot ce n-a fost urcat (fără clipuri de peste 60 s)
-    const stored = await AsyncStorage.getItem(UPLOADED_KEY);
-    const already = new Set<string>(stored ? JSON.parse(stored) : []);
-    setSel(new Set(page.assets.filter((a) => !already.has(a.id) && !(a.mediaType === 'video' && a.duration > 60)).map((a) => a.id)));
-  }, [from, to]);
+    setCursor(page.hasNextPage ? page.endCursor : null);
+    // „Azi”: propunem direct ce n-a fost urcat încă; la celelalte alege omul
+    if (filter === 'today') {
+      const stored = await AsyncStorage.getItem(UPLOADED_KEY);
+      const already = new Set<string>(stored ? JSON.parse(stored) : []);
+      setSel(new Set(page.assets.filter((a) => !already.has(a.id) && !tooLong(a)).map((a) => a.id)));
+    } else setSel(new Set());
+  }, [fetchPage, filter]);
+
+  async function more() {
+    if (!cursor) return;
+    const page = await fetchPage(cursor);
+    setAssets((prev) => [...(prev ?? []), ...page.assets]);
+    setCursor(page.hasNextPage ? page.endCursor : null);
+  }
 
   useEffect(() => {
     if (perm?.granted) load();
   }, [perm?.granted, load]);
 
   const size = Math.floor((width - 36 - 12) / 4);
-  const selected = useMemo(() => (assets ?? []).filter((a) => sel.has(a.id)), [assets, sel]);
-  const okCount = Object.values(ups).filter((u) => u.state === 'ok').length;
+  const byId = useMemo(() => new Map((assets ?? []).map((a) => [a.id, a])), [assets]);
+  const upList = Object.values(ups);
+  const okCount = upList.filter((u) => u.state === 'ok').length;
+  const totalP = upList.length ? upList.reduce((t, u) => t + (u.state === 'ok' ? 1 : u.p), 0) / upList.length : 0;
+  const failed = Object.entries(ups).filter(([, u]) => u.state === 'err');
 
   function toggle(a: MediaLibrary.Asset) {
-    if (running) return;
-    if (a.mediaType === 'video' && a.duration > 60) return;
+    if (running || tooLong(a)) return;
     const n = new Set(sel);
     if (n.has(a.id)) n.delete(a.id);
     else n.add(a.id);
     setSel(n);
   }
 
-  async function uploadOne(a: MediaLibrary.Asset, base: string) {
+  async function uploadOne(a: MediaLibrary.Asset) {
     const set = (u: Partial<Up>) => setUps((prev) => ({ ...prev, [a.id]: { ...(prev[a.id] ?? { state: 'wait', p: 0 }), ...u } }));
-    set({ state: 'up', p: 0 });
+    set({ state: 'up', p: 0, msg: undefined });
+    // ph://… nu se poate urca: luăm fișierul local (din iCloud dacă trebuie)
     const info = await MediaLibrary.getAssetInfoAsync(a, { shouldDownloadFromNetwork: true });
-    let uri = info.localUri ?? a.uri;
+    const local = info.localUri;
+    if (!local || !local.startsWith('file://')) throw new Error('fișierul e doar în iCloud; deschide-l o dată în Poze');
     const isVideo = a.mediaType === 'video';
-    if (!isVideo) {
-      // poza: JPEG, maxim 1920 px (ora o trimitem separat în taken_at)
+    let uri = local;
+    let mimeType = 'image/jpeg';
+    if (isVideo) {
+      const ext = local.split('?')[0].split('.').pop()?.toLowerCase();
+      mimeType = ext === 'mp4' || ext === 'm4v' ? 'video/mp4' : 'video/quicktime';
+      const fi = await FileSystem.getInfoAsync(local);
+      const mb = fi.exists ? fi.size / 1e6 : 0;
+      if (mb > MAX_UPLOAD_MB) throw new Error(`clipul are ${Math.round(mb)} MB, maxim ${MAX_UPLOAD_MB} MB; taie-l mai scurt`);
+    } else {
+      // poza (și HEIC): JPEG, maxim 1920 px; ora o trimitem separat în taken_at
       const big = Math.max(a.width, a.height);
       const actions = big > 1920 ? [{ resize: a.width >= a.height ? { width: 1920 } : { height: 1920 } }] : [];
-      uri = (await manipulateAsync(uri, actions, { compress: 0.85, format: SaveFormat.JPEG })).uri;
+      uri = (await manipulateAsync(local, actions, { compress: 0.85, format: SaveFormat.JPEG })).uri;
     }
-    const task = FileSystem.createUploadTask(
-      `${base}/api/media`,
+    const r = await uploadFile(
+      '/api/media',
       uri,
-      {
-        httpMethod: 'POST',
-        uploadType: FileSystem.FileSystemUploadType.MULTIPART,
-        fieldName: 'file',
-        mimeType: isVideo ? mimeFor(uri, true) : 'image/jpeg',
-        parameters: { taken_at: isoLocal(a.creationTime), source: 'fan' },
-        headers: { Authorization: `Bearer ${session.token}` },
-      },
-      (e) => set({ p: e.totalBytesExpectedToSend > 0 ? e.totalBytesSent / e.totalBytesExpectedToSend : 0 }),
+      { fieldName: 'file', mimeType, parameters: { taken_at: isoLocal(a.creationTime), source: 'fan' } },
+      session.token,
+      (p) => set({ p }),
     );
-    const res = await task.uploadAsync();
-    if (!res || res.status >= 300) {
-      let msg = `Eroare ${res?.status ?? ''}`;
-      try {
-        msg = JSON.parse(res?.body ?? '').message ?? msg;
-      } catch {}
-      throw new Error(msg);
-    }
+    diag(`media ok ${a.mediaType} ${r?.media_id ?? ''}`);
     set({ state: 'ok', p: 1 });
   }
 
-  async function uploadAll() {
+  async function uploadMany(ids: string[]) {
+    const list = ids.map((id) => byId.get(id)).filter(Boolean) as MediaLibrary.Asset[];
+    if (!list.length) return;
     setRunning(true);
-    const base = await apiBase();
-    const queue = [...selected];
-    setUps(Object.fromEntries(queue.map((a) => [a.id, { state: 'wait', p: 0 } as Up])));
+    setSummary(null);
+    setUps((prev) => ({ ...prev, ...Object.fromEntries(list.map((a) => [a.id, { state: 'wait', p: 0 } as Up])) }));
+    const queue = [...list];
     const newDone = new Set(done);
+    let ok = 0;
+    let err = 0;
     const worker = async () => {
       while (queue.length) {
         const a = queue.shift()!;
         try {
-          await uploadOne(a, base);
+          await uploadOne(a);
           newDone.add(a.id);
+          ok++;
         } catch (e: any) {
+          err++;
+          diag(`media FAIL ${a.mediaType}: ${e?.message}`);
           setUps((prev) => ({ ...prev, [a.id]: { state: 'err', p: 0, msg: e?.message } }));
         }
       }
@@ -139,6 +166,7 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
     setDone(newDone);
     setSel(new Set());
     await AsyncStorage.setItem(UPLOADED_KEY, JSON.stringify([...newDone]));
+    setSummary({ ok, err });
     setRunning(false);
   }
 
@@ -146,47 +174,46 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
   if (!perm.granted) {
     return (
       <View style={{ gap: 16 }}>
-        <Title size={30}>3 · POZELE DE AZI</Title>
-        <P muted>Ca să-ți propunem singuri pozele și clipurile de azi, avem nevoie de acces la galerie. Urcăm doar ce alegi tu.</P>
+        <Title size={30}>3 · MOMENTELE SERII</Title>
+        <P muted>Ca să alegi poze și clipuri din galerie, avem nevoie de acces la ea. Urcăm doar ce alegi tu.</P>
         <Btn big label="PERMITE GALERIA" onPress={requestPerm} />
         <Btn variant="ghost" label="SAR PESTE · FĂ-MI CLIPUL" onPress={onMake} />
       </View>
     );
   }
 
-  const presets: [string, number, number][] = [
-    ['Azi', today, today],
-    ['Ieri', today - DAY, today - DAY],
-    ['3 zile', today - 2 * DAY, today],
-    ['7 zile', today - 6 * DAY, today],
-  ];
-
   return (
     <View style={{ gap: 14 }}>
-      <Title size={30}>3 · POZELE DE AZI</Title>
-      <P muted>Ți-am propus pozele și clipurile din perioada aleasă. Atinge ca să scoți ce nu vrei. Clipurile peste 60 s nu intră.</P>
+      <Title size={30}>3 · MOMENTELE SERII</Title>
+      <P muted>
+        Ce adaugi ajunge în fondul comun al serii: alții se pot găsi în pozele tale. Pe tine te căutăm doar dacă ți-ai făcut selfie.
+      </P>
 
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        {presets.map(([l, f, t]) => (
-          <Chip key={l} label={l} active={from === f && to === t} onPress={() => { setFrom(f); setTo(t); }} />
+        {FILTERS.map(([f, l]) => (
+          <Chip key={f} label={l} active={filter === f} onPress={() => !running && setFilter(f)} />
         ))}
       </View>
-      <Card style={s.range}>
-        <Text style={s.rangeLbl}>DE LA</Text>
-        <Stepper value={from} onChange={(v) => setFrom(Math.min(v, to))} max={to} />
-        <Text style={s.rangeLbl}>PÂNĂ LA</Text>
-        <Stepper value={to} onChange={(v) => setTo(Math.max(v, from))} max={today} />
-      </Card>
+      {perm.accessPrivileges === 'limited' && (
+        <Pressable onPress={() => MediaLibrary.presentPermissionsPickerAsync().then(load)}>
+          <Text style={s.limited}>Vezi doar o parte din galerie · ALEGE ALTE POZE ›</Text>
+        </Pressable>
+      )}
 
       {!assets ? (
         <ActivityIndicator color={C.neon} style={{ marginVertical: 30 }} />
       ) : assets.length === 0 ? (
-        <Card><P muted>Nimic în galerie în perioada asta. Alege altă zi sau fă câteva poze. 📸</P></Card>
+        <Card>
+          <P muted>{filter === 'all' ? 'Galeria e goală. 📸' : 'Nimic în galerie în perioada asta. Încearcă „Toate”. 📸'}</P>
+        </Card>
       ) : (
         <>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text style={s.count}>{sel.size} / {assets.length} ALESE</Text>
-            <Pressable onPress={() => setSel(sel.size ? new Set() : new Set(assets.filter((a) => !(a.mediaType === 'video' && a.duration > 60)).map((a) => a.id)))}>
+            <Text style={s.count}>{sel.size} ALESE</Text>
+            <Pressable
+              hitSlop={8}
+              disabled={running}
+              onPress={() => setSel(sel.size ? new Set() : new Set(assets.filter((a) => !tooLong(a)).map((a) => a.id)))}>
               <Text style={s.link}>{sel.size ? 'NIMIC' : 'TOT'}</Text>
             </Pressable>
           </View>
@@ -194,15 +221,17 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
             {assets.map((a) => {
               const on = sel.has(a.id);
               const u = ups[a.id];
-              const tooLong = a.mediaType === 'video' && a.duration > 60;
+              const long = tooLong(a);
               return (
                 <Pressable key={a.id} onPress={() => toggle(a)} style={{ width: size, height: size }}>
-                  <Image source={{ uri: a.uri }} style={[s.thumb, (tooLong || (!on && !u)) && { opacity: 0.4 }]} contentFit="cover" recyclingKey={a.id} />
-                  {a.mediaType === 'video' && (
-                    <Text style={s.dur}>▶ {Math.round(a.duration)}s</Text>
-                  )}
+                  <Image source={{ uri: a.uri }} style={[s.thumb, (long || (!on && !u)) && { opacity: 0.45 }]} contentFit="cover" recyclingKey={a.id} />
+                  {a.mediaType === 'video' && <Text style={s.dur}>{long ? 'peste 60 s' : `▶ ${Math.round(a.duration)}s`}</Text>}
                   {done.has(a.id) && !u && <Text style={s.cloud}>☁︎</Text>}
-                  {on && !u && <View style={s.check}><Text style={s.checkTxt}>✓</Text></View>}
+                  {on && !u && (
+                    <View style={s.check}>
+                      <Text style={s.checkTxt}>✓</Text>
+                    </View>
+                  )}
                   {u && (
                     <View style={s.upOverlay}>
                       {u.state === 'ok' ? (
@@ -212,26 +241,55 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
                       ) : (
                         <Text style={s.pct}>{u.state === 'wait' ? '…' : `${Math.round(u.p * 100)}%`}</Text>
                       )}
-                      <View style={s.bar}><View style={[s.barFill, { width: `${Math.round(u.p * 100)}%` }]} /></View>
+                      <View style={s.bar}>
+                        <View style={[s.barFill, { width: `${Math.round(u.p * 100)}%` }]} />
+                      </View>
                     </View>
                   )}
                 </Pressable>
               );
             })}
           </View>
-          {Object.values(ups).some((u) => u.state === 'err') && (
-            <P style={{ color: C.danger, fontSize: 13 }}>
-              Unele fișiere n-au urcat: {Object.values(ups).find((u) => u.state === 'err')?.msg}
-            </P>
+          {cursor && <Btn variant="ghost" label="MAI MULTE" onPress={more} disabled={running} />}
+
+          {running && (
+            <Card style={{ gap: 8 }}>
+              <Text style={s.count}>
+                URC {okCount}/{upList.length} · {Math.round(totalP * 100)}%
+              </Text>
+              <View style={s.totalBar}>
+                <View style={[s.barFill, { height: 6, width: `${Math.round(totalP * 100)}%` }]} />
+              </View>
+            </Card>
           )}
-          <Btn big label={running ? `URC… ${okCount}/${Object.keys(ups).length}` : `URCĂ ${sel.size} FIȘIERE`} disabled={!sel.size} loading={false} onPress={uploadAll} />
+          {summary && !running && (
+            <Card style={{ gap: 8, borderWidth: 1, borderColor: summary.err ? C.danger : C.neon }}>
+              <Text style={s.count}>
+                {summary.ok > 0 ? `✓ ${summary.ok} ADĂUGATE LA MOMENTELE SERII` : 'NIMIC N-A URCAT'}
+              </Text>
+              {summary.err > 0 && (
+                <>
+                  <P style={{ color: C.danger, fontSize: 13 }}>
+                    {summary.err} n-au mers: {failed[0]?.[1].msg ?? 'eroare necunoscută'}
+                  </P>
+                  <Btn variant="outline" label={`REÎNCEARCĂ ${failed.length}`} onPress={() => uploadMany(failed.map(([id]) => id))} />
+                </>
+              )}
+            </Card>
+          )}
+          <Btn
+            big
+            label={running ? 'URC…' : sel.size ? `ADAUGĂ ${sel.size} LA MOMENTELE SERII` : 'ALEGE POZE SAU CLIPURI'}
+            disabled={!sel.size || running}
+            onPress={() => uploadMany([...sel])}
+          />
         </>
       )}
 
       <View style={s.makeBox}>
         <Title size={26} color={C.magenta}>4 · AFTERMOVIE</Title>
         <P muted style={{ marginBottom: 10 }}>
-          {done.size > 0 ? `Ai urcat ${done.size} fișiere. ` : ''}Te căutăm și în ce au filmat ceilalți.
+          {done.size > 0 ? `Ai adăugat ${done.size} fișiere. ` : ''}Te căutăm și în ce au filmat ceilalți.
         </P>
         <Btn big label="FĂ-MI AFTERMOVIE-UL" onPress={onMake} disabled={running} style={{ backgroundColor: C.magenta, shadowColor: C.magenta }} />
       </View>
@@ -239,26 +297,10 @@ export function Photos({ session, onMake }: { session: Session; onMake: () => vo
   );
 }
 
-function Stepper({ value, onChange, max }: { value: number; onChange: (v: number) => void; max: number }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <Pressable hitSlop={8} onPress={() => onChange(value - DAY)} style={s.step}><Text style={s.stepTxt}>‹</Text></Pressable>
-      <Text style={s.stepVal}>{label(value)}</Text>
-      <Pressable hitSlop={8} disabled={value >= max} onPress={() => onChange(value + DAY)} style={[s.step, value >= max && { opacity: 0.3 }]}>
-        <Text style={s.stepTxt}>›</Text>
-      </Pressable>
-    </View>
-  );
-}
-
 const s = StyleSheet.create({
-  range: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10, flexWrap: 'wrap', gap: 6 },
-  rangeLbl: { fontFamily: F.semi, color: C.muted, fontSize: 11, letterSpacing: 1 },
-  step: { width: 28, height: 28, borderRadius: 8, backgroundColor: C.surface2, alignItems: 'center', justifyContent: 'center' },
-  stepTxt: { color: C.neon, fontSize: 20, fontFamily: F.heavy, marginTop: -2 },
-  stepVal: { fontFamily: F.title, color: C.text, fontSize: 16, minWidth: 44, textAlign: 'center' },
   count: { fontFamily: F.title, color: C.neon, fontSize: 16 },
   link: { fontFamily: F.title, color: C.text, fontSize: 15 },
+  limited: { fontFamily: F.semi, color: C.neon, fontSize: 13 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   thumb: { width: '100%', height: '100%', borderRadius: 8, backgroundColor: C.surface },
   dur: { position: 'absolute', left: 4, bottom: 3, color: '#fff', fontSize: 10, fontFamily: F.heavy, textShadowColor: '#000', textShadowRadius: 3 },
@@ -270,5 +312,6 @@ const s = StyleSheet.create({
   okTxt: { color: C.neon, fontFamily: F.heavy, fontSize: 26 },
   bar: { position: 'absolute', left: 6, right: 6, bottom: 6, height: 4, borderRadius: 2, backgroundColor: '#333' },
   barFill: { height: 4, borderRadius: 2, backgroundColor: C.neon },
+  totalBar: { height: 6, borderRadius: 3, backgroundColor: '#333', overflow: 'hidden' },
   makeBox: { marginTop: 18, padding: 16, borderRadius: 20, borderWidth: 2, borderColor: C.magenta, backgroundColor: '#1A0016' },
 });

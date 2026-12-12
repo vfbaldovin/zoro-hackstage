@@ -7,7 +7,7 @@ import { AgeBand, Consent } from '@/components/aftermovie/Consent';
 import { Photos } from '@/components/aftermovie/Photos';
 import { Selfie } from '@/components/aftermovie/Selfie';
 import { P, Screen, Title } from '@/components/ui';
-import { api, EVENT, getJobId, getSession, Session, setJobId, setSession } from '@/lib/api';
+import { api, diag, EVENT, getJobId, getSession, Session, setJobId, setSession } from '@/lib/api';
 import { C, F } from '@/lib/theme';
 
 type Step = 'consent' | 'selfie' | 'photos' | 'clip';
@@ -55,12 +55,15 @@ export default function Aftermovie() {
         fd.append('consent', 'true');
         fd.append('selfie', { uri: selfieUri, name: 'selfie.jpg', type: 'image/jpeg' } as any);
       }
-      const r = await api<Omit<Session, 'name'>>('/api/join', { method: 'POST', body: fd });
+      // fața se caută pe GPU: lăsăm mai mult timp decât la cererile obișnuite
+      const r = await api<Omit<Session, 'name'>>('/api/join', { method: 'POST', body: fd, timeoutMs: 60_000 });
+      diag(`join ok fan #${r.fan_number} can_search=${r.can_search}`);
       const s: Session = { ...r, name };
       await setSession(s);
       setSess(s);
       setStep('photos');
     } catch (e: any) {
+      diag(`join FAIL ${e?.code ?? ''} ${e?.message}`);
       setErr(e.message);
     } finally {
       setBusy(false);

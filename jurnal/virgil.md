@@ -1,5 +1,10 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
+## 15:20
+- Făcut: **aplicația de telefon ajunge la server**. Pe telefon nu plecase nicio cerere `/api/join` (jurnalul serverului n-o are): eroarea era în rețea, înainte de server; cel mai probabil DNS-ul Digi încă nu știa de peach-please.ro, iar aplicația alegea serverul o singură dată la pornire, nu trecea pe RunPod la eroare și `fetch` ascundea motivul. Acum fiecare cerere încearcă peach-please.ro, apoi RunPod, și eroarea spune motivul (DNS, TLS, timp expirat). În Setări e un rând „Diagnostic” cu ce server răspunde. Galeria: filtre Azi / Ultimele 7 zile / Toate, butonul „Adaugă la momentele serii”, progres pe fișier, rezumat, reîncercare; clipurile peste 95 MB sunt refuzate cu mesaj (Cloudflare taie la 100 MB).
+- Urmează: TestFlight pentru Virgil și Robert.
+- Blocat: nimic.
+
 ## 14:47
 - Făcut: **montajul v2 (fără AI generativ) arată ca un videoclip**: tăieturi pe bătăile piesei; arc deschidere calmă → acumulare → drop cu zoom-punch și bliț alb → tăieturi rapide → reluare lentă 0,5× → final calm → cartonaș final pe fundalul ultimului cadru, estompat. Încadrarea 9:16 urmărește fața (pista din indexare, netezită) și o ține în același loc între bucăți (match cut), cu o apropiere lentă. Whip-pan cu blur unde camera se mișcă tare, fondu la poze (paralaxa lui `parallax.py`, altfel Ken Burns). Aceeași corecție de culoare peste tot, vinietă, granulație, loudnorm -14 LUFS, sunetul original sub piesă la 15%. Cartonașele cu ora apar animat, mici, jos-stânga.
 - Făcut: `POST /api/clips` primește acum, opțional, `song` = un folder din `data/songs/` (ex. `hip-hop`), `duration` (15–25 s) și `seed`. Randarea durează ~33 s pe server (înainte de NVDEC/procese era 70 s).

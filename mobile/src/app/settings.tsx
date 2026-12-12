@@ -1,18 +1,31 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import { Btn, Card, P, Screen, Title } from '@/components/ui';
-import { api, ApiError, clearSession, currentBase, getSession, Session } from '@/lib/api';
-import { C } from '@/lib/theme';
+import { api, ApiError, checkAll, clearSession, currentBase, getSession, Health, serverName, Session } from '@/lib/api';
+import { C, F } from '@/lib/theme';
 
 export default function Settings() {
   const [session, setSess] = useState<Session | null>(null);
   const [busy, setBusy] = useState(false);
+  const [health, setHealth] = useState<Health[] | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  const runCheck = useCallback(async () => {
+    setChecking(true);
+    try {
+      setHealth(await checkAll());
+    } finally {
+      setChecking(false);
+    }
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       getSession().then(setSess);
-    }, []),
+      runCheck();
+    }, [runCheck]),
   );
 
   async function wipeLocal() {
@@ -66,7 +79,22 @@ export default function Settings() {
           <P muted>Selfie-ul, amprentele, senzorii, fișierele tale și clipurile tale dispar de pe server. Tokenul nu mai merge.</P>
           <Btn variant="danger" label="ȘTERGE-MI DATELE" disabled={!session} loading={busy} onPress={confirmDelete} />
         </Card>
-        <P muted style={{ fontSize: 12 }}>Server: {currentBase()}</P>
+        <Pressable onPress={runCheck} disabled={checking}>
+          <Card style={{ gap: 6 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <P muted style={{ fontSize: 13 }}>Diagnostic</P>
+              <Text style={{ fontFamily: F.semi, color: C.neon, fontSize: 12 }}>{checking ? 'VERIFIC…' : 'VERIFICĂ DIN NOU'}</Text>
+            </View>
+            {(health ?? []).map((h) => (
+              <Text key={h.url} style={{ fontFamily: F.body, fontSize: 13, color: h.ok ? C.text : C.danger }}>
+                {h.ok ? '✓' : '✗'} {serverName(h.url)} · {h.ok ? `${h.ms} ms · ${h.media ?? '?'} fișiere` : h.error}
+              </Text>
+            ))}
+            <Text style={{ fontFamily: F.semi, fontSize: 12, color: C.muted }}>
+              {health && !health.some((h) => h.ok) ? 'Niciun server nu răspunde.' : `Folosesc: ${serverName(currentBase())}`}
+            </Text>
+          </Card>
+        </Pressable>
         <Btn variant="outline" label="ÎNAPOI" onPress={() => router.navigate('/aftermovie')} />
       </View>
     </Screen>
