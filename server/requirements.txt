@@ -9,3 +9,4 @@ onnxruntime==1.22.0; sys_platform == "darwin"
 pillow==11.0.0
 pillow-heif==0.21.0
 librosa==0.10.2.post1
+requests>=2.31
