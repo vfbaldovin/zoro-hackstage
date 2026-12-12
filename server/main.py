@@ -23,6 +23,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+import dropkit_proxy
 import faces
 import magic
 import montage
@@ -38,6 +39,7 @@ MAX_UPLOAD = 500 * 1024 * 1024
 
 app = FastAPI(title="Peach Please · aftermovie")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.include_router(dropkit_proxy.router)  # /api/kit, /api/gen… merg la serverul DropKit (Node)
 
 index_pool = ThreadPoolExecutor(max_workers=int(os.environ.get("INDEX_WORKERS", "2")))
 render_pool = ThreadPoolExecutor(max_workers=int(os.environ.get("RENDER_WORKERS", "2")))

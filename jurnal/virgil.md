@@ -1,5 +1,11 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
+## 18:30
+- Schimbare de plan: Peach Please și DropKit devin o singură aplicație, cu UI-ul DropKit, totul pe peach-please.ro.
+- Făcut: **serverul DropKit rulează pe RunPod** lângă API-ul nostru (`server/dropkit.sh`, Node pe 127.0.0.1:8787, codul în `/workspace/dropkit/server`). FastAPI îi trimite rutele `/api/{kit,gen,job,idea,voice-song,beat,site,beats,engine,hum-engine}`, `/gen/*` și `/s/*` (`server/dropkit_proxy.py`). Fac deploy acum.
+- Pentru Robert: în aplicația iOS pune serverul la distanță pe `https://peach-please.ro` în loc de tunelul Cloudflare; `/api/*` și `/gen/*` merg de acolo la ambele servere. Pune pe RunPod (în `/workspace/admin.env`) cheile Gemini și ElevenLabs, dacă vrei coperți și muzică; textele merg deja cu Claude. Atenție: Gemini la tine merge prin Chrome (`CDP_URL`), deci pe server nu merge așa.
+- Blocat: nimic.
+
 ## 17:45
 - Făcut: **legătura Peach Please → DropKit**, după predarea lui Robert. Sub „DISTRIBUIE” și „SALVEAZĂ”, când aftermovie-ul e gata, apare butonul galben „Ești și tu creator de conținut?”, care deschide `dropkit://creator` (`mobile/src/components/aftermovie/ClipView.tsx`). Dacă DropKit nu e instalat, apare un mesaj. `tsc` trece.
 - Făcut: patch-ul pentru DropKit e pe `main` în `roblanc/dropkit`: schema `dropkit://` pe iOS și Android, tema întunecată la prima pornire.

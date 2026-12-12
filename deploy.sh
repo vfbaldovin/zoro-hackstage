@@ -52,3 +52,6 @@ if [ "$restart" = "1" ]; then
 else
   echo "serverul NU a fost repornit (nimic nou în server/): $(curl -s localhost:8000/api/health)"
 fi
+
+# serverul DropKit (Node), dacă nu rulează deja
+pgrep -f "node server.mjs" >/dev/null || bash ./dropkit.sh
