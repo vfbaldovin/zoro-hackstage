@@ -1,5 +1,10 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
+## 13:55
+- Făcut: **pagina publică e în `site/`** (Vite + JS simplu, build în `site/dist`, căi relative). Are: ce e produsul, cum merge în 4 pași, modul Magic (AI doar între momente, etichetat), tab-ul „Aftermovie” în Peach Please, promisiunile despre date, panoul pentru casele de discuri, galeria „Exemple” din `examples.json` și „Care model AI leagă cel mai bine momentele?” din `bakeoff.json`. Ambele JSON-uri se citesc la rulare; fără ele sau cu clipuri care dau 404 apare un mesaj.
+- Urmează: montarea lui `site/dist` la rădăcina `peach-please.ro` în server (și `site` în bucla din `deploy.sh`); încă nu e făcută.
+- Blocat: nimic.
+
 ## 13:50
 - Făcut: **recunoașterea merge pe filmarea de nuntă.** Cu un singur selfie al lui Alex, pe primele 20 de minute din film (2.401 cadre la 2/s, 107 s pe GPU): găsit de cam 1.500 de ori, cele mai sigure potriviri la 0,77, toate corecte; la 0,40–0,45 tot el, din profil sau cu capul aplecat; sub 0,35 apar și cadre îndoielnice. Pragul rămâne 0,40, plus „Ești tu?” în aplicație.
 - Reparat: selfie-urile se detectează la 640 (la 1280 fața care umple cadrul era ratată).
