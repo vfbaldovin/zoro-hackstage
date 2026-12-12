@@ -1,5 +1,11 @@
 # Jurnal · Robert (modul live cu senzori, hartă, tabloul casei de discuri)
 
+## 16:54
+
+- Catalogul mobil de Aftermovie are 60 de preseturi în opt categorii, inclusiv Cartoon, Față & avatar, Look și Cameră. Selectorul afișează o categorie odată și păstrează opțiunile de efect personalizat și poze vii.
+- TypeScript, lint pe fișierele schimbate și exportul Expo pentru iOS au trecut. Toate cele 60 de prompturi trec validarea existentă a serverului.
+- Cercetarea despre efecte și sursele verificate pentru un montaj de rezervă de la HackStage sunt în `mobile/AFTERMOVIE-EFFECTS.md`.
+
 ## 15:51
 
 - Încep deploy-ul RunPod pe ultimul `main`, la cererea lui Robert. Indexarea raportează zero fișiere în coadă înainte de deploy.
