@@ -10,11 +10,14 @@ import { Btn, Card, P, Title } from '@/components/ui';
 import { abs, api, ApiError, Clip, hhmm, Session } from '@/lib/api';
 import { C, F } from '@/lib/theme';
 
-const AI_LABEL = 'Montaj realizat automat cu AI din imagini reale';
+// aceleași texte ca eticheta arsă în clip de server (montage.py)
+const AI_LABEL = 'Montaj automat din imagini reale';
+const AI_LABEL_GENERATED = 'Conține secvențe generate cu AI';
 
-export function ClipView({ session, jobId, onBack, onAgain }: {
+export function ClipView({ session, jobId, onBack, onAgain, magic }: {
   session: Session;
   jobId: string;
+  magic?: boolean;
   onBack: () => void;
   onAgain: () => void;
 }) {
@@ -54,7 +57,7 @@ export function ClipView({ session, jobId, onBack, onAgain }: {
       <Title size={30} color={C.magenta}>4 · AFTERMOVIE-UL TĂU</Title>
 
       {status === 'done' && clip?.video_url ? (
-        <Done clip={clip} session={session} jobId={jobId} />
+        <Done clip={clip} session={session} jobId={jobId} magic={magic} />
       ) : status === 'no_match' ? (
         <Card style={{ gap: 10 }}>
           <Title size={24}>NU TE-AM GĂSIT ÎNCĂ 🙈</Title>
@@ -63,7 +66,7 @@ export function ClipView({ session, jobId, onBack, onAgain }: {
       ) : status === 'error' ? (
         <Card><P style={{ color: C.danger }}>{clip?.message ?? 'Montajul n-a mers. Mai încearcă o dată.'}</P></Card>
       ) : (
-        <Working progress={clip?.progress ?? 0} pending={clip?.pending_media ?? 0} status={status} />
+        <Working progress={clip?.progress ?? 0} pending={clip?.pending_media ?? 0} status={status} magic={magic} />
       )}
 
       {err && <P style={{ color: C.danger, fontSize: 13 }}>{err}</P>}
@@ -98,7 +101,7 @@ export function ClipView({ session, jobId, onBack, onAgain }: {
   );
 }
 
-function Working({ progress, pending, status }: { progress: number; pending: number; status: string }) {
+function Working({ progress, pending, status, magic }: { progress: number; pending: number; status: string; magic?: boolean }) {
   const spin = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const a = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 1400, easing: Easing.linear, useNativeDriver: true }));
@@ -114,11 +117,16 @@ function Working({ progress, pending, status }: { progress: number; pending: num
       <P muted style={{ fontSize: 13 }}>
         {Math.round(progress * 100)}%{pending > 0 ? ` · încă ${pending} fișiere la procesat` : ''}
       </P>
+      {magic && (
+        <P muted style={{ fontSize: 13, textAlign: 'center' }}>
+          ✨ Magic: pozele prind viață și efectul se generează cu AI. Durează 1–3 minute în plus; poți lăsa telefonul, te așteptăm aici.
+        </P>
+      )}
     </Card>
   );
 }
 
-function Done({ clip, session, jobId }: { clip: Clip; session: Session; jobId: string }) {
+function Done({ clip, session, jobId, magic }: { clip: Clip; session: Session; jobId: string; magic?: boolean }) {
   const url = abs(clip.video_url);
   const player = useVideoPlayer(url, (p) => {
     p.loop = true;
@@ -169,7 +177,7 @@ function Done({ clip, session, jobId }: { clip: Clip; session: Session; jobId: s
       <View style={s.video}>
         <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls allowsPictureInPicture={false} />
       </View>
-      <Text style={s.ai}>⚡ {AI_LABEL}</Text>
+      <Text style={s.ai}>⚡ {magic ? AI_LABEL_GENERATED : AI_LABEL}</Text>
       {card && (
         <Card style={{ borderWidth: 2, borderColor: C.neon }}>
           <Text style={s.h}>{(card.label ?? '').toUpperCase()}</Text>

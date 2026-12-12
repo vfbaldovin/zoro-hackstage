@@ -1,21 +1,25 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Btn, P, Title } from '@/components/ui';
-import { EFFECTS, EffectId } from '@/lib/effects';
+import { EFFECTS, EffectId, SONGS, SongId } from '@/lib/effects';
 import { C, F } from '@/lib/theme';
 
 const GROUPS = ['Decor', 'Scenă', 'Pe tine', 'Transformări'] as const;
 
-export function Effects({ effect, animatePhotos, onSelect, onTogglePhotos, onMake, onBack, busy }: {
+export function Effects({ effect, animatePhotos, onSelect, onTogglePhotos, onMake, onBack, busy, customPrompt, onCustomPrompt, song, onSong }: {
   effect: EffectId | null;
   animatePhotos: boolean;
+  customPrompt: string;
+  onCustomPrompt: (t: string) => void;
+  song: SongId;
+  onSong: (s: SongId) => void;
   onSelect: (id: EffectId | null) => void;
   onTogglePhotos: () => void;
   onMake: () => void;
   onBack: () => void;
   busy: boolean;
 }) {
-  const generative = !!effect || animatePhotos;
+  const generative = !!effect || animatePhotos || !!customPrompt.trim();
   return (
     <View style={s.page}>
       <View style={s.heading}>
@@ -27,12 +31,40 @@ export function Effects({ effect, animatePhotos, onSelect, onTogglePhotos, onMak
           disabled={busy}
           onPress={() => {
             onSelect(null);
+            onCustomPrompt('');
             if (animatePhotos) onTogglePhotos();
           }}>
           <Text style={s.label}>Original</Text>
         </Pressable>
       </View>
-      <P muted>Alege un efect pentru un moment din aftermovie.</P>
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityState={{ checked: animatePhotos, disabled: busy }}
+        disabled={busy}
+        onPress={onTogglePhotos}
+        style={[s.magic, animatePhotos && s.selected]}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={[s.label, { textAlign: 'left', fontSize: 16 }]}>✨ Magic (AI)</Text>
+          <Text style={s.help}>Pozele tale prind viață și poți cere un efect. Clipul primește eticheta „Conține secvențe generate cu AI”.</Text>
+        </View>
+        <Ionicons name={animatePhotos ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={animatePhotos ? C.neon : C.muted} />
+      </Pressable>
+
+      <View style={s.group}>
+        <Text style={s.groupLabel}>Ce efect vrei? (opțional)</Text>
+        <TextInput
+          value={customPrompt}
+          onChangeText={onCustomPrompt}
+          editable={!busy}
+          placeholder="ochelari de soare, foc pe fundal..."
+          placeholderTextColor="#666"
+          style={s.input}
+          maxLength={160}
+          returnKeyType="done"
+        />
+      </View>
+
+      <P muted>Sau alege un efect gata făcut pentru un moment din aftermovie.</P>
       {GROUPS.map((group) => (
         <View key={group} style={s.group}>
           <Text style={s.groupLabel}>{group}</Text>
@@ -53,20 +85,28 @@ export function Effects({ effect, animatePhotos, onSelect, onTogglePhotos, onMak
           </View>
         </View>
       ))}
-      <Pressable
-        accessibilityRole="switch"
-        accessibilityState={{ checked: animatePhotos, disabled: busy }}
-        disabled={busy}
-        onPress={onTogglePhotos}
-        style={[s.toggle, animatePhotos && s.selected]}>
-        <Text style={s.label}>Poze vii</Text>
-        <Ionicons name={animatePhotos ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={animatePhotos ? C.neon : C.muted} />
-      </Pressable>
+      <View style={s.group}>
+        <Text style={s.groupLabel}>Piesa</Text>
+        <View style={s.row}>
+          {SONGS.map((it) => (
+            <Pressable
+              key={it.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: song === it.id, disabled: busy }}
+              disabled={busy}
+              onPress={() => onSong(it.id)}
+              style={[s.song, song === it.id && s.selected]}>
+              <Text style={s.label}>{it.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
       {generative && (
         <P muted>
-          {effect && animatePhotos
+          {generative ? 'Durează 1–3 minute în plus. ' : ''}
+          {(effect || customPrompt.trim()) && animatePhotos
             ? 'Prin generare, un moment este procesat de Runway sau fal.ai, iar pozele alese sunt animate de fal.ai.'
-            : effect
+            : effect || customPrompt.trim()
               ? 'Prin generare, un moment din filmările evenimentului este procesat de Runway sau fal.ai.'
               : 'Prin generare, trimiți fotografiile alese pentru montaj la fal.ai pentru animație.'}
         </P>
@@ -87,5 +127,9 @@ const s = StyleSheet.create({
   selected: { borderColor: C.neon, backgroundColor: '#14200F' },
   label: { color: C.text, fontFamily: F.semi, fontSize: 13, textAlign: 'center' },
   reset: { minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 13, borderWidth: 1, borderColor: C.line, borderRadius: 12 },
+  magic: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderWidth: 1, borderColor: C.line, borderRadius: 14, backgroundColor: C.surface },
+  help: { color: C.muted, fontFamily: F.body, fontSize: 13, lineHeight: 18 },
+  input: { backgroundColor: C.surface, borderRadius: 13, color: C.text, fontFamily: F.semi, fontSize: 16, paddingHorizontal: 14, height: 48, borderWidth: 1, borderColor: C.line },
+  song: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: C.line, borderRadius: 12, backgroundColor: C.surface },
   toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 46, paddingHorizontal: 14, gap: 12, borderWidth: 1, borderColor: C.line, borderRadius: 12 },
 });

@@ -9,7 +9,7 @@ import { Photos } from '@/components/aftermovie/Photos';
 import { Selfie } from '@/components/aftermovie/Selfie';
 import { P, Screen, Title } from '@/components/ui';
 import { api, diag, EVENT, getJobId, getSession, Session, setJobId, setSession } from '@/lib/api';
-import { aftermovieOptions, EffectId } from '@/lib/effects';
+import { aftermovieOptions, EffectId, isMagic, SongId } from '@/lib/effects';
 import { C, F } from '@/lib/theme';
 
 type Step = 'consent' | 'selfie' | 'photos' | 'effects' | 'clip';
@@ -22,6 +22,9 @@ export default function Aftermovie() {
   const [job, setJob] = useState<string | null>(null);
   const [effect, setEffect] = useState<EffectId | null>(null);
   const [animatePhotos, setAnimatePhotos] = useState(false);
+  const [customPrompt, setCustomPrompt] = useState('');
+  const [song, setSong] = useState<SongId>('auto');
+  const [magicJob, setMagicJob] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -81,10 +84,11 @@ export default function Aftermovie() {
     try {
       const r = await api<{ job_id: string }>(
         '/api/clips',
-        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(aftermovieOptions(effect, animatePhotos)) },
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(aftermovieOptions(effect, animatePhotos, customPrompt, song)) },
         session.token,
       );
       await setJobId(r.job_id);
+      setMagicJob(isMagic(effect, animatePhotos, customPrompt));
       setJob(r.job_id);
       setStep('clip');
     } catch (e: any) {
@@ -153,6 +157,10 @@ export default function Aftermovie() {
             animatePhotos={animatePhotos}
             onSelect={setEffect}
             onTogglePhotos={() => setAnimatePhotos((enabled) => !enabled)}
+            customPrompt={customPrompt}
+            onCustomPrompt={setCustomPrompt}
+            song={song}
+            onSong={setSong}
             onMake={makeClip}
             onBack={() => setStep('photos')}
             busy={busy}
@@ -161,6 +169,7 @@ export default function Aftermovie() {
           <ClipView
             session={session}
             jobId={job}
+            magic={magicJob}
             onBack={() => setStep('photos')}
             onAgain={() => setStep(session.can_search ? 'effects' : 'photos')}
           />
