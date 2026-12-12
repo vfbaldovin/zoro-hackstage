@@ -4,6 +4,13 @@ Cea mai nouă sus. O decizie se schimbă doar printr-o intrare nouă, nu prin ș
 
 Cunoștințele comune (concurență, de ce facem asta, funcții) stau în `docs/domain/`. Citiți-le înainte de pitch.
 
+## 12 dec., 10:05 · selfie și minori
+
+- **Selfie-ul în stil Face ID:** cerc pe ecran, întorci capul stânga–dreapta, se umple un inel, animație de final. Serverul păstrează 3–5 amprente pe om (centru, stânga, dreapta) și potrivește după cea mai mare asemănare. Prag de pornire 0,38–0,40, se reglează pe fețele noastre. Pe web: MediaPipe Face Landmarker în browser. Pe Expo: poze automate, unghiul calculat pe server. Detalii în `docs/domain/selfie.md`.
+- **Minori:** căutare după față de la 16 ani, cu acordul omului. La 16–17 ani totul e privat, fără hartă și fără clasamente, iar datele feței se șterg la 24 de ore după clip. La 14–15 ani, căutarea pornește doar după ce un părinte aprobă de pe telefonul lui; altfel primesc aftermovie doar din ce au urcat ei. Vârsta e declarată de om, fără scanare de buletin. Detalii în `docs/domain/minori.md`.
+- **La demo: doar adulți.** Ecranele pentru sub 16 ani le arătăm ca machetă.
+- **Încă nedecis:** web sau Expo. Alex a propus web la 09:40.
+
 ## 12 dec., 09:50 · acord, modele, lineup, ordinea funcțiilor
 
 - **Oricine poate urca** poze și clipuri în fondul comun al evenimentului, fără selfie.
