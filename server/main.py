@@ -628,6 +628,46 @@ def stats():
             "sponsors": S.get("sponsors", []), "energy_peak": S.get("energy_peak")}
 
 
+ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+
+
+@app.post("/api/admin/ingest")
+async def admin_ingest(req: Request, x_admin: str | None = Header(default=None)):
+    """Bagă în fond un fișier aflat deja pe server (filmări mari, fără upload prin internet).
+
+    {"path": "...", "taken_at": "...", "split": 120, "source": "fan", "owner_name": "Fotograf nuntă"}
+    Cu `split`, un film lung se taie fără re-encodare în bucăți de N secunde, ca niște clipuri separate.
+    """
+    if not ADMIN_TOKEN or x_admin != ADMIN_TOKEN:
+        raise ApiError(401, "bad_token", "Doar pentru echipă.")
+    body = await req.json()
+    src = Path(body["path"])
+    if not src.exists():
+        raise ApiError(404, "not_found", "Fișierul nu există pe server.")
+    base = parse_dt(body.get("taken_at"))
+    split = int(body.get("split") or 0)
+    owner = body.get("owner")
+    files = [(src, base)]
+    if split and ALLOWED.get(src.suffix.lower()) == "video":
+        outdir = DATA / "media" / f"split_{rnd(3)}"
+        outdir.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-c", "copy", "-map", "0:v:0", "-map", "0:a:0?",
+                        "-f", "segment", "-segment_time", str(split), "-reset_timestamps", "1",
+                        str(outdir / "part_%03d.mp4")], check=True)
+        parts = sorted(outdir.glob("part_*.mp4"))
+        files = []
+        offset = 0.0
+        for p in parts:
+            files.append((p, base + timedelta(seconds=offset) if base else None))
+            d = float((probe(p).get("format") or {}).get("duration") or split)
+            offset += d
+    ids = []
+    for path, dt in files:
+        m = register_media(path, owner, iso(dt) if dt else None, None, None, body.get("source", "fan"))
+        ids.append(m["media_id"])
+    return {"media": ids, "count": len(ids)}
+
+
 @app.get("/api/health")
 def health():
     return {"ok": True, "media": len(S["media"]), "people": len(EMB),
