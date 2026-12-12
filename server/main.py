@@ -24,6 +24,7 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 import faces
+import magic
 import montage
 
 ROOT = Path(__file__).resolve().parent
@@ -563,6 +564,9 @@ def run_job(jid: str):
         def prog(p):
             job["progress"] = round(p, 2)
 
+        if job.get("mode") == "magic" or job.get("vfx_prompt"):
+            # modul Magic (fluxul lui Robert): poze vii cu Kling, efect Aleph pe un moment; eșecurile rămân reale
+            picked = magic.apply(picked, job, DATA, progress=prog)
         res = montage.render(picked, song_dir, out, poster, end_lines, progress=prog, target=target,
                              seed=job.get("seed"))
         job["render"] = {"duration": res["duration"], "timings": res["timings"], "segments": res["segments"]}
@@ -581,10 +585,14 @@ async def create_clip(req: Request, user: dict = Depends(user_of)):
     if not user.get("can_search"):
         raise ApiError(403, "no_consent", "Fă-ți întâi selfie-ul ca să te putem găsi.")
     body = await req.json() if (await req.body()) else {}
+    if body.get("vfx_prompt"):
+        ok, why = magic.prompt_ok(body["vfx_prompt"])
+        if not ok:
+            raise ApiError(400, "bad_request", why)
     jid = "j_" + rnd(3)
     job = {"job_id": jid, "user": user["user_id"], "status": "queued", "progress": 0.0, "pending_media": 0,
            "song": body.get("song", "auto"), "from": body.get("from"), "to": body.get("to"),
-           "exclude_faces": body.get("exclude_faces") or [], "moments": [], "created": iso(now()), "shared": False}
+           "exclude_faces": body.get("exclude_faces") or [], "mode": body.get("mode", "simplu"), "vfx_prompt": body.get("vfx_prompt"), "moments": [], "created": iso(now()), "shared": False}
     if isinstance(body.get("duration"), (int, float)):  # opțional, pentru demo: 15–25 s
         job["duration"] = float(body["duration"])
     if isinstance(body.get("seed"), int):  # opțional: altă alegere de momente

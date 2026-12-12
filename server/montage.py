@@ -864,7 +864,7 @@ def render(moments: list[dict], song_dir: Path, out_mp4: Path, poster: Path, end
             fc.append(f"[{acc}][{blabels[bi]}]xfade=transition={kind}:duration={xd / FPS:.4f}:offset={starts[i] / FPS:.4f}[x{bi}]")
             acc = f"x{bi}"
         label = AI_LABEL
-        if any(it.get("generated") for it in items):
+        if any(it.get("generated") or it["m"].get("generated") for it in items):
             label = AI_LABEL_GENERATED
         elif any(it["m"]["kind"] == "photo" for it in items):
             label = AI_LABEL_PHOTOS
