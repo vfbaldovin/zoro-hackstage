@@ -20,9 +20,10 @@ import cv2
 import numpy as np
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+import deck_link
 import dropkit_proxy
 import faces
 import magic
@@ -765,6 +766,13 @@ DROPKIT_WEB = Path(os.environ.get("DROPKIT_WEB", "/workspace/dropkit/web"))
 if (DROPKIT_WEB / "index.html").exists():
     if SITE.exists():
         app.mount("/despre", StaticFiles(directory=SITE, html=True), name="site")
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/index.html", include_in_schema=False)
+    def dropkit_home():
+        # prima pagină, cu linkul spre prezentare în stânga (deck_link.py); restul fișierelor le servește mount-ul
+        return HTMLResponse(deck_link.page(DROPKIT_WEB / "index.html"), headers={"cache-control": "no-cache"})
+
     app.mount("/", StaticFiles(directory=DROPKIT_WEB, html=True), name="dropkit")
 elif SITE.exists():
     app.mount("/", StaticFiles(directory=SITE, html=True), name="site")
