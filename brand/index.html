@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brand dashboard · Peach Please</title>
+<title>Peach Please · Raport de brand</title><link rel="icon" href="/assets/demo/brand-154741a5f189/brand.png">
 <meta name="theme-color" content="#ffffff">
 <script>
 // Preferința salvată de aplicația web Peach Please.
@@ -384,50 +384,277 @@ textarea{width:100%;min-height:200px;border:2px solid var(--line);border-radius:
 }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-</head>
+<style>
+:root{--bg:#f6f6f8;--line:#11112212;--gutter:clamp(16px,4vw,68px);--muted:#656571;--shadow:0 2px 6px #15152a03,0 6px 24px #15152a04;--action:#de142e;--accent:#d7112a}
+html{scroll-padding-top:88px}
+body{letter-spacing:-.012em}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button,a{-webkit-touch-callout:none}
+[hidden]{display:none!important}
+.mast{position:sticky;top:0;z-index:25;background:var(--surf);border-bottom:1px solid var(--line)}
+.wrap,main{max-width:1452px;margin:0 auto;padding-inline:var(--gutter)}
+.wrap,.word,.actions,.picker,.controlrow,.gallery-head,.tabs,.understrip,#metrics-head,.modal-top,.modal-bottom,.control-arrows{display:flex;align-items:center}
+.wrap{gap:28px;height:74px;justify-content:space-between}
+.word{text-decoration:none;letter-spacing:-.05em;min-width:max-content;gap:10px;font-size:21px;color:var(--ink)}
+.word strong{font-weight:810}
+.word img{border-radius:11px;object-fit:cover}
+.word span{font-size:14px;letter-spacing:-.02em;color:var(--muted);font-weight:530;border-left:1px solid var(--line);padding-left:15px;margin-left:6px}
+.pills{height:100%;padding:0;gap:clamp(15px,2vw,33px)}
+.pills a{padding:0;display:grid;align-content:center;font-size:14px;height:100%;font-weight:575;letter-spacing:-.018em;border-radius:0;position:relative}
+.pills a[aria-current]{background:none;box-shadow:none;font-weight:690}
+.pills a[aria-current]:after{content:'';position:absolute;inset:auto 0 0;background:var(--action);height:3px;border-radius:2px 2px 0 0}
+.actions{gap:14px;flex:none}
+.dk-theme-btn{width:37px;height:37px;box-shadow:none;border-radius:12px}
+#copy{min-width:0;min-height:40px;padding:0 17px;border-radius:12px;gap:9px;font-size:14px;letter-spacing:-.018em;font-weight:650}
+.ico,.brief-ico{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.controlrow{justify-content:space-between;gap:16px;position:relative}
+main{padding-top:23px;gap:18px}
+.filters{gap:12px}
+.picker{position:relative}
+.picker select,#f-day{height:42px;min-height:42px;font-size:14px;font-weight:580;box-shadow:0 1px 3px #11111306}
+.picker select{padding-left:39px;padding-right:34px}
+.picker>span,.picker>svg{position:absolute;left:13px;width:18px;height:18px;pointer-events:none;color:var(--muted);display:grid;place-items:center}
+#small-logo,#small-logo svg{width:20px;height:20px}
+#f-brand{width:236px}
+#f-place{width:195px}
+#f-day button{min-height:34px;letter-spacing:-.01em;padding-inline:16px;font-weight:620;font-size:13px}
+#f-day button[aria-checked=true]{box-shadow:0 1px 2px #1111130d}
+.banner{font-size:13px;letter-spacing:0;position:relative}
+.banner summary{gap:8px;list-style:none}
+.banner b{font-size:12px;font-weight:650;border-radius:7px;padding:4px 8px}
+.banner[open]{z-index:10}
+#banner-t{position:absolute;background:var(--surf);box-shadow:0 8px 26px #0e101c20;border-radius:12px;padding:14px;right:0;width:min(380px,85vw);font-size:14px}
+.hero{padding:16px;grid-template-columns:42fr 58fr;gap:0;align-items:stretch;border-radius:26px;box-shadow:0 4px 18px #13142b05,0 1px 3px #11132b03}
+.hero-info{display:flex;justify-content:center;flex-direction:column;padding:13px clamp(20px,3vw,54px) 13px clamp(12px,1.9vw,32px)}
+.who{margin:0 0 clamp(16px,1.5vw,25px);gap:12px}
+.who b{font-size:21px;font-weight:760;letter-spacing:-.04em}
+.who span{font-size:14px}
+.who svg{width:44px;height:44px}
+#h1{font-size:clamp(44px,4.55vw,67px);line-height:1.02;letter-spacing:-.061em;font-weight:800;font-variant-numeric:lining-nums;max-width:none;color:var(--ink);word-break:normal}
+#h1 small{font-size:.63em;font-weight:685;letter-spacing:-.052em}
+#finding{font-size:clamp(18px,1.63vw,25px);color:var(--muted);line-height:1.25;letter-spacing:-.037em;margin-top:8px;font-weight:500;max-width:36ch}
+#finding strong{font-weight:725}
+#brief{display:flex;justify-content:space-between;gap:9px;border-top:1px solid var(--line);padding-top:23px;margin-top:clamp(23px,2vw,32px)}
+#brief>div{display:grid;gap:3px}
+#brief b{font-size:clamp(21px,1.95vw,29px);line-height:1.18;letter-spacing:-.046em}
+#brief span{font-size:13px;color:var(--muted);font-weight:535;letter-spacing:-.012em}
+#brief b .brief-ico{width:17px;height:17px;margin-right:7px;color:var(--accent);vertical-align:1px}
+#hero-shot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;justify-content:end;align-items:stretch;min-height:0}
+.feat{border:0;display:block;margin:0;position:relative;overflow:hidden;padding:0;color:white;text-align:left;background:#261524;border-radius:17px;isolation:isolate;min-height:clamp(285px,23vw,343px)}
+.photo{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.fizzimg{background-image:url('/assets/demo/brand-154741a5f189/fizzlo.webp');background-repeat:no-repeat;background-size:301% 100%;background-position:var(--at) 50%;position:absolute;inset:0}
+.feat .photo,.clip .visual img{transition:transform .35s ease}
+.feat:hover .photo,.clip:hover .visual img{transform:scale(1.038)}
+.photo img,.visual img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.feat:after,.visual:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,#0a051424 68%,#05040adc);pointer-events:none}
+.feat-info{position:absolute;display:grid;gap:2px;inset:auto 17px 17px;z-index:1}
+.feat-info strong{font-size:17px;font-weight:710;letter-spacing:-.026em}
+.feat-info small{font-size:13px;color:#fffe;letter-spacing:.002em;font-weight:510}
+.expand{position:absolute;top:12px;right:12px;z-index:2;display:grid;place-items:center;color:#fff;border-radius:99px;background:#09091447;backdrop-filter:blur(8px);border:1px solid #ffffff3d;width:29px;height:29px}
+.expand .ico{width:15px;height:15px}
+.feat:nth-child(3) .expand{right:auto;left:12px}
+#hero-shot.single{grid-template-columns:1fr}
+#hero-shot.pair{grid-template-columns:1fr 1fr}
+#hero-shot.fallback{display:flex;align-items:center;justify-content:center;padding:15px;gap:25px;background:var(--tile);border-radius:17px}
+#hero-shot.fallback svg{width:140px;border-radius:16px}
+#hero-shot.fallback figcaption{max-width:195px}
+#hero-shot.fallback p{font-size:14px;color:var(--muted)}
+#hero-shot.fallback b{display:block;color:var(--ink);font-size:19px;margin-bottom:6px}
+#galerie{margin:10px 0 0}
+.gallery-head,.understrip,#metrics-head,.modal-top,.modal-bottom{justify-content:space-between;gap:14px}
+.gallery-head{margin-bottom:17px}
+.gallery-head h2,#metrics-head h2{font-size:26px;font-weight:760;letter-spacing:-.04em}
+#gallerySub,.understrip{font-size:14px;margin-top:5px;color:var(--muted)}
+.tabs{padding:4px;background:color-mix(in srgb,var(--ink) 5%,var(--surf));border-radius:12px;gap:2px}
+.tabs button{background:transparent;color:var(--muted);border:0;border-radius:9px;font-weight:590;font-size:14px;padding:7px 17px}
+.tabs button[aria-pressed=true]{background:var(--surf);color:var(--ink);box-shadow:0 1px 4px #15131e17;font-weight:670}
+.clips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:15px}
+.clips.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.clip{display:block;text-align:left;border:0;background:none;padding:0;letter-spacing:-.014em}
+.visual{isolation:isolate;background:#25232d;border-radius:16px;position:relative;width:100%;display:block;aspect-ratio:1.17;overflow:hidden}
+.trio .visual{aspect-ratio:1.6}
+.visual:after{background:linear-gradient(180deg,transparent 60%,#0404148c)}
+.play{position:absolute;inset:auto auto 12px 12px;z-index:2;color:#fff;background:#14141e52;backdrop-filter:blur(8px);height:30px;width:30px;display:grid;place-items:center;border:1px solid #ffffff73;border-radius:50%}
+.play svg{width:13px;height:13px;margin-left:1px}
+.tcode{position:absolute;inset:auto 11px 12px auto;z-index:2;font-weight:600;line-height:1.25;font-size:12px;color:#fff;font-variant-numeric:tabular-nums;background:#06061599;letter-spacing:.01em;padding:3px 6px;border-radius:6px}
+.clabel,.cdesc{display:block;padding-inline:2px}
+.clabel{margin-top:10px;font-size:16px;line-height:1.25;letter-spacing:-.022em;font-weight:680}
+.cdesc{font-size:13px;color:var(--muted);margin-top:4px}
+.understrip{margin-top:15px;letter-spacing:0;font-size:13px}
+.understrip button,#metrics-head a{color:var(--accent);font-weight:650;font-size:14px;border:0;background:none;display:inline-flex;gap:6px;align-items:center;text-decoration:none;white-space:nowrap;padding:5px 0}
+#metrics-head{margin:6px 0 -2px;padding-top:27px;border-top:1px solid var(--line)}
+#metrics-head a span{font-size:18px}
+#metrici .kpi{border-radius:16px;box-shadow:none}
+#metrici .kpi b{font-size:27px;order:-1}
+#metrici .kpi .kl{font-size:14px}
+#metrici .kpi .kn{line-height:1.42}
+#momente .th{border-radius:13px}
+#player{background:var(--surf);border-radius:22px;border:1px solid var(--line);padding:16px;width:min(92vw,780px);color:var(--ink);box-shadow:0 20px 70px #0004}
+#player::backdrop{background:#08080fcc;backdrop-filter:blur(9px)}
+#player:not(.landscape){width:min(92vw,510px)}
+.modal-top{padding:0 0 12px 4px}
+.modal-top span{font-size:14px;color:var(--muted);font-weight:580}
+.modal-bottom{padding:17px 4px 4px}
+.modal-bottom h2{font-size:21px;letter-spacing:-.03em}
+.modal-bottom p{font-size:13px;margin-top:5px;color:var(--muted)}
+.control-arrows{gap:7px}
+.control-arrows button,#close-player{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--tile)}
+#screen{border-radius:14px;background:#0b0b0e;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#screen video{display:block;width:100%;max-height:65vh;max-height:65dvh;object-fit:contain}
+#screen .still{position:relative;display:block;aspect-ratio:2/3;width:min(100%,42vh);max-height:64vh}
+.real .simonly,.real #metrici,.real .grid,.real #toti,.real #momente,.real .two,.real .foot,.real main>details,.real main>section:not(#galerie,#prezentare){display:none!important}
+.real #h1{font-size:clamp(34px,3.8vw,56px)}
+.real #finding{font-size:19px;letter-spacing:-.024em}
+.real #brief{font-size:14px;font-weight:545;color:var(--muted);display:block}
+.real .banner b{background:#dff7e9;color:#115e41}
+.real #small-logo{font-size:19px;color:#e81424}
+.real #hero-shot .feat .photo img{object-position:center 45%}
+.real #hero-shot .feat:last-child .photo img{object-position:center 86%}
+.real #hero-shot .feat:last-child .feat-info{top:14px;bottom:auto;text-shadow:0 0 6px #000}
+@media(min-width:1051px) and (max-width:1250px){.word span{display:none}.pills{gap:15px}.wrap{gap:16px}#brief b .brief-ico{display:none}.hero-info{padding-inline:15px 26px}}
+@media(max-width:1050px){
+ .wrap{gap:14px}.pills{gap:15px}.pills a{font-size:13px}.word span,#source-info,.pills a[href="#plasamente"],#brief b .brief-ico{display:none}.actions{gap:8px}#copy{font-size:13px;padding:0 12px}
+ #brief span{font-size:12px}#brief{padding-top:16px;margin-top:16px}
+ .hero-info{padding:6px 18px 6px 5px}
+ .feat{min-height:235px}.feat-info{inset:auto 10px 12px}.feat-info strong{font-size:14px}.feat-info small{font-size:12px}
+ .clips,.clips.trio{grid-template-columns:repeat(3,minmax(0,1fr))}.visual,.trio .visual{aspect-ratio:1.45}
+ .picker select{font-size:13px}#f-brand{width:222px}#f-place{width:175px}
+ .filters{gap:7px}#f-day button{padding-inline:10px}
+}
+@media(max-width:870px){
+ .pills a[href="#toti"]{display:none}
+ .hero{grid-template-columns:1fr;gap:18px}.hero-info{display:grid;grid-template-columns:1fr 1fr;column-gap:15px;padding:5px}
+ .who{margin-bottom:12px}.who,.hero-info h1,#finding{grid-column:1}
+ #brief{grid-column:2;grid-row:1/4;display:grid;grid-template-columns:1fr 1fr;align-content:center;align-items:center;border:0;margin:0;padding:0 0 0 12px}
+ #brief>div:last-child{grid-column:span 2}.feat{min-height:275px}.feat-info strong{font-size:17px}
+ #hero-shot{gap:10px}.real #brief{display:flex;align-items:center}
+ .gallery-head h2,#metrics-head h2{font-size:23px}.tabs button{padding-inline:12px}
+}
+@media(max-width:760px){
+ html{scroll-padding-top:70px}.wrap{height:61px}.pills{display:none}
+ .word span{display:inline;font-size:13px}.word strong{font-size:19px}.word img{width:30px;height:30px}
+ .controlrow{align-items:flex-start;display:grid;grid-template-columns:1fr;gap:10px}
+ .filters{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+ .picker select,#f-brand,#f-place{width:100%;font-size:13px;max-width:100%;padding-left:33px;padding-right:26px;min-height:40px;height:40px}
+ #f-day{grid-row:2;grid-column:span 2;display:flex;height:40px;min-height:40px}
+ #f-day button{flex:1;min-height:32px}
+ .picker>span,.picker>svg{left:10px}
+ #small-logo,#small-logo svg{width:17px;height:17px}
+ #source-info{display:block;font-size:12px}
+ #banner-t{left:0;right:auto}
+ main{padding-block:14px 30px;gap:13px}
+ .hero{border-radius:20px;padding:12px}
+ .hero-info{display:flex;align-items:stretch;padding:6px;gap:0}.who{margin-bottom:16px}.who span{font-size:13px}.who svg{width:37px;height:37px}
+ #brief{display:flex;padding:14px 0 0;margin-top:15px;border-top:1px solid var(--line)}
+ #brief b{font-size:22px}
+ #hero-shot{gap:7px}.feat{min-height:0;aspect-ratio:.63;border-radius:12px}.feat-info{inset:auto 8px 9px}.feat-info strong{font-size:13px;line-height:1.16}.feat-info small{font-size:11px}
+ .expand{width:23px;height:23px;top:7px;right:7px}.expand .ico{width:13px;height:13px}.feat:nth-child(3) .expand{left:7px}
+ .gallery-head{flex-direction:column;align-items:flex-start;margin-bottom:13px}
+ .tabs{width:100%}.tabs button{flex:1;white-space:nowrap;padding:7px 6px;font-size:13px}
+ .clips,.clips.trio{gap:16px 10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .visual,.trio .visual{aspect-ratio:1.03;border-radius:13px}
+ .understrip{align-items:flex-start;flex-direction:column;gap:7px}
+ .clabel{font-size:15px}.cdesc{font-size:12px}.play{height:27px;width:27px;left:9px;bottom:9px}
+ .tcode{bottom:10px;right:9px}.real .sponsor{grid-column:span 2}
+ .real #brief{display:block;font-size:13px}
+ #metrics-head{padding-top:20px}.modal-bottom{align-items:start}
+ .control-arrows{flex:none}
+}
+@media(max-width:550px){
+ .word span{display:none}.actions{gap:6px}#copy{min-height:36px;font-size:12px;gap:6px;padding:0 11px}.dk-theme-btn{width:35px;height:35px}.word{gap:7px}.word strong{font-size:18px}
+ #finding{font-size:17px}.feat-info small{display:none}.feat-info strong{font-size:12px}
+ .who b{font-size:18px}#h1{font-size:44px}#gallerySub{font-size:13px}
+ .hero{gap:12px}.btn.pri span{white-space:nowrap}
+ #brief span{font-size:11.5px}
+ #metrics-head h2{font-size:21px}#metrics-head a{font-size:13px}
+ #metrici .kpi b{font-size:23px}
+}
+@media(max-width:395px){#copy .ico{display:none}#copy span{font-size:11px}#copy{padding:0 9px}.feat-info strong{font-size:11px}.feat-info{left:6px;right:6px}#brief span{font-size:11px}.hero-info{padding:4px 2px}#h1{font-size:39px}#finding{font-size:16px}}
+@media(max-width:355px){.word strong{font-size:16px}.word img{width:25px;height:25px}#copy{padding:0 8px}#copy span{font-size:10px}.dk-theme-btn{width:29px;height:29px}#metrics-head h2{font-size:18px}#metrics-head a{font-size:12px}.feat-info strong{font-size:10px}.feat-info{left:4px;right:4px}#brief span{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.feat .photo,.clip .visual img{transition:none}}
+
+.real #hero-shot .feat .expand{right:12px;left:auto}
+.real #hero-shot .feat:last-child .feat-info{inset:auto 12px 15px}
+.real #hero-shot .feat:last-child .feat-info strong{max-width:65%}
+.real #hero-shot .feat:last-child .photo img{object-position:center 100%}
+.real #hero-shot .feat:last-child:after{background:linear-gradient(38deg,#000a,transparent 58%)}
+.real #hero-shot .feat:nth-child(2) .photo img{object-position:center 78%}
+.real #hero-shot .expand svg{width:12px;height:12px}
+#hero-shot .feat:nth-child(3) .expand{right:12px;left:auto}
+@media(max-width:760px){.real #hero-shot .feat:last-child .feat-info{inset:auto 8px 9px}.real #hero-shot .feat:last-child .feat-info strong{max-width:66%}#hero-shot .feat:nth-child(3) .expand{right:7px}.picker select#f-brand{font-size:13px}}
+@media(max-width:760px){
+ #source-info{font-size:11.5px}
+ .banner #source-info{line-height:1.28}
+ .hero .who span{font-size:12px}
+ #brief span{font-size:11.5px}
+}
+@media(max-width:390px){.hero .who span{font-size:11px}.picker select#f-place{font-size:12px}.tabs button{padding-inline:3px}}
+@media(max-width:350px){.filters{grid-template-columns:45fr 55fr}#f-place{padding-left:29px;font-size:12px}#brief span{font-size:10px}.tabs button{font-size:12px}}
+@media(min-width:1051px) and (max-width:1220px){#source-info{max-width:160px;font-size:12px}}
+@media(min-width:871px) and (max-width:945px){.word strong{font-size:17px}.word img{width:29px;height:29px}.pills{gap:12px}.pills a{font-size:12px}.hero .who span{font-size:12px}}
+#hero-shot .feat{width:100%;max-width:100%;min-width:0;appearance:none;-webkit-appearance:none}
+@media(max-width:760px){#hero-shot .feat{height:clamp(130px,43vw,306px);aspect-ratio:auto}}
+</style><style>.deck-link{display:grid;place-items:center;color:var(--ink);width:30px;height:34px}.deck-link:hover{color:var(--action)}@media(max-width:650px){.word span{display:none}}@media(max-width:445px){#copy span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.deck-link{width:24px}}</style></head>
 <body>
-<header class="top">
-  <a class="logo" href="#prezentare"><b>Peach Please</b><span>Brand dashboard</span></a>
-  <div class="links">
-    <a class="out" href="/">&larr; peach-please.ro</a><a class="out" href="/prezentare/" target="_blank" rel="noopener">Prezentare PPT &nearr;</a>
+<header class="mast">
+ <div class="wrap">
+  <a class="word" href="/"><img width="34" height="34" alt="" src="/assets/demo/brand-154741a5f189/brand.png"><strong>Peach Please</strong><span>Brand dashboard</span></a>
+  <nav class="pills" aria-label="Secțiuni">
+   <a href="#prezentare">Prezentare</a><a href="#galerie">Momente</a><a class="simonly" href="#metrici">Metrici</a><a class="simonly" href="#plasamente">Plasamente</a><a class="simonly" href="#toti">Toți sponsorii</a>
+  </nav>
+  <div class="actions"><a class="deck-link" href="/prezentare/" target="_blank" rel="noopener" title="Prezentare PPT" aria-label="Prezentare PPT"><svg class="ico" viewBox="0 0 24 24"><path d="M2 3h20M4 3v13h16V3M12 16v4M8 22l4-2 4 2M8 12l3-3 2 2 3-4"/></svg></a>
+   <button type="button" class="dk-theme-btn" data-theme-toggle aria-label="Mod întunecat"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+   <button id="copy" class="btn pri" type="button"><svg class="ico" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15.5 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h.5"/></svg><span>Copiază raportul</span></button>
   </div>
-  <button type="button" class="dk-theme-btn" data-theme-toggle aria-label="Mod întunecat"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+ </div>
 </header>
-
-<div class="bar-nav">
-  <div>
-    <nav class="pills" aria-label="Secțiuni">
-      <a href="#prezentare">Prezentare</a><a href="#metrici">Metrici</a><a href="#ore">Ora cu ora</a><a href="#drop">Drop-uri</a><a href="#locatii">Locații</a><a href="#incadrare">Încadrare</a><a href="#plasamente">Plasamente</a><a href="#toti">Toți sponsorii</a><a href="#momente">Momente</a><a href="#logo-uri">Logo-uri</a><a href="#idei">Idei</a>
-    </nav>
-    <div class="filters">
-      <select id="f-brand" aria-label="Sponsor"></select>
-      <div class="seg" role="radiogroup" aria-label="Zi" id="f-day">
-        <button type="button" role="radio" data-day="0">Toate</button><button type="button" role="radio" data-day="1">Vin</button><button type="button" role="radio" data-day="2">Sâm</button><button type="button" role="radio" data-day="3">Dum</button>
-      </div>
-      <select id="f-place" aria-label="Loc"></select>
-      <button class="btn pri" type="button" id="copy">Copiază raportul</button>
-    </div>
-  </div>
-</div>
-
 <main>
-  <pre id="report" hidden></pre>
+ <div class="controlrow">
+  <div class="filters">
+   <label class="picker sponsor"><span id="small-logo"></span><select id="f-brand" aria-label="Sponsor"></select></label>
+   <div class="seg simonly" role="radiogroup" aria-label="Zi" id="f-day">
+    <button type="button" role="radio" data-day="0">Toate</button><button type="button" role="radio" data-day="1">Vin</button><button type="button" role="radio" data-day="2">Sâm</button><button type="button" role="radio" data-day="3">Dum</button>
+   </div>
+   <label class="picker placepick simonly"><svg class="ico" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg><select id="f-place" aria-label="Loc"></select></label>
+  </div>
   <details class="banner">
-    <summary><b id="source-name">Date demo</b><span id="source-info"></span></summary>
-    <span id="banner-t"></span>
-    <span id="status">Fond comun · scanare logo-uri 2 cadre/s</span>
+   <summary><b id="source-name">Date demo</b><span id="source-info"></span></summary>
+   <span id="banner-t"></span><span id="status" hidden></span>
   </details>
-
-  <section class="card hero" id="prezentare" aria-labelledby="h1">
-    <div>
-      <div class="who" id="who"></div>
-      <h1 id="h1">Se încarcă…</h1>
-      <p class="finding" id="finding"></p>
+ </div>
+ <pre id="report" hidden></pre>
+ <section class="card hero" id="prezentare" aria-labelledby="h1">
+   <div class="hero-info">
+    <div class="who" id="who"></div>
+    <h1 id="h1"></h1>
+    <p class="finding" id="finding"></p>
+    <div id="brief"></div>
+   </div>
+   <div id="hero-shot" aria-label="Exemple de plasamente"></div>
+ </section>
+ <section id="galerie" aria-labelledby="galleryTitle">
+  <div class="gallery-head">
+   <div><h2 id="galleryTitle">Momente din filmări</h2><p id="gallerySub">Beach, Please! 2025 și HackStage 2026</p></div>
+   <div class="tabs" role="group" aria-label="Filtrează momentele">
+    <button type="button" data-kind="all" aria-pressed="true">Toate</button><button type="button" data-kind="selly" aria-pressed="false">Selly</button><button type="button" data-kind="artist" aria-pressed="false">Artiști</button><button type="button" data-kind="coke" aria-pressed="false">Coca-Cola</button>
+   </div>
+  </div>
+  <div class="clips" id="strip"></div>
+  <div class="understrip"><span id="clipNotes"></span><button type="button" id="more-clips"></button></div>
+ </section>
+ <div id="metrics-head" class="simonly"><h2>Expunerea brandului</h2><a href="#ore">Vezi graficul <span aria-hidden="true">↓</span></a></div>
+ <dialog id="player" aria-labelledby="shot-title">
+   <div class="modal-top"><span id="shot-label"></span><button type="button" id="close-player" aria-label="Închide"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+   <div class="screen" id="screen"></div>
+   <div class="modal-bottom"><div><h2 id="shot-title"></h2><p id="shot-desc"></p></div>
+    <div class="control-arrows">
+     <button id="prev" type="button" aria-label="Anterior"><svg class="ico" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+     <button id="next" type="button" aria-label="Următor"><svg class="ico" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
-    <figure class="hero-shot" id="hero-shot"></figure>
-  </section>
+   </div>
+ </dialog>
 
-  <section class="kpis" id="metrici" aria-label="Metrici"></section>
+<section class="kpis" id="metrici" aria-label="Metrici"></section>
 
   <div class="grid">
     <div class="col">
@@ -496,7 +723,7 @@ textarea{width:100%;min-height:200px;border:2px solid var(--line);border-radius:
   </section>
 
   <section class="card" id="momente" aria-labelledby="h-mo">
-    <header class="card-head"><div><h2 id="h-mo">Momentele de top</h2><p class="sub">Cadrele care au dus logo-ul în cele mai multe aftermovie-uri, desenate în formatul 9:16 al clipului. Chenarul galben marchează logo-ul detectat. Câmpul <code>top</code>.</p></div></header>
+    <header class="card-head"><div><h2 id="h-mo">Încadrarea simulată a logo-ului</h2><p class="sub">Cadrele care au dus logo-ul în cele mai multe aftermovie-uri, desenate în formatul 9:16 al clipului. Chenarul galben marchează logo-ul detectat. Câmpul <code>top</code>.</p></div></header>
     <div class="moments" id="moments"></div>
   </section>
 
@@ -618,8 +845,8 @@ for(const b of BRANDS){const pls=b.pl.filter(p=>p.w);for(let i=0;i<b.n;i++){
 
 /* ---------- /api/stats, calculat din lumea demo (forma din contract §8) ---------- */
 const st={brand:'Fizzlo',day:0,place:'all',pasted:null,tbl:{}};
-try{const s=JSON.parse(localStorage.getItem('pp-sponsori-f')||'{}');if(BBYN[s.brand])st.brand=s.brand;if([0,1,2,3].includes(s.day))st.day=s.day;if(s.place==='all'||PLACES[s.place])st.place=s.place}catch(e){}
-const save=()=>{try{localStorage.setItem('pp-sponsori-f',JSON.stringify({brand:st.brand,day:st.day,place:st.place}))}catch(e){}};
+
+const save=()=>{};
 const grp=(l,k,v)=>{const m=new Map();for(const h of l){const x=k(h);m.set(x,(m.get(x)||0)+v(h))}return m};
 const avgShare=l=>{let w=0,x=0;for(const h of l){const k=h.s||.5;w+=k;x+=k*h.share}return w?x/w:0};
 const inF=h=>(!st.day||h.day===st.day)&&(st.place==='all'||h.place===st.place);
@@ -732,7 +959,7 @@ function render(){
     kpi('Ecran mediu',pct(ss),`pe drop ${pct(ds)} · maxim ${pct(r.screen_share_max)}`)+
     kpi('Folosite în aftermovie',m?pct(num(r.used_media)/m):'—',`${nf.format(num(r.used_media))} fișiere`)+
     kpi('Share of voice',pct(tot?num(r.clip_seconds)/tot:0),`locul ${rank} din ${S.sponsors.length} sponsori`,'m');
-  timeline(r);dropSets(r);places(r);frame(r);meta(r);placements(r);rail(r,tot);allTable(tot);moments(r);logos(r);
+  mediaHero(r,tot);timeline(r);dropSets(r);places(r);frame(r);meta(r);placements(r);rail(r,tot);allTable(tot);moments(r);logos(r);
   const pts=L(r.points).length;$('#loc-sub').textContent=`Din GPS-ul din metadate (${nf.format(pts)} din ${nf.format(m)} fișiere au GPS). Fără GPS, locul vine din ora filmării și din lineup.`;
   if(!$('#paste').dataset.touched&&!st.pasted)$('#paste').value=JSON.stringify({...S,sponsors:S.sponsors.map(x=>({...x,points:L(x.points).slice(0,30)}))});
   save();
@@ -791,7 +1018,7 @@ function drawMap(){
   const sc=W/8.4;o+=`<path class="m-scale" d="M14 ${H-22}h${sc.toFixed(1)}M14 ${H-26}v8M${(14+sc).toFixed(1)} ${H-26}v8"/><text class="m-note" x="14" y="${H-30}">100 m</text>`;
   svg.innerHTML=o;
 }
-const mapRO=new ResizeObserver(()=>drawMap());mapRO.observe($('#map'));
+const mapRO=new ResizeObserver(()=>requestAnimationFrame(()=>drawMap()));mapRO.observe($('#map'));
 
 function frame(r){
   const cells=Array(9).fill(0);let t=0;for(const z of L(r.zones)){const[c,rw]=zpos(z.zone);cells[rw*3+c]+=num(z.seconds);t+=num(z.seconds)}
@@ -871,14 +1098,14 @@ $('#ideas').innerHTML=IDEAS.map(([t,d,u])=>`<li><b>${t}</b><p>${d}</p><span>${u}
 const DEMO_T='Pagina citește doar forma din /api/stats (docs/contract.md §8). Totalurile, încadrarea, locurile și GPS-ul există deja pe server. Drop-urile live, orele, plasamentele, telefoanele și țintele sunt câmpuri propuse, pe care serverul nu le calculează încă.';
 function fillControls(){
   const list=st.pasted?st.pasted.sponsors:BRANDS.map(b=>({logo:b.name,category:b.cat}));
-  $('#f-brand').innerHTML=list.map(x=>`<option value="${esc(x.logo)}">${esc(x.logo)}${x.category?' · '+esc(x.category):''}</option>`).join('');$('#f-brand').value=st.brand;
+  $('#f-brand').innerHTML=list.map(x=>`<option value="${esc(x.logo)}">${esc(x.logo)}${x.category?' · '+esc(x.category):''}</option>`).join('');oCoke();shortLabels();$('#f-brand').value=st.brand;
   $('#f-place').innerHTML=`<option value="all">Toate locurile</option>`+Object.entries(PLACES).map(([k,p])=>`<option value="${k}">${p.name}</option>`).join('');$('#f-place').value=st.place;
   $('#f-place').disabled=!!st.pasted;document.querySelectorAll('#f-day button').forEach(x=>{x.disabled=!!st.pasted;x.setAttribute('aria-checked',String(+x.dataset.day===st.day))});
   $('#source-name').textContent=st.pasted?'Date importate':'Date demo';
   $('#source-info').textContent=st.pasted?'Datele lipite de tine.':'Sponsorii, artiștii și cifrele sunt inventate.';
   $('#banner-t').textContent=st.pasted?'Filtrele pe zi și loc se aplică doar datelor demo: pe server, folosește ?day= și ?stage=.':DEMO_T;
 }
-$('#f-brand').addEventListener('change',e=>{st.brand=e.target.value;render()});
+$('#f-brand').addEventListener('change',e=>{if(e.target.value==='__coke')return setMode(true);st.brand=e.target.value;setMode(false)});
 $('#f-place').addEventListener('change',e=>{st.place=e.target.value;render()});
 $('#f-day').addEventListener('click',e=>{const x=e.target.closest('button');if(!x||x.disabled)return;st.day=+x.dataset.day;document.querySelectorAll('#f-day button').forEach(y=>y.setAttribute('aria-checked',String(y===x)));render()});
 $('#all').addEventListener('click',e=>{const t=e.target.closest('tr[data-brand]');if(!t)return;st.brand=t.dataset.brand;$('#f-brand').value=st.brand;render();$('#prezentare').scrollIntoView()});
@@ -886,7 +1113,7 @@ document.querySelectorAll('[data-tbl]').forEach(x=>x.addEventListener('click',()
 
 $('#copy').addEventListener('click',()=>{
   const r=S.sponsors.find(x=>x.logo===st.brand),tot=S.sponsors.reduce((a,x)=>a+num(x.clip_seconds),0),f=S.filter||{},D=L(S.drops).length;
-  const t=`Raport expunere · ${r.logo} · ${S.event||'Peach, Please!'}
+  const t=showCoke?'Coca-Cola · HackStage 2026\n3 secvențe selectate manual dintr-un montaj de 3,83 s.\n00:00,02 Panou luminos\n00:01,33 Doze pe mese\n00:03,26 Doză în prim-plan':`Raport ${st.pasted?'importat':'demo'} de expunere · ${r.logo} · ${S.event||'Peach, Please!'}
 Filtru: ${st.pasted?'date lipite':(f.day?dayN(f.day):'toate zilele')+', '+(f.stage||'toate locurile')}
 - În fondul comun: ${nf.format(num(r.media))} fișiere de la ${nf.format(num(r.uploaders))} fani, ${sec(r.seconds)} filmate
 - În aftermovie-uri: ${nf.format(num(r.clips))}, ${sec(r.clip_seconds)} pe ecran
@@ -895,7 +1122,9 @@ Filtru: ${st.pasted?'date lipite':(f.day?dayN(f.day):'toate zilele')+', '+(f.sta
 - Ecran mediu ${pct(r.screen_share)}, pe drop ${pct(r.drop_screen_share)}, maxim ${pct(r.screen_share_max)}
 - Share of voice: ${pct(tot?num(r.clip_seconds)/tot:0)}`;
   const btn=$('#copy'),rep=$('#report');
-  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copiat';rep.hidden=true;setTimeout(()=>btn.textContent='Copiază raportul',1600)}).catch(()=>{rep.textContent=t;rep.hidden=false});
+  const copyText=$('#copy span'),oldText=copyText.textContent;
+  const fallback=()=>{rep.textContent=t;rep.hidden=false};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>{copyText.textContent='Copiat';rep.hidden=true;setTimeout(()=>{if(copyText.textContent==='Copiat')copyText.textContent=oldText},1600)}).catch(fallback);else fallback();
 });
 
 function scan(label,total,done){
@@ -923,6 +1152,149 @@ $('#paste-reset').addEventListener('click',()=>{st.pasted=null;st.brand='Fizzlo'
 const tip=$('#tip');
 document.addEventListener('pointerover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.hidden=true;return}tip.textContent=t.dataset.tip;tip.hidden=false});
 document.addEventListener('pointermove',e=>{if(tip.hidden)return;tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,e.clientX+12))+'px';tip.style.top=Math.min(innerHeight-tip.offsetHeight-8,e.clientY+16)+'px'});
+
+
+// Shortcuts into the original, locally saved festival edits. No sponsor is inferred from a person's appearance.
+const mediaSrc={"selly":"/assets/demo/selly-stages-885151e6c247/selly.mp4","festival":"/assets/demo/landing-d42758864851/festival.mp4","coke":"/assets/demo/brand-154741a5f189/coke.mp4"};
+const posters={"smile":"/assets/demo/brand-154741a5f189/smile.jpg","flames":"/assets/demo/brand-154741a5f189/flames.jpg","banner":"/assets/demo/brand-154741a5f189/banner.jpg","wings":"/assets/demo/brand-154741a5f189/wings.jpg","stage":"/assets/demo/brand-154741a5f189/stage.jpg","cans":"/assets/demo/brand-154741a5f189/cans.jpg","desk":"/assets/demo/brand-154741a5f189/desk.jpg","electric":"/assets/demo/brand-154741a5f189/electric.jpg","friends":"/assets/demo/brand-154741a5f189/friends.jpg"};
+const momentsList=[
+ ['smile','Selly în public','Beach, Please! 2025','selly','selly',4.35,49],
+ ['flames','Show pirotehnic','Beach, Please! 2025','artist','festival',11.59,49],
+ ['banner','Panou Coca-Cola','HackStage 2026','coke','coke',0.02,25],
+ ['wings','Selly cu aripi','HackStage 2026 · VFX','selly','selly',14.49,46],
+ ['friends','Artistul în public','Beach, Please! 2025','artist','festival',3.53,50],
+ ['cans','Doze pe mese','HackStage 2026','coke','coke',1.33,77],
+ ['electric','Selly la HackStage','HackStage 2026 · VFX','selly','selly',10.91,51],
+ ['stage','În culise','Beach, Please! 2025','artist','festival',8.70,50],
+ ['desk','Doză în prim-plan','HackStage 2026','coke','coke',3.26,73]
+].map(([key,title,source,kind,film,t,pos])=>({key,title,source,kind,film,t,pos}));
+const ico=(body,cl='ico')=>'<svg class="'+cl+'" aria-hidden="true" viewBox="0 0 24 24">'+body+'</svg>';
+const expand=ico('<path d="M8 4H4v4M16 20h4v-4M14 4h6v6M20 4l-7 7M10 20H4v-6m0 6 7-7"/>');
+const play='<svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 3.9a1.6 1.6 0 0 1 2.45-1.35l10.2 6.1a1.58 1.58 0 0 1 0 2.7l-10.2 6.1A1.6 1.6 0 0 1 4 16.1Z"/></svg>';
+const arrow=ico('<path d="M5 12h14M13 6l6 6-6 6"/>');
+const redmark='<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#e50f24"/><path d="M0 26 Q11 15 23 22 Q31 26 40 19V23Q33 31 20 26Q8 22 0 28Z" fill="#fff"/></svg>';
+const measures=['<path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2m18 0v-2a4 4 0 0 0-3-3.8M16 3.3a4 4 0 0 1 0 7.4"/><circle cx="9.5" cy="7" r="4"/>','<path d="m8 10 8-5M8 14l8 5"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>','<path d="M10 3a9 9 0 1 0 11 11H10ZM14 2v8h8a9 9 0 0 0-8-8Z"/>'];
+const tc=t=>'00:'+String(Math.floor(t)).padStart(2,'0');
+let active='all',showMore=false,showCoke=false,seq=[],pointer=0,photos=[];
+const listForKind=()=>momentsList.filter(x=>active==='all'?(!showCoke||x.kind!=='coke'):x.kind===active);
+function showStrip(){
+ const filtered=listForKind();
+ const all=active==='all';
+ $('#strip').classList.toggle('trio',!all);
+ $('#strip').innerHTML=filtered.slice(0,showMore?9:6).map(x=>'<button class="clip" data-item="'+x.key+'" type="button" aria-label="Redă '+x.title+' de la '+tc(x.t)+'"><span class="visual"><img src="'+posters[x.key]+'" alt="" style="object-position:50% '+x.pos+'%"><span class="play">'+play+'</span><span class="tcode">'+tc(x.t)+'</span></span><strong class="clabel">'+x.title+'</strong><span class="cdesc">'+x.source+'</span></button>').join('');
+ $('#more-clips').hidden=!all||showCoke;
+ $('#more-clips').innerHTML=(showMore?'Restrânge galeria':'Vezi toate cele 9 momente')+arrow;
+ $('#clipNotes').textContent=active==='coke'?'Trei secvențe selectate manual din montajul de la HackStage.':showCoke?'Aceste momente sunt separate de analiza Coca-Cola.':'Galerie separată de statisticile demo. Timpul indică poziția în clip.';
+ $('#gallerySub').textContent=active==='coke'?'Coca-Cola în filmările de la HackStage 2026':active==='selly'?'Selly la Beach, Please! și la HackStage':active==='artist'?'Artiști la Beach, Please! 2025':'Beach, Please! 2025 și HackStage 2026';
+ document.querySelectorAll('[data-kind]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.kind===active)));
+}
+function tile(x){
+ return '<button class="feat" data-shot="'+x.key+'" type="button" aria-label="'+esc(x.title)+'"><span class="photo">'+(x.key.startsWith('fiz')?'<span class="fizzimg" style="--at:'+x.at+'%"></span>':'<img alt="" src="'+posters[x.key]+'">')+'</span><span class="expand">'+(x.kind==='coke'?play:expand)+'</span><span class="feat-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.note)+'</small></span></button>'
+}
+function mediaHero(r,tot){
+ const isF=r.logo==='Fizzlo'&&!st.pasted;
+ $('#small-logo').innerHTML=mark(r.logo);
+ $('#source-info').textContent=st.pasted?'Datele lipite de tine':isF?'Cifre simulate · Imagini Fizzlo generate cu AI':'Sponsori și cifre simulate';
+ $('#banner-t').textContent=st.pasted?'Datele provin din raportul importat.':'Statisticile folosesc date fictive. Imaginile Fizzlo ilustrează tipuri de plasament. Galeria video folosește materiale din proiect, selectate manual și excluse din calcule.';
+ $('#h1').innerHTML=sec(r.clip_seconds).replace(/(min|h|s)\b/g,'<small>$1</small>');
+ $('#finding').innerHTML=num(r.clips)?'pe ecran în <strong>'+nf.format(num(r.clips))+'</strong>'+((r.clips%100>19||r.clips%100===0)?' de':'')+(r.clips===1?' aftermovie':' aftermovie-uri'):'Niciun aftermovie pentru aceste filtre.';
+ $('#brief').innerHTML=[[nf.format(num(r.uploaders)),'Fani care au filmat'],[nf.format(num(r.shared_clips)),'Distribuiri'],[pct(tot?num(r.clip_seconds)/tot:0),'Share of voice']].map(([n,t],i)=>'<div><b>'+ico(measures[i],'brief-ico')+n+'</b><span>'+t+'</span></div>').join('');
+ const a=$('#hero-shot');
+ a.className='fallback';
+ photos=[];
+ if(isF){
+  for(const [id,title,at] of [[0,'Scena mare',0],[2,'Pahare la bar',50],[1,'Pupitru DJ',100]]){
+   const p=r.placements[id];
+   if(!p||!p.media)continue;
+   photos.push({key:'fiz'+id,title,at,note:nf.format(p.media)+' fișiere',source:'Fizzlo · Imagine generată cu AI',detail:nf.format(p.media)+' fișiere în simulare · '+sec(p.clip_seconds)+' în aftermovie-uri'});
+  }
+  if(photos.length>0&&photos.length!==3) {
+    for(const [id,title,at] of [[0,'Scena mare',0],[2,'Pahare la bar',50],[1,'Pupitru DJ',100]]){
+     if(!photos.some(p=>p.at===at))photos.push({key:'fiz'+id,title,at,note:'Fără apariții',source:'Fizzlo · Imagine generată cu AI',detail:'Acest plasament nu apare în selecția curentă.'});
+    }
+  }
+  if(photos.length){a.innerHTML=photos.map(tile).join('');a.className='';}
+ }
+ if(!photos.length&&!a.textContent.trim())a.innerHTML='<p class="empty">Niciun cadru în selecția curentă.</p>';
+}
+function setMode(on){
+ showCoke=on;
+ document.body.classList.toggle('real',on);
+ $('#report').hidden=true;
+ $('#copy span').textContent=on?'Copiază selecția':'Copiază raportul';
+ $('#copy').setAttribute('aria-label',$('#copy span').textContent);
+ 
+ $('#source-name').textContent=on?'Filmări reale':st.pasted?'Date importate':'Date demo';
+ $('#metrics-head').hidden=on;
+ if(on){
+  $('#small-logo').innerHTML=redmark;
+  $('#source-info').textContent='Marcaje manuale · HackStage 2026';
+  $('#banner-t').textContent='Aceste exemple provin dintr-un singur montaj. Secvențele au fost alese manual. Nu reprezintă o măsurare a expunerii totale sau o confirmare a unui parteneriat.';
+  $('#who').innerHTML=redmark+'<span><b>Coca-Cola</b>HackStage 2026</span>';
+  $('#h1').textContent='3 secvențe cu logo';
+  $('#finding').textContent='Un panou luminos și doze de băutură pe mesele participanților.';
+  $('#brief').textContent='Montaj de 3,83 s · Selecție manuală';
+  photos=momentsList.filter(m=>m.kind==='coke').map((m,i)=>({...m,note:['00:00,02','00:01,33','00:03,26'][i]}));
+  $('#hero-shot').className='';
+  $('#hero-shot').innerHTML=photos.map(tile).join('');
+ }else render();
+ active='all';showMore=false;
+ 
+ showStrip();
+}
+const dialog=$('#player');
+function stopMedia(){
+ const v=dialog.querySelector('video');
+ if(v){v.pause();v.removeAttribute('src');v.load()}
+ $('#screen').replaceChildren();
+}
+function exhibit(index){
+ stopMedia();
+ pointer=(index+seq.length)%seq.length;
+ const x=seq[pointer];
+ $('#shot-label').textContent=x.source+'  ·  '+(pointer+1)+' / '+seq.length;
+ $('#shot-title').textContent=x.title;
+ dialog.classList.toggle('landscape',x.film==='festival');
+ if(!dialog.open)dialog.showModal();
+ if(x.film){
+  $('#shot-desc').textContent=tc(x.t)+' · '+(x.film==='selly'?'Aftermovie Selly':x.film==='coke'?'HackStage · Selecție manuală':'Aftermovie Beach, Please!');
+  const v=document.createElement('video');v.playsInline=true;v.controls=true;v.preload='auto';v.poster=posters[x.key];v.volume=.65;
+  v.setAttribute('aria-label',x.title);
+  v.addEventListener('loadedmetadata',()=>{if(v.isConnected)v.currentTime=x.t},{once:true});
+  v.addEventListener('error',()=>{if(v.isConnected&&v.getAttribute('src'))$('#shot-desc').textContent='Format video indisponibil. Încearcă Safari sau Chrome.'});
+  $('#screen').append(v);v.src=mediaSrc[x.film];
+  v.play().catch(()=>{});
+ }else{
+  $('#screen').innerHTML='<div class="still"><div class="fizzimg" style="--at:'+x.at+'%"></div></div>';
+  $('#shot-desc').textContent=x.detail;
+ }
+}
+function openSequence(items,key){
+ seq=items;
+ const i=seq.findIndex(x=>x.key===key);
+ if(i>=0)exhibit(i);
+}
+$('#hero-shot').addEventListener('click',e=>{const b=e.target.closest('[data-shot]');if(b)openSequence(photos,b.dataset.shot)});
+$('#strip').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(b)openSequence(listForKind(),b.dataset.item)});
+$('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(b){active=b.dataset.kind;showMore=false;showStrip()}});
+$('#more-clips').addEventListener('click',()=>{showMore=!showMore;showStrip()});
+$('#next').onclick=()=>exhibit(pointer+1);
+$('#prev').onclick=()=>exhibit(pointer-1);
+$('#close-player').onclick=()=>dialog.close();
+dialog.addEventListener('close',stopMedia);
+dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close()}});
+dialog.addEventListener('keydown',e=>{if(e.target.tagName==='VIDEO')return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();exhibit(pointer+(e.key==='ArrowRight'?1:-1))}});
+const oCoke=()=>{if(!st.pasted)$('#f-brand').add(new Option('Coca-Cola · HackStage','__coke'),1)};
+showStrip();
+
+const compact=matchMedia('(max-width:760px)');
+function shortLabels(){
+ for(const opt of $('#f-brand').options){
+  if(!opt.dataset.full)opt.dataset.full=opt.textContent;
+  opt.textContent=compact.matches?opt.dataset.full.split(' · ')[0]:opt.dataset.full;
+ }
+}
+compact.addEventListener('change',shortLabels);
 
 fillControls();render();
 }
