@@ -1,5 +1,10 @@
 # Jurnal · Virgil (server: fețe, montaj, API)
 
+## 09:05
+- Bug: montajul rămânea la 10% și pica („Montajul n-a mers”). Cauza: 91 de procese orfane din pool-ul de montaj (`montage.py`), rămase de la repornirile serverului de ieri, cu 8.566 de fire. Containerul ajunsese la 9.682 din 9.728 de procese permise, deci ffmpeg nu mai pornea. Le-am oprit (acum ~1.700 de procese) și s-au eliberat 13 GB de memorie GPU. `deploy.sh` le oprește de acum la fiecare repornire, dar numai pe cele orfane.
+- Bug: pe ecranul de progres pozele dispăreau și reapăreau la fiecare 2 s, fiindcă grila se reconstruia la fiecare interogare. Acum se reface doar când se schimbă momentele (`festival-app-77d0ab62b0d4.js`, peste release-ul lui Robert 6115c89).
+- Pentru toți: dacă montajul pică iar, verificați `cat /sys/fs/cgroup/pids.current`.
+
 ## 00:06
 - Deploy acum, pe prima pagină (`/workspace/dropkit/web`): kitul din aftermovie ia totul din clip. Posterele de la Intro/Final, cele 3 coperți (fiecare din alt moment) și fișele Story (cadre 9:16 cu textul peste, export PNG 1080×1920) vin din cadre ale clipului. „Tot kit-ul tău” nu mai apare în kitul de aftermovie. Pe kit scrie Peach Please, nu DropKit. Bundle-ul e `festival-app-4b5295d6a733.js`.
 - Tot de azi-noapte (23:33): butonul galben „Următorul artist sunt eu” e ascuns (doi jurați au zis că e mai bine fără), „Fă-mi aftermovie-ul” e galben, iar cardul „Creează un kit din acest clip” are iconițele TikTok, Instagram, YouTube și X. Am făcut și deploy-ul pentru commiturile lui Alex (`/brand`, logo-urile sponsorilor), fiindcă SSH-ul lui nu mergea. Ambele lui chei sunt pe server, deci problema e la PC-ul lui.

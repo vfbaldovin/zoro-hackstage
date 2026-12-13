@@ -39,10 +39,25 @@ done
 
 cd server
 . .venv/bin/activate
+# Procesele din pool-ul de montaj (montage.py, ProcessPoolExecutor „spawn”) supraviețuiesc serverului care le-a pornit.
+# La fiecare repornire rămâneau orfane (părinte: tini), cu ~190 de fire fiecare; pe 13 dec. ajunseseră la 9.682 din
+# 9.728 de procese permise, ffmpeg nu mai pornea și montajele picau la 10%. Le oprim doar pe cele orfane.
+reap_orphans() {
+  ps -eo pid=,ppid=,args= | awk '/server\/\.venv\/bin\/python -c from multiprocessing/ {print $1, $2}' |
+    while read -r p pp; do
+      case "$(ps -o comm= -p "$pp" 2>/dev/null)" in tini|init|"") echo "$p" ;; esac
+    done
+}
 if [ "$restart" = "1" ]; then
   pip install -q -r requirements.txt
   pkill -f "uvicorn main:app" || true
   sleep 1
+  orphans=$(reap_orphans)
+  if [ -n "$orphans" ]; then
+    kill $orphans 2>/dev/null || true; sleep 2
+    left=$(reap_orphans); [ -n "$left" ] && kill -9 $left 2>/dev/null || true
+    echo "am oprit $(echo $orphans | wc -w) procese orfane din pool-ul de montaj"
+  fi
   export VENC=nvenc FFMPEG_CUDA=1 FACE_VIDEO_FPS=${FACE_VIDEO_FPS:-3}
   if [ -f /workspace/admin.env ]; then set -a; . /workspace/admin.env; set +a; fi
   # 9>&- : serverul nu moștenește lacătul (altfel îl ține cât trăiește și deploy-ul următor așteaptă la nesfârșit)
