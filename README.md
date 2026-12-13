@@ -52,7 +52,22 @@ Apoi am scos DropKit și a rămas doar **Aftermovie**. DropKit nu face parte din
 
 Tot codul din acest repo este scris la eveniment, începând cu 12 decembrie 2026, ora 10:00. Înainte de 10:00 repo-ul conține doar documente: acest README, contractul și jurnalul.
 
-**Unelte AI folosite la scrierea codului:** Claude Code (Anthropic).
+**Unelte AI folosite la scrierea codului:** Claude Code (Anthropic), cu modelele Claude Opus 5.5 și, într-un commit, Claude Fable 5.2. Commit-urile scrise cu el au linia `Co-Authored-By: Claude …`.
+
+**Modele AI folosite în produs:**
+
+| Model | La ce îl folosim | Unde rulează | Licență / termeni |
+|---|---|---|---|
+| InsightFace `buffalo_l` (SCRFD-10G + ArcFace R50), prin librăria `insightface` 0.7.3 | Găsirea fețelor în poze și clipuri și potrivirea cu selfie-ul (`server/faces.py`) | Serverul nostru (GPU pe RunPod), nu un serviciu extern | Librăria: MIT. **Modelele `buffalo_l`: doar uz necomercial / cercetare.** Pentru un produs comercial le înlocuim cu un model cu licență permisivă (de exemplu YuNet + SFace din OpenCV). |
+| MediaPipe Face Landmarker (`face_landmarker.task`) | Unghiul capului la selfie (`app/src/lib/facemesh.ts`) | În browserul fanului | Apache-2.0 |
+| Depth Anything V2 Small (`depth-anything/Depth-Anything-V2-Small-hf`), prin `transformers` | Harta de adâncime pentru „pozele vii” cu parallax (`server/parallax.py`) | Serverul nostru | Apache-2.0 |
+| Kling 3.0 Pro image-to-video, prin fal.ai | Modul Magic: o poză devine un clip de 3 s (`server/magic.py`) | Serviciu extern (fal.ai), doar când omul alege Magic | Termenii fal.ai / Kling, API plătit |
+| Runway Aleph 2 | Modul Magic: efectul cerut în text, pe un singur moment video (`server/magic.py`, `mobile/tools/edit_afterclip.py`) | Serviciu extern (Runway), doar când omul alege Magic | Termenii Runway, API plătit |
+| Kling O3 Edit (video-to-video), prin fal.ai | Rezervă pentru Aleph când Runway nu mai are credite (`mobile/tools/edit_afterclip.py`) | Serviciu extern (fal.ai) | Termenii fal.ai / Kling, API plătit |
+
+Doar comparate, nu folosite în montaj: Veo 3.1, Luma și Seedance 2.5 Flash (prin fal.ai și Runway), în `server/bridges.py` și `server/bridge_bakeoff.py`. Rezultatele comparației apar pe pagina de prezentare.
+
+Nu sunt AI: bătăile piesei (`librosa`, analiză audio), găsirea logo-urilor de sponsori (OpenCV ORB + RANSAC, fără model antrenat) și montajul propriu-zis (ffmpeg + OpenCV). Muzica e de pe Pixabay, nu e generată (`server/songs/README.md`).
 
 **Librării open-source:** se completează pe măsură ce le adăugăm.
 
@@ -67,7 +82,14 @@ Tot codul din acest repo este scris la eveniment, începând cu 12 decembrie 202
 | `exifr` | `app/`: ora pozei din EXIF, înainte de micșorare | MIT |
 | Anton, Inter (`@fontsource`) | `app/`: fonturile, găzduite local | SIL OFL 1.1 |
 
-**Părți generate cu AI în produs:** se completează (de exemplu textele de pe cartonașe).
+**Părți generate cu AI în produs:**
+
+- **Montajul obișnuit nu conține nimic generat.** Sunt doar tăieturi din filmările și pozele reale ale fanilor, pe bătăile piesei. Eticheta din clip: „Montaj automat din imagini reale”.
+- **Pozele vii (parallax):** pixelii sunt reali, dar sunt deplasați după harta de adâncime a unui model AI. Eticheta: „Montaj automat · poze animate cu AI din imagini reale”.
+- **Modul Magic, doar dacă omul îl alege:** pozele animate cu Kling și momentul cu efect de la Runway Aleph (sau Kling O3) sunt secvențe generate cu AI. Eticheta: „Conține secvențe generate cu AI”.
+- Textele de pe cartonașe (ora, numele piesei, end card-ul) sunt scrise de noi și completate din date. Nu sunt generate cu AI.
+
+Etichetele sunt puse în `server/montage.py` (AI Act art. 50 și regula 9.2 a hackathonului).
 
 ## Reguli pe care nu le încălcăm
 
