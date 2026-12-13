@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-DECK_URL = "https://claude.ai/artifact/NSiPG1629E9x7ujtEAhEkv"
+DECK_URL = "/prezentare/"
 BRAND_URL = "/brand/"  # brand/index.html din repo, cu date demo (main.py)
 
 SNIPPET = f"""
