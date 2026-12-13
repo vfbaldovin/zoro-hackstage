@@ -5,6 +5,24 @@ Aftermovie personal pentru fani: îți faci un selfie, urci pozele și clipurile
 **Echipa:** Virgil, Alex, Robert.
 **Provocare țintită:** JACKPOT (conținut UGC făcut automat pentru artiști și piesele lor).
 
+## Două repo-uri, unite, apoi doar Aftermovie
+
+La hackathon am lucrat în paralel pe două proiecte, fiecare în repo-ul lui:
+
+1. **Aftermovie (Peach Please)**, în acest repo (`zoro-hackstage`): selfie, fondul comun de poze și clipuri, găsirea fețelor, montajul pe piesă, tabloul casei de discuri.
+2. **DropKit**, în repo-ul separat al lui Robert (`roblanc/dropkit`): aplicația pentru creatori de conținut (kit de creator, coperți, muzică), cu serverul ei Node.
+
+Pe 12 decembrie, pe la 18:17, le-am unit: o singură aplicație pe peach-please.ro, cu interfața DropKit și modulul Aftermovie în ea. Serverul DropKit rula pe RunPod lângă API-ul nostru, iar FastAPI îi trimitea rutele lui (vezi `jurnal/virgil.md`, intrările de la 17:45 până la 00:06).
+
+Apoi am scos DropKit și a rămas doar **Aftermovie**. DropKit nu face parte din proiectul pe care îl prezentăm. Codul lui a stat mereu în `roblanc/dropkit`, nu aici.
+
+În acest repo au rămas câteva urme din perioada în care aplicațiile erau unite. Nu fac parte din Aftermovie:
+
+- `server/dropkit_proxy.py` și `server/dropkit.sh`: trimiterea rutelor către serverul DropKit și pornirea lui;
+- în `server/main.py`, pagina DropKit la rădăcină, servită doar dacă există `/workspace/dropkit/web` (fără ea, la rădăcină e pagina de prezentare);
+- în `deploy.sh`, pornirea serverului DropKit;
+- în `mobile/src/components/aftermovie/ClipView.tsx`, butonul „Ești și tu creator de conținut?”, care deschide DropKit.
+
 ## Cum merge, pe scurt
 
 1. Fanul deschide aplicația, își dă acordul și își face un selfie.
